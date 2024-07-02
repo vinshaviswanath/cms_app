@@ -3,11 +3,11 @@ import 'dart:io';
 import 'package:cms/data/models/create_lead_model.dart';
 import 'package:cms/domain/request/create_lead_request.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
-import 'package:cms/presentation/views/product_type_screen/product_type.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -32,7 +32,7 @@ class _CreateLeadState extends State<CreateLead> {
   Future<void> _pickFile() async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
-        allowMultiple: true, // Enable multiple file selection
+        allowMultiple: true,
         type: FileType.custom,
         allowedExtensions: ['jpg', 'jpeg', 'doc', 'pdf'],
       );
@@ -42,10 +42,9 @@ class _CreateLeadState extends State<CreateLead> {
           File newFile = File(file.path!);
           setState(() {
             selectedFiles.add(newFile);
-            uploadPercentages.add(0.0); // Initialize upload percentage
+            uploadPercentages.add(0.0);
           });
 
-          // Simulate file upload with progress
           for (int i = 0; i <= 100; i += 10) {
             await Future.delayed(Duration(milliseconds: 500));
             setState(() {
@@ -53,7 +52,6 @@ class _CreateLeadState extends State<CreateLead> {
             });
           }
 
-          // Once upload is complete (100%), remove delete icon
           setState(() {
             uploadPercentages[selectedFiles.indexOf(newFile)] = 1.0;
           });
@@ -75,10 +73,7 @@ class _CreateLeadState extends State<CreateLead> {
           children: [
             IconButton(
                 onPressed: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => ProductTypesPage()));
+                  context.pushNamed('productypes');
                 },
                 icon: Icon(
                   Icons.arrow_back,

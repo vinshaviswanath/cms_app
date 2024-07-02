@@ -1,9 +1,9 @@
 import 'package:cms/domain/entities/login_entities.dart';
 import 'package:cms/domain/request/login_request.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
-import 'package:cms/presentation/views/home_screen/home_screen.dart';
 import 'package:cms/utils/login_validations.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,13 +37,22 @@ class _LoginPageState extends State<LoginPage> {
         ),
         body: Stack(
           children: [
-            // Positioned(
-            //   top: 100,
-            //   left: 100,
-            //   child: Image.asset(
-            //     "assets/images/Manvish_logo.jpeg",
-            //   ),
-            // ),
+            Column(
+              children: [
+                SizedBox(
+                  height: 80,
+                ),
+                Center(
+                  child: Container(
+                    width: 159,
+                    height: 111,
+                    child: Image.asset(
+                      "assets/images/Manvish_logo.jpeg",
+                    ),
+                  ),
+                ),
+              ],
+            ),
             Align(
               alignment: Alignment.bottomCenter,
               child: Container(
@@ -167,11 +176,7 @@ class _LoginPageState extends State<LoginPage> {
 
                                   print("success");
                                   if (prefs.containsKey('username')) {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) => Homescreen()),
-                                    );
+                                    context.pushNamed('home');
                                   }
                                 } else {
                                   print("failed");

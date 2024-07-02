@@ -5,6 +5,7 @@ import 'package:cms/data/models/refresh_token.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:cms/presentation/views/loginscreen/login_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,10 +33,7 @@ class _SplashscreenState extends State<Splashscreen> {
     if (token != null &&
         tokenExpiry != null &&
         !tokenDatasource.isTokenExpired(tokenExpiry)) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => LoginPage()),
-      );
+      context.pushNamed("login");
       print("Token is not expired");
     } else {
       print("Token is expired");
@@ -43,10 +41,7 @@ class _SplashscreenState extends State<Splashscreen> {
           Provider.of<TokenRefreshProvider>(context, listen: false);
       TokenRefreshDtos? response = await tokenrefresh.refreshToken();
       if (response != null && response.status == 1) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => LoginPage()),
-        );
+        context.pushNamed("login");
       }
     }
   }

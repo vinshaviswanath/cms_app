@@ -1,11 +1,9 @@
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:cms/presentation/views/create_Lead_screen/create_lead.dart';
 import 'package:cms/presentation/views/create_support_screen/create_support.dart';
-import 'package:cms/presentation/views/fetch_lead_screen/fetch_lead.dart';
-import 'package:cms/presentation/views/fetch_support_screen/fetch_support.dart';
 import 'package:cms/presentation/views/home_screen/bottom_navigation.dart';
 import 'package:cms/presentation/views/product_type_screen/product_type.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -27,28 +25,16 @@ class _HomescreenState extends State<Homescreen> {
     });
     switch (index) {
       case 0:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => Homescreen()),
-        );
+        context.pushNamed('home');
         break;
       case 1:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => FetchLead()),
-        );
+        context.pushNamed('fetchlead');
         break;
       case 2:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => Fetchsupport()),
-        );
+        context.pushNamed('fetchsupport');
         break;
       case 3:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => CreateLead()),
-        );
+        context.pushNamed("createlead");
         break;
       case 4:
         Navigator.push(

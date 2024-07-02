@@ -1,8 +1,8 @@
 import 'package:cms/data/models/create_support_model.dart';
 import 'package:cms/domain/request/create_support_request.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
-import 'package:cms/presentation/views/home_screen/home_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -30,8 +30,7 @@ class _CreateSupportState extends State<CreateSupport> {
           children: [
             IconButton(
                 onPressed: () {
-                  Navigator.push(context,
-                      MaterialPageRoute(builder: (context) => Homescreen()));
+                  context.pushNamed('home');
                 },
                 icon: Icon(
                   Icons.arrow_back,
@@ -216,6 +215,7 @@ class _CreateSupportState extends State<CreateSupport> {
                                           place: placeController.text,
                                           problem: problemController.text));
                               if (response != null && response.status == 1) {
+                                context.pushNamed('home');
                                 print("success");
                               } else {
                                 print("error");
