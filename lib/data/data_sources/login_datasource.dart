@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cms/core/constants/contants.dart';
+import 'package:cms/data/data_sources/network_access.dart';
 import 'package:cms/data/models/login_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,7 +12,7 @@ abstract class Logindatasource {
   Future<LoginDtos?> login(LoginRequest loginRequest);
 }
 
-class Logindatasourceimpl implements Logindatasource {
+class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
   final http.Client client;
   Logindatasourceimpl({required this.client});
   Future<LoginDtos?> login(LoginRequest loginRequest) async {
