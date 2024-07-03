@@ -22,8 +22,6 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
     final body = jsonEncode(loginRequest.toJson());
     try {
       final response = await client.post(url, headers: headers, body: body);
-      print('Response status: ${response.statusCode}');
-      print('Response body: ${response.body}');
 
       if (response.statusCode == 200) {
         //

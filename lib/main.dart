@@ -6,6 +6,7 @@ import 'package:cms/presentation/logic/fetch_support_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:cms/presentation/views/create_Lead_screen/create_lead.dart';
+import 'package:cms/presentation/views/home_screen/bottom_navigation.dart';
 import 'package:cms/presentation/views/home_screen/home_screen.dart';
 import 'package:cms/presentation/views/loginscreen/login_screen.dart';
 import 'package:cms/presentation/views/product_type_screen/product_type.dart';
@@ -13,7 +14,6 @@ import 'package:cms/presentation/views/splashscreen/splashscreen.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-
 import 'core/injection_container.dart' as injection;
 import 'presentation/views/fetch_lead_screen/fetch_lead.dart';
 import 'presentation/views/fetch_support_screen/fetch_support.dart';
@@ -97,6 +97,13 @@ class _MyAppState extends State<MyApp> {
       name: "productypes",
       builder: (BuildContext context, GoRouterState state) {
         return ProductTypesPage();
+      },
+    ),
+    GoRoute(
+      path: "/bottombar",
+      name: "bottombar",
+      builder: (BuildContext context, GoRouterState state) {
+        return CustomBottomBar();
       },
     ),
   ]);

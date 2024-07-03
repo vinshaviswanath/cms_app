@@ -25,6 +25,7 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
         backgroundColor: Color(0xFFF2F5FC),
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           backgroundColor: Color(0xFFF2F5FC),
           title: Text("Login",
               textAlign: TextAlign.justify,
@@ -174,12 +175,30 @@ class _LoginPageState extends State<LoginPage> {
                                   await prefs.setString(
                                       'username', response.username ?? '');
 
-                                  print("success");
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      backgroundColor: Color(0xFFFF2F5FC),
+                                      content: Text(
+                                        "Login Succesfully ",
+                                        style: TextStyle(
+                                            color: Color(0xFFF3D3E8A)),
+                                      ),
+                                    ),
+                                  );
                                   if (prefs.containsKey('username')) {
-                                    context.pushNamed('home');
+                                    context.goNamed('bottombar');
                                   }
                                 } else {
-                                  print("failed");
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      backgroundColor: Color(0xFFFF2F5FC),
+                                      content: Text(
+                                        "Incorrect Username or Password",
+                                        style: TextStyle(
+                                            color: Color(0xFFF3D3E8A)),
+                                      ),
+                                    ),
+                                  );
                                 }
                               }
                             },

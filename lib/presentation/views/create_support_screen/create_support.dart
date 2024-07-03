@@ -30,7 +30,7 @@ class _CreateSupportState extends State<CreateSupport> {
           children: [
             IconButton(
                 onPressed: () {
-                  context.pushNamed('home');
+                  context.pop();
                 },
                 icon: Icon(
                   Icons.arrow_back,
@@ -216,9 +216,27 @@ class _CreateSupportState extends State<CreateSupport> {
                                           problem: problemController.text));
                               if (response != null && response.status == 1) {
                                 context.pushNamed('home');
-                                print("success");
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    backgroundColor: Color(0xFFFF2F5FC),
+                                    content: Text(
+                                      "Support created successfully",
+                                      style:
+                                          TextStyle(color: Color(0xFFF3D3E8A)),
+                                    ),
+                                  ),
+                                );
                               } else {
-                                print("error");
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    backgroundColor: Color(0xFFFF2F5FC),
+                                    content: Text(
+                                      "Failed",
+                                      style:
+                                          TextStyle(color: Color(0xFFF3D3E8A)),
+                                    ),
+                                  ),
+                                );
                               }
                             },
                             child: Text(

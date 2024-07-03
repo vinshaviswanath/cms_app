@@ -1,9 +1,10 @@
+import 'package:animations/animations.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:cms/presentation/views/create_support_screen/create_support.dart';
-import 'package:cms/presentation/views/home_screen/bottom_navigation.dart';
+import 'package:cms/presentation/views/home_screen/info_dialog.dart';
 import 'package:cms/presentation/views/product_type_screen/product_type.dart';
+import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,36 +18,12 @@ class Homescreen extends StatefulWidget {
 class _HomescreenState extends State<Homescreen> {
   late Future<String?> _usernameFuture;
   bool showAllContainers = false;
-  int _currentIndex = 0;
-
-  void _onItemTapped(int index) {
-    setState(() {
-      _currentIndex = index;
-    });
-    switch (index) {
-      case 0:
-        context.pushNamed('home');
-        break;
-      case 1:
-        context.pushNamed('fetchlead');
-        break;
-      case 2:
-        context.pushNamed('fetchsupport');
-        break;
-      case 3:
-        context.pushNamed("createlead");
-        break;
-      case 4:
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => CreateSupport()),
-        );
-        break;
-      default:
-        break;
-    }
-  }
-
+  String? selectedValue;
+  final List<String> items = [
+    'Edit profile',
+    'change mode',
+    'Logout',
+  ];
   @override
   void initState() {
     super.initState();
@@ -62,6 +39,7 @@ class _HomescreenState extends State<Homescreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
+        physics: PageScrollPhysics(),
         child: Column(
           children: [
             Stack(
@@ -109,7 +87,7 @@ class _HomescreenState extends State<Homescreen> {
                 Center(
                   child: Padding(
                     padding:
-                        const EdgeInsets.only(top: 60, left: 15, right: 15),
+                        const EdgeInsets.only(top: 40, left: 15, right: 15),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -131,10 +109,30 @@ class _HomescreenState extends State<Homescreen> {
                             SizedBox(
                               width: 20,
                             ),
-                            Icon(
-                              Icons.person_outline_rounded,
-                              color: Colors.white,
-                              size: 20,
+                            IconButton(
+                              onPressed: () {
+                                showModal(
+                                  context: context,
+                                  builder: (context) => FluidDialog(
+                                    defaultDecoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8.0),
+                                    ),
+                                    // Setting the first dialog page.
+                                    rootPage: FluidDialogPage(
+                                      alignment: Alignment.topRight,
+                                      builder: (context) => SizedBox(
+                                          height: 150,
+                                          width: 200,
+                                          child: InfoDialog()),
+                                    ),
+                                  ),
+                                );
+                              },
+                              icon: Icon(
+                                Icons.person_outline_rounded,
+                                color: Colors.white,
+                              ),
                             ),
                           ],
                         ),
@@ -487,104 +485,6 @@ class _HomescreenState extends State<Homescreen> {
                 ),
               ],
             ),
-            SizedBox(height: 10),
-            Container(
-              width: 330,
-              height: 87,
-              color: Color(0xFFFF4F5F7),
-              child: Row(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Nandilath G-Mart - Tally Installation",
-                          style: GoogleFonts.raleway(
-                              color: Color(0xFFF2F52A2),
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14),
-                        ),
-                        Row(
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Date: Today, 16-June-2024",
-                                  style: GoogleFonts.raleway(
-                                      color: Color(0xFFF98A6BE), fontSize: 11),
-                                ),
-                                SizedBox(
-                                  height: 10,
-                                ),
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.alarm,
-                                      color: Color(0xFFF2F52A2),
-                                      size: 20,
-                                    ),
-                                    Text(
-                                      "Check In: 09:10 am",
-                                      style: GoogleFonts.raleway(
-                                          color: Color(0xFFF98A6BE),
-                                          fontSize: 12),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            SizedBox(width: 30),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Status: Active",
-                                  style: GoogleFonts.raleway(
-                                      color: Color(0xFFF98A6BE), fontSize: 11),
-                                ),
-                                SizedBox(
-                                  height: 10,
-                                ),
-                                Text(
-                                  "Co-Visitors",
-                                  style: GoogleFonts.raleway(
-                                      color: Color(0xFFF98A6BE), fontSize: 12),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  Spacer(),
-                  CircleAvatar(
-                    backgroundColor: Color(0xFFF00AFEF),
-                    radius: 14,
-                    child: Center(
-                      child: IconButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => CreateSupport(),
-                            ),
-                          );
-                        },
-                        color: Colors.white,
-                        icon: Icon(
-                          Icons.arrow_forward_ios,
-                          size: 11,
-                        ),
-                      ),
-                    ),
-                  )
-                ],
-              ),
-            ),
             SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -622,81 +522,75 @@ class _HomescreenState extends State<Homescreen> {
                   width: 343,
                   height: 115,
                   decoration: BoxDecoration(
-                      color: Color(0xFFFEAEAFF),
+                      color: Color(0XfffF6F8FF),
                       borderRadius: BorderRadius.circular(20)),
                 );
               }),
             ),
-            SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
+            SizedBox(height: 10),
+            Column(
               children: [
-                Text(
-                  "Product Gallery",
-                  style: GoogleFonts.raleway(
-                      color: Color(0xFFF3D3E8A),
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold),
-                ),
-                GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      showAllContainers = !showAllContainers;
-                    });
-                  },
-                  child: Text(
-                    showAllContainers ? "Hide" : "See All",
-                    style: GoogleFonts.raleway(
-                      color: Color(0XFFF2F52A2),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        Text(
+                          "Product Gallery",
+                          style: GoogleFonts.raleway(
+                              color: Color(0xFFF3D3E8A),
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          "See All",
+                          style: GoogleFonts.raleway(
+                              color: Color(0XFFF2F52A2),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13),
+                        )
+                      ],
                     ),
-                  ),
+                    Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(3.0),
+                          child: Container(
+                            height: 90,
+                            width: 110,
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(32),
+                                color: Color(0xFFFFFECEC)),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(3.0),
+                          child: Container(
+                            height: 90,
+                            width: 110,
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(32),
+                                color: Color(0xFFFEAEAFF)),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(3.0),
+                          child: Container(
+                            height: 90,
+                            width: 110,
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(32),
+                                color: Color(0xFFFFFEAFF)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ],
             ),
-            SizedBox(height: 10),
-            AnimatedSwitcher(
-              duration: Duration(milliseconds: 500),
-              child: showAllContainers
-                  ? GridView.count(
-                      crossAxisCount: 3,
-                      shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
-                      children: List.generate(9, (index) {
-                        return Container(
-                          width: 110,
-                          height: 90,
-                          margin: EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Color(0xFFFEAEAFF),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                        );
-                      }),
-                    )
-                  : Row(
-                      children: List.generate(3, (index) {
-                        return Padding(
-                          padding: const EdgeInsets.all(4.0),
-                          child: Container(
-                            width: 110,
-                            height: 90,
-                            decoration: BoxDecoration(
-                              color: Color(0xFFFEAEAFF),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-            ),
           ],
         ),
-      ),
-      bottomNavigationBar: CustomBottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: _onItemTapped,
       ),
     );
   }

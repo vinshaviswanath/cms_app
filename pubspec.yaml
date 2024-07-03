@@ -48,6 +48,8 @@ dependencies:
   carousel_slider: ^4.2.1
   file_picker: ^8.0.5
   dotted_border: ^2.1.0
+  fluid_dialog: ^2.0.0
+  animations: ^2.0.11
  
   
 

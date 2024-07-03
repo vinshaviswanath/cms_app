@@ -1,6 +1,5 @@
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -28,19 +27,9 @@ class _FetchLeadState extends State<FetchLead> {
     return Scaffold(
       backgroundColor: Color(0xFFF2F5FC),
       appBar: AppBar(
-        automaticallyImplyLeading: false,
         backgroundColor: Color(0xFFF2F5FC),
         title: Row(
           children: [
-            IconButton(
-              onPressed: () {
-                context.pushNamed('home');
-              },
-              icon: Icon(
-                Icons.arrow_back,
-                color: Color(0xFF3D3E8A),
-              ),
-            ),
             SizedBox(width: 20),
             Text(
               "Lead Requests",

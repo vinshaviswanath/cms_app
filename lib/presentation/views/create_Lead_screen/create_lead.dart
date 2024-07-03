@@ -422,16 +422,23 @@ class _CreateLeadState extends State<CreateLead> {
                               if (response != null && response.status == 1) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    backgroundColor: Colors.amber,
+                                    backgroundColor: Color(0xFFFF2F5FC),
                                     content: Text(
-                                      "Succesfully Created",
+                                      "Lead created successfully",
+                                      style:
+                                          TextStyle(color: Color(0xFFF3D3E8A)),
                                     ),
                                   ),
                                 );
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text("fail"),
+                                    backgroundColor: Color(0xFFFF2F5FC),
+                                    content: Text(
+                                      "Failed",
+                                      style:
+                                          TextStyle(color: Color(0xFFF3D3E8A)),
+                                    ),
                                   ),
                                 );
                               }

@@ -24,7 +24,7 @@ class _ProductTypesPageState extends State<ProductTypesPage> {
           children: [
             IconButton(
                 onPressed: () {
-                  context.pushNamed('home');
+                  context.pop();
                 },
                 icon: Icon(
                   Icons.arrow_back,
