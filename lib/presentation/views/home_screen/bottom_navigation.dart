@@ -1,4 +1,5 @@
 import 'package:cms/presentation/views/fetch_lead_screen/fetch_lead.dart';
+import 'package:cms/presentation/views/fetch_onsite.dart/fetch_onsite.dart';
 import 'package:cms/presentation/views/fetch_support_screen/fetch_support.dart';
 import 'package:cms/presentation/views/get_attendence/get_attendence.dart';
 import 'package:cms/presentation/views/home_screen/home_screen.dart';
@@ -16,7 +17,7 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
     Homescreen(),
     FetchLead(),
     Fetchsupport(),
-    Fetchsupport(),
+    FetchOnsite(),
     AttendancePage(),
   ];
 

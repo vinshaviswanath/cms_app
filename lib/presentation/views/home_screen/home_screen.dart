@@ -3,8 +3,10 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:cms/presentation/views/create_support_screen/create_support.dart';
 import 'package:cms/presentation/views/home_screen/info_dialog.dart';
 import 'package:cms/presentation/views/product_type_screen/product_type.dart';
+import 'package:dots_indicator/dots_indicator.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,6 +20,8 @@ class Homescreen extends StatefulWidget {
 class _HomescreenState extends State<Homescreen> {
   late Future<String?> _usernameFuture;
   bool showAllContainers = false;
+  int _currentIndex = 0;
+  final CarouselController _controller = CarouselController();
   String? selectedValue;
   final List<String> items = [
     'Edit profile',
@@ -485,7 +489,6 @@ class _HomescreenState extends State<Homescreen> {
                 ),
               ],
             ),
-            SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -496,17 +499,19 @@ class _HomescreenState extends State<Homescreen> {
                       color: Color(0xFFF3D3E8A),
                       fontWeight: FontWeight.bold),
                 ),
-                Text(
-                  "See All",
-                  style: GoogleFonts.raleway(
-                      color: Color(0XFFF2F52A2),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13),
+                TextButton(
+                  onPressed: () {
+                    context.pushNamed('fetchonsite');
+                  },
+                  child: Text(
+                    "See All",
+                    style: GoogleFonts.raleway(
+                        color: Color(0XFFF2F52A2),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13),
+                  ),
                 )
               ],
-            ),
-            SizedBox(
-              height: 10,
             ),
             CarouselSlider(
               options: CarouselOptions(
@@ -516,6 +521,11 @@ class _HomescreenState extends State<Homescreen> {
                 enableInfiniteScroll: true,
                 viewportFraction: 0.8,
                 aspectRatio: 16 / 9,
+                onPageChanged: (index, reason) {
+                  setState(() {
+                    _currentIndex = index;
+                  });
+                },
               ),
               items: List.generate(3, (index) {
                 return Container(
@@ -527,7 +537,14 @@ class _HomescreenState extends State<Homescreen> {
                 );
               }),
             ),
-            SizedBox(height: 10),
+            DotsIndicator(
+              dotsCount: 3,
+              position: _currentIndex,
+              decorator: DotsDecorator(
+                  activeColor: Color(0XFFF2F52A2),
+                  color: Color(0XFFFA2BAFF),
+                  size: Size.square(6.0)),
+            ),
             Column(
               children: [
                 Column(
