@@ -2,6 +2,7 @@ import 'package:cms/core/injection_container.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
+import 'package:cms/presentation/logic/fetch_onsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_support_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
@@ -43,6 +44,7 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => sl<TokenRefreshProvider>()),
         ChangeNotifierProvider(create: (context) => sl<CreateLeadProvider>()),
         ChangeNotifierProvider(create: (context) => sl<FetchSupportProvider>()),
+        ChangeNotifierProvider(create: (context) => sl<FetchOnsiteProvider>()),
       ],
       child: MaterialApp.router(
         routerConfig: _router,

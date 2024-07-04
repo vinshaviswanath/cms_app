@@ -76,86 +76,74 @@ class _ProductTypesPageState extends State<ProductTypesPage> {
                       itemCount: productTypes.length,
                       itemBuilder: (context, index) {
                         final productType = productTypes[index];
-                        return Column(
-                          children: [
-                            ListTile(
-                              title: Row(
+                        return Padding(
+                          padding: const EdgeInsets.all(10.0),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 55,
+                                height: 55,
+                                decoration: BoxDecoration(
+                                  color: Colors.blue,
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    productType?.productType?.substring(0, 1) ??
+                                        '!',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Container(
-                                    width: 55,
-                                    height: 55,
-                                    decoration: BoxDecoration(
-                                      color: Colors.blue,
-                                      borderRadius: BorderRadius.circular(15),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        productType?.productType
-                                                ?.substring(0, 1) ??
-                                            'U',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                        ),
-                                      ),
+                                  Text(
+                                    productType?.productType ??
+                                        'Unknown Product Type',
+                                    style: GoogleFonts.raleway(
+                                      color: Color(0xFF2F52A2),
+                                      fontSize: 14,
                                     ),
                                   ),
-                                  SizedBox(width: 8),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        productType?.productType ??
-                                            'Unknown Product Type',
-                                        style: GoogleFonts.raleway(
-                                          color: Color(0xFF2F52A2),
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      Text(
-                                        productType?.type ?? '',
-                                        style: GoogleFonts.raleway(
-                                          color: Color(0xFF2F52A2),
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  Spacer(),
-                                  CircleAvatar(
-                                    backgroundColor: Color(0xFFD1D1D1),
-                                    radius: 14,
-                                    child: Center(
-                                      child: IconButton(
-                                        onPressed: () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  ProductsPage(
-                                                productTypeId: productType!.id!,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                        color: Colors.white,
-                                        icon: Icon(
-                                          Icons.arrow_forward_ios,
-                                          size: 11,
-                                        ),
-                                      ),
+                                  Text(
+                                    productType?.descr ?? '',
+                                    style: GoogleFonts.raleway(
+                                      color: Color(0XFFF98A6BE),
+                                      fontSize: 11,
                                     ),
-                                  )
+                                  ),
                                 ],
                               ),
-                            ),
-                            Divider(
-                              indent:
-                                  16, // Set the indentation from the left side
-                              endIndent: 16,
-                              color: Color(0xFFFD1D1D1),
-                            ),
-                          ],
+                              Spacer(),
+                              CircleAvatar(
+                                backgroundColor: Color(0xFFD1D1D1),
+                                radius: 14,
+                                child: Center(
+                                  child: IconButton(
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => ProductsPage(
+                                            productTypeId: productType!.id!,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    color: Colors.white,
+                                    icon: Icon(
+                                      Icons.arrow_forward_ios,
+                                      size: 11,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         );
                       },
                     );

@@ -122,11 +122,10 @@ class _HomescreenState extends State<Homescreen> {
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(8.0),
                                     ),
-                                    // Setting the first dialog page.
                                     rootPage: FluidDialogPage(
                                       alignment: Alignment.topRight,
                                       builder: (context) => SizedBox(
-                                          height: 150,
+                                          height: 120,
                                           width: 200,
                                           child: InfoDialog()),
                                     ),
@@ -510,7 +509,7 @@ class _HomescreenState extends State<Homescreen> {
                         fontWeight: FontWeight.bold,
                         fontSize: 13),
                   ),
-                )
+                ),
               ],
             ),
             CarouselSlider(
@@ -541,8 +540,8 @@ class _HomescreenState extends State<Homescreen> {
               dotsCount: 3,
               position: _currentIndex,
               decorator: DotsDecorator(
-                  activeColor: Color(0XFFF2F52A2),
-                  color: Color(0XFFFA2BAFF),
+                  activeColor: Color(0XFFFA2BAFF),
+                  color: Color(0XFFF2F52A2),
                   size: Size.square(6.0)),
             ),
             Column(

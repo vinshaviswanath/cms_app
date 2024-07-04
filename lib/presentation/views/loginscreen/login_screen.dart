@@ -180,7 +180,7 @@ class _LoginPageState extends State<LoginPage> {
                                       backgroundColor: Color(0xFFFF2F5FC),
                                       content: Text(
                                         "Login Succesfully ",
-                                        style: TextStyle(
+                                        style: GoogleFonts.raleway(
                                             color: Color(0xFFF3D3E8A)),
                                       ),
                                     ),

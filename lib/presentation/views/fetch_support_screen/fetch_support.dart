@@ -144,76 +144,60 @@ class _FetchsupportState extends State<Fetchsupport> {
                                   ),
                                   Expanded(
                                     child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        ListTile(
-                                          title: Row(
-                                            children: [
-                                              Text(
-                                                support.companyName,
-                                                style: GoogleFonts.raleway(
-                                                    color: Color(0xFFF2F52A2),
-                                                    fontSize: 14,
-                                                    fontWeight:
-                                                        FontWeight.bold),
-                                              ),
-                                              Spacer(),
-                                              Padding(
-                                                padding:
-                                                    EdgeInsets.only(top: 10),
-                                                child: CircleAvatar(
-                                                  radius: 12,
-                                                  backgroundColor:
-                                                      Color(0XfffD1D1D1),
-                                                  child: IconButton(
-                                                    onPressed: () {},
-                                                    color: Colors.white,
-                                                    icon: Icon(
-                                                      Icons.arrow_forward_ios,
-                                                      size: 11,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          subtitle: RichText(
-                                            text: TextSpan(
-                                              style:
-                                                  DefaultTextStyle.of(context)
-                                                      .style,
-                                              children: <TextSpan>[
-                                                TextSpan(
-                                                  text:
-                                                      'Contact: ${support.contactPerson}',
-                                                  style: TextStyle(
-                                                      color: Color(0xFFF98A6BE),
-                                                      fontSize:
-                                                          11 // Set the color of 'Contact: ' to red
-                                                      ),
-                                                ),
-                                                TextSpan(
-                                                  text:
-                                                      'Contact: ${support.supportStatus}',
-                                                  style: TextStyle(
-                                                      color: Color(0xFFF98A6BE),
-                                                      fontSize:
-                                                          11 // Set the color of 'Contact: ' to red
-                                                      ),
-                                                ),
-                                              ],
+                                        Row(
+                                          children: [
+                                            Text(
+                                              support.companyName,
+                                              style: GoogleFonts.raleway(
+                                                  color: Color(0xFFF2F52A2),
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.bold),
                                             ),
-                                          ),
+                                            Spacer(),
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  right: 15, top: 5),
+                                              child: CircleAvatar(
+                                                backgroundColor:
+                                                    Color(0xFFFD1D1D1),
+                                                radius: 12,
+                                                child: Icon(
+                                                  Icons.arrow_forward_ios,
+                                                  size: 12,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            )
+                                          ],
                                         ),
-                                        Divider(
-                                          indent:
-                                              5, // Set the indentation from the left side
-                                          endIndent: 5,
-                                          color: Color(0xFFFD1D1D1),
+                                        Text(
+                                          'Contact:${support.contactPerson}',
+                                          style: TextStyle(
+                                              color: Color(0xFFF98A6BE),
+                                              fontSize:
+                                                  11 // Set the color of 'Contact: ' to red
+                                              ),
                                         ),
-                                      ],
-                                    ),
+                                        Text(
+                                          'Status: ${support.supportStatus}',
+                                          style: TextStyle(
+                                              color: Color(0XFFF98A6BE),
+                                              fontSize:
+                                                  11 // Set the color of the status text to yellow
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ],
+                              Divider(
+                                indent: 10,
+                                endIndent: 10,
+                                color: Color(0xFFFD1D1D1),
                               ),
                             ],
                           ),

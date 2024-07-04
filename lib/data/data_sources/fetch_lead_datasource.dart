@@ -16,9 +16,6 @@ class FetchLeadDatasourceimpl implements FetchLeadDatasource {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
-
-    print('Retrieved token: $token');
-    print('Retrieved userId: $userId');
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
     final headers = {
       'Content-Type': 'application/json',
