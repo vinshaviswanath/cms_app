@@ -1,3 +1,4 @@
+import 'package:cms/l10n/generated/app_localizations.dart';
 import 'package:cms/presentation/logic/fetch_support_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -30,7 +31,7 @@ class _FetchsupportState extends State<Fetchsupport> {
           children: [
             SizedBox(width: 20),
             Text(
-              "Support Requests",
+              AppLocalizations.of(context).fetchsupport_title,
               style: GoogleFonts.raleway(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -55,7 +56,8 @@ class _FetchsupportState extends State<Fetchsupport> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search",
+                        hintText: AppLocalizations.of(context)
+                            .fetchsupport_search_hint,
                         hintStyle: GoogleFonts.raleway(
                           color: Color(0xFFFA9B5C9),
                           fontSize: 16,
@@ -188,12 +190,12 @@ class _FetchsupportState extends State<Fetchsupport> {
                                               fontSize:
                                                   11 // Set the color of the status text to yellow
                                               ),
-                                            ),
-                                          ],
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
+                                ],
+                              ),
                               Divider(
                                 indent: 10,
                                 endIndent: 10,

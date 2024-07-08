@@ -39,7 +39,9 @@ class FetchOnsiteDatasourceImpl implements FetchOnsiteDatasource {
 
       final onsiteData = jsonResponse['d']['DATA'][0] as List;
 
-      return onsiteData.map((lead) => FetchOnsiteDtos.fromJson(lead)).toList();
+      return onsiteData
+          .map((onsite) => FetchOnsiteDtos.fromJson(onsite))
+          .toList();
     } else {
       throw Exception('Failed to load onsite requests');
     }

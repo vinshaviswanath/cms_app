@@ -1,5 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:carousel_slider/carousel_slider.dart';
+import 'package:cms/presentation/logic/fetch_onsite_provider.dart';
+import 'package:cms/presentation/views/create_Lead_screen/create_lead.dart';
 import 'package:cms/presentation/views/create_support_screen/create_support.dart';
 import 'package:cms/presentation/views/home_screen/info_dialog.dart';
 import 'package:cms/presentation/views/product_type_screen/product_type.dart';
@@ -8,6 +10,7 @@ import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Homescreen extends StatefulWidget {
@@ -32,6 +35,11 @@ class _HomescreenState extends State<Homescreen> {
   void initState() {
     super.initState();
     _usernameFuture = _getUsername();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final onsiteprovider =
+          Provider.of<FetchOnsiteProvider>(context, listen: false);
+      onsiteprovider.fetchOnsiteRequests();
+    });
   }
 
   Future<String?> _getUsername() async {
@@ -40,6 +48,7 @@ class _HomescreenState extends State<Homescreen> {
   }
 
   Widget build(BuildContext context) {
+    final onsiteprovider = Provider.of<FetchOnsiteProvider>(context);
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
@@ -343,7 +352,7 @@ class _HomescreenState extends State<Homescreen> {
                                             context,
                                             MaterialPageRoute(
                                               builder: (context) =>
-                                                  CreateSupport(),
+                                                  CreateLead(),
                                             ),
                                           );
                                         },
@@ -512,30 +521,133 @@ class _HomescreenState extends State<Homescreen> {
                 ),
               ],
             ),
-            CarouselSlider(
-              options: CarouselOptions(
-                height: 115.0,
-                autoPlay: true,
-                enlargeCenterPage: true,
-                enableInfiniteScroll: true,
-                viewportFraction: 0.8,
-                aspectRatio: 16 / 9,
-                onPageChanged: (index, reason) {
-                  setState(() {
-                    _currentIndex = index;
-                  });
-                },
-              ),
-              items: List.generate(3, (index) {
-                return Container(
-                  width: 343,
-                  height: 115,
-                  decoration: BoxDecoration(
-                      color: Color(0XfffF6F8FF),
-                      borderRadius: BorderRadius.circular(20)),
-                );
-              }),
-            ),
+            onsiteprovider.onsites.isEmpty
+                ? CarouselSlider(
+                    items: [
+                      Container(
+                        width: 343,
+                        height: 115,
+                        decoration: BoxDecoration(
+                          color: Color(0XfffF6F8FF),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Center(
+                          child: Text(
+                            'No onsite requests available!!...',
+                            style: GoogleFonts.raleway(
+                              color: Color(0XFFF98A6BE),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    options: CarouselOptions(
+                      height: 115,
+                      autoPlay: true,
+                      enlargeCenterPage: true,
+                      enableInfiniteScroll: false,
+                      viewportFraction: 0.8,
+                      aspectRatio: 16 / 9,
+                      onPageChanged: (index, reason) {
+                        setState(() {
+                          _currentIndex = index;
+                        });
+                      },
+                    ),
+                  )
+                : CarouselSlider(
+                    options: CarouselOptions(
+                      height: 115,
+                      autoPlay: true,
+                      enlargeCenterPage: true,
+                      enableInfiniteScroll: false,
+                      viewportFraction: 0.8,
+                      aspectRatio: 16 / 9,
+                      onPageChanged: (index, reason) {
+                        setState(() {
+                          _currentIndex = index;
+                        });
+                      },
+                    ),
+                    items: onsiteprovider.onsites.take(3).map((onsite) {
+                      return Builder(
+                        builder: (BuildContext context) {
+                          return Container(
+                            width: 343,
+                            height: 115,
+                            decoration: BoxDecoration(
+                              color: Color(0XfffF6F8FF),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.only(left: 10, top: 10),
+                                  child: Container(
+                                    height: 60,
+                                    width: 60,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(18),
+                                      color: Color(0XFFFA2BAFF),
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.only(left: 10, top: 10),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        onsite.customerName,
+                                        style: GoogleFonts.raleway(
+                                            color: Color(0xFFF2F52A2),
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold),
+                                      ),
+                                      Text(
+                                        'Contact: ${onsite.contactPerson}',
+                                        style: TextStyle(
+                                            color: Color(0xFFF98A6BE),
+                                            fontSize: 11),
+                                      ),
+                                      Text(
+                                        'Status: ${onsite.status}',
+                                        style: TextStyle(
+                                            color: Color(0XFFF98A6BE),
+                                            fontSize: 11),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.only(left: 30, top: 30),
+                                  child: CircleAvatar(
+                                    backgroundColor: Color(0XFFF00AFEF),
+                                    radius: 14,
+                                    child: Center(
+                                      child: IconButton(
+                                        onPressed: () {},
+                                        color: Colors.white,
+                                        icon: Icon(
+                                          Icons.arrow_forward_ios,
+                                          size: 11,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    }).toList(),
+                  ),
             DotsIndicator(
               dotsCount: 3,
               position: _currentIndex,

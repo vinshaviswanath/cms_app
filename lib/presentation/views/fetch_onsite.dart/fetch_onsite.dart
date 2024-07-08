@@ -151,7 +151,7 @@ class _FetchOnsiteState extends State<FetchOnsite> {
                                         Row(
                                           children: [
                                             Text(
-                                              onsite.customerName,
+                                              '${onsite.customerName}',
                                               style: GoogleFonts.raleway(
                                                   color: Color(0xFFF2F52A2),
                                                   fontSize: 14,

@@ -1,3 +1,4 @@
+import 'package:cms/l10n/generated/app_localizations.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -24,7 +25,8 @@ class _FetchLeadState extends State<FetchLead> {
   @override
   Widget build(BuildContext context) {
     final leadProvider = Provider.of<FetchLeadProvider>(context);
-
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: Color(0xFFF2F5FC),
       appBar: AppBar(
@@ -33,7 +35,7 @@ class _FetchLeadState extends State<FetchLead> {
           children: [
             SizedBox(width: 20),
             Text(
-              "Lead Requests",
+              AppLocalizations.of(context).fetchlead_title,
               style: GoogleFonts.raleway(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -51,45 +53,47 @@ class _FetchLeadState extends State<FetchLead> {
             padding: const EdgeInsets.all(16.0),
             child: Row(
               children: [
-                Expanded(
-                  child: Container(
-                    height: 56,
-                    width: 283,
-                    child: TextField(
-                      controller: _searchController,
-                      decoration: InputDecoration(
-                        hintText: "Search",
-                        hintStyle: GoogleFonts.raleway(
-                          color: Color(0xFFFA9B5C9),
-                          fontSize: 16,
-                        ),
-                        suffixIcon: Icon(
-                          Icons.search,
-                          color: Color(0xFFF707070),
-                          size: 19,
-                        ),
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide.none,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
+                Container(
+                  height: 50,
+                  width: width * 0.75,
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: InputDecoration(
+                      hintText:
+                          AppLocalizations.of(context).fetchlead_search_hint,
+                      hintStyle: GoogleFonts.raleway(
+                        color: Color(0xFFFA9B5C9),
+                        fontSize: 16,
                       ),
-                      onChanged: (value) {},
+                      suffixIcon: Icon(
+                        Icons.search,
+                        color: Color(0xFFF707070),
+                        size: 19,
+                      ),
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide.none,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white,
                     ),
+                    onChanged: (value) {},
                   ),
                 ),
                 SizedBox(width: 8),
                 Container(
-                  width: 53,
-                  height: 56,
+                  width: 50,
+                  height: 50,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(15),
                     color: Colors.white,
                   ),
-                  child: Icon(
-                    Icons.sort,
-                    color: Color(0XFFFF707070),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Icon(
+                      Icons.sort,
+                      color: Color(0XFFFF707070),
+                    ),
                   ),
                 ),
               ],

@@ -23,31 +23,25 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
     try {
       final response = await client.post(url, headers: headers, body: body);
 
-      if (response.statusCode == 200) {
-        //
-        final jsonResponse = json.decode(response.body);
+      final jsonResponse = json.decode(response.body);
 
-        LoginDtos loginDtos = LoginDtos.fromJson(jsonResponse['d']);
-        if (loginDtos.data != null &&
-            loginDtos.data!.isNotEmpty &&
-            loginDtos.data![0].isNotEmpty &&
-            loginDtos.data![0][0].token != null) {
-          String acces_token = loginDtos.data![0][0].token!;
-          int userId = loginDtos.id ?? 0;
-          String tokenExpiry = loginDtos.data![0][0].tokenExpiry!;
+      LoginDtos loginDtos = LoginDtos.fromJson(jsonResponse['d']);
+      if (loginDtos.data != null &&
+          loginDtos.data!.isNotEmpty &&
+          loginDtos.data![0].isNotEmpty &&
+          loginDtos.data![0][0].token != null) {
+        String acces_token = loginDtos.data![0][0].token!;
+        int userId = loginDtos.id ?? 0;
+        String tokenExpiry = loginDtos.data![0][0].tokenExpiry!;
 
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-          await prefs.setString('access_token', acces_token);
-          await prefs.setInt('userId', userId);
-          await prefs.setString('tokenExpiry', tokenExpiry);
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString('access_token', acces_token);
+        await prefs.setInt('userId', userId);
+        await prefs.setString('tokenExpiry', tokenExpiry);
 
-          print(jsonResponse);
-          return loginDtos;
-        }
+        return loginDtos;
       }
-    } catch (e) {
-      print("error during http request:$e");
-    }
+    } catch (e) {}
     return null;
   }
 }

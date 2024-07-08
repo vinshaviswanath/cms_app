@@ -185,11 +185,6 @@ class _CreateSupportState extends State<CreateSupport> {
                     _isLoading
                         ? Center(child: CircularProgressIndicator())
                         : ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                                minimumSize: Size(344, 55),
-                                backgroundColor: Color(0xFFF00AFEF),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(13))),
                             onPressed: () async {
                               if (companyNameController.text.isEmpty ||
                                   contactPersonController.text.isEmpty ||
@@ -215,25 +210,19 @@ class _CreateSupportState extends State<CreateSupport> {
                                           place: placeController.text,
                                           problem: problemController.text));
                               if (response != null && response.status == 1) {
-                                context.pushNamed('home');
+                                context.pop();
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    backgroundColor: Color(0xFFFF2F5FC),
                                     content: Text(
                                       "Support created successfully",
-                                      style:
-                                          TextStyle(color: Color(0xFFF3D3E8A)),
                                     ),
                                   ),
                                 );
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    backgroundColor: Color(0xFFFF2F5FC),
                                     content: Text(
                                       "Failed",
-                                      style:
-                                          TextStyle(color: Color(0xFFF3D3E8A)),
                                     ),
                                   ),
                                 );
@@ -241,10 +230,6 @@ class _CreateSupportState extends State<CreateSupport> {
                             },
                             child: Text(
                               'Submit',
-                              style: GoogleFonts.raleway(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold),
                             ),
                           ),
                   ],

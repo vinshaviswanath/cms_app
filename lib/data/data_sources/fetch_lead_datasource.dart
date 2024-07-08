@@ -34,7 +34,6 @@ class FetchLeadDatasourceimpl implements FetchLeadDatasource {
 
     if (response.statusCode == 200) {
       final jsonResponse = json.decode(response.body);
-      print('fetchlead api response: $jsonResponse');
       final leadsData = jsonResponse['d']['DATA'][0] as List;
       return leadsData.map((lead) => FetchLeadDtos.fromJson(lead)).toList();
     } else {

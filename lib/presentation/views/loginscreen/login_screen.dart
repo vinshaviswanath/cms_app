@@ -151,62 +151,48 @@ class _LoginPageState extends State<LoginPage> {
                           height: MediaQuery.of(context).size.height * 0.02,
                         ),
                         ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                                backgroundColor: Color(0xFFF00AFEF),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                minimumSize: Size(344, 55)),
-                            onPressed: () async {
-                              if (_formKey.currentState!.validate()) {
-                                final username = _usernameController.text;
-                                final password = _passwordController.text;
+                          onPressed: () async {
+                            if (_formKey.currentState!.validate()) {
+                              final username = _usernameController.text;
+                              final password = _passwordController.text;
 
-                                final loginprovider =
-                                    Provider.of<LoginProvider>(context,
-                                        listen: false);
-                                LoginEntities? response =
-                                    await loginprovider.login(LoginRequest(
-                                        username: username,
-                                        password: password));
-                                if (response != null && response.status == 1) {
-                                  SharedPreferences prefs =
-                                      await SharedPreferences.getInstance();
-                                  await prefs.setString(
-                                      'username', response.username ?? '');
+                              final loginprovider = Provider.of<LoginProvider>(
+                                  context,
+                                  listen: false);
+                              LoginEntities? response =
+                                  await loginprovider.login(LoginRequest(
+                                      username: username, password: password));
+                              if (response != null && response.status == 1) {
+                                SharedPreferences prefs =
+                                    await SharedPreferences.getInstance();
+                                await prefs.setString(
+                                    'username', response.username ?? '');
 
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      backgroundColor: Color(0xFFFF2F5FC),
-                                      content: Text(
-                                        "Login Succesfully ",
-                                        style: GoogleFonts.raleway(
-                                            color: Color(0xFFF3D3E8A)),
-                                      ),
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      "Login Succesfully ",
                                     ),
-                                  );
-                                  if (prefs.containsKey('username')) {
-                                    context.goNamed('bottombar');
-                                  }
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      backgroundColor: Color(0xFFFF2F5FC),
-                                      content: Text(
-                                        "Incorrect Username or Password",
-                                        style: TextStyle(
-                                            color: Color(0xFFF3D3E8A)),
-                                      ),
-                                    ),
-                                  );
+                                  ),
+                                );
+                                if (prefs.containsKey('username')) {
+                                  context.goNamed('bottombar');
                                 }
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      "Incorrect Username or Password",
+                                    ),
+                                  ),
+                                );
                               }
-                            },
-                            child: Text("Login",
-                                style: GoogleFonts.raleway(
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    fontSize: 18))),
+                            }
+                          },
+                          child: Text(
+                            "Login",
+                          ),
+                        ),
                       ],
                     ),
                   ),

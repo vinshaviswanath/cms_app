@@ -59,6 +59,7 @@ class _InfoDialogState extends State<InfoDialog> {
                         GestureDetector(
                           onTap: () {
                             context.pop();
+                            context.pushNamed('home');
                           },
                           child: Container(
                             width: 100,

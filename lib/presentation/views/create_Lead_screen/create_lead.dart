@@ -389,13 +389,6 @@ class _CreateLeadState extends State<CreateLead> {
                     _isLoading
                         ? Center(child: CircularProgressIndicator())
                         : ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              minimumSize: Size(344, 55),
-                              backgroundColor: Color(0xFFF00AFEF),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                            ),
                             onPressed: () async {
                               if (_companyNameController.text.isEmpty ||
                                   _contactPersonController.text.isEmpty ||
@@ -422,22 +415,16 @@ class _CreateLeadState extends State<CreateLead> {
                               if (response != null && response.status == 1) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    backgroundColor: Color(0xFFFF2F5FC),
                                     content: Text(
                                       "Lead created successfully",
-                                      style:
-                                          TextStyle(color: Color(0xFFF3D3E8A)),
                                     ),
                                   ),
                                 );
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    backgroundColor: Color(0xFFFF2F5FC),
                                     content: Text(
                                       "Failed",
-                                      style:
-                                          TextStyle(color: Color(0xFFF3D3E8A)),
                                     ),
                                   ),
                                 );
@@ -445,10 +432,6 @@ class _CreateLeadState extends State<CreateLead> {
                             },
                             child: Text(
                               'Submit',
-                              style: GoogleFonts.raleway(
-                                  color: Colors.white,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold),
                             ),
                           ),
                   ],
