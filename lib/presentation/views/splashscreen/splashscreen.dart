@@ -26,6 +26,16 @@ class _SplashscreenState extends State<Splashscreen> {
     checkUserLogin();
   }
 
+  Future<void> checkUserLogin() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
+
+    Future.delayed(Duration(seconds: 2)).then(
+      (value) =>
+          isLoggedIn ? context.pushNamed('home') : context.pushNamed("login"),
+    );
+  }
+
   Future<void> checkToken() async {
     await Future.delayed(Duration(seconds: 3));
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -47,19 +57,21 @@ class _SplashscreenState extends State<Splashscreen> {
     }
   }
 
-  Future<void> checkUserLogin() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-    Future.delayed(Duration(seconds: 2)).then(
-      (value) =>
-          isLoggedIn ? context.pushNamed('home') : context.pushNamed('login'),
-    );
-  }
+  // Future<void> checkUserLogin() async {
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
+  //   Future.delayed(Duration(seconds: 2)).then(
+  //     (value) =>
+  //         isLoggedIn ? context.pushNamed('home') : context.pushNamed('login'),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
     return AnimatedSplashScreen(
-      splash: Image.asset("assets/images/Manvish_logo.jpeg"),
+      splash: Image.asset(
+        "assets/images/ManvishLogo.jpeg",
+      ),
       nextScreen: LoginPage(),
       splashTransition: SplashTransition.fadeTransition,
       backgroundColor: Colors.white,
@@ -67,21 +79,3 @@ class _SplashscreenState extends State<Splashscreen> {
     );
   }
 }
-
-
-
-
-
-
-  //             onPressed: () {
-  //               logout(context);
-  //               context.pop();
-  //             },
-         
-         
-  // Future<void> logout(BuildContext context) async {
-  //   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   prefs.setBool('isLoggedIn', false);
-  //   prefs.remove('username');
-  //   context.pushNamed("login");
-  // }

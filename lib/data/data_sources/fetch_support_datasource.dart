@@ -6,14 +6,20 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class FetchSupportDatasource {
-  Future<List<FetchSupportDtos>> fetchSupports(int page, int pageSize);
+  Future<FetchSupportDtos?> fetchSupports(
+    int page,
+    int pageSize,
+  );
 }
 
 class FetchSupportDatasourceimpl implements FetchSupportDatasource {
   final http.Client client;
   FetchSupportDatasourceimpl({required this.client});
 
-  Future<List<FetchSupportDtos>> fetchSupports(int page, int pageSize) async {
+  Future<FetchSupportDtos?> fetchSupports(
+    int page,
+    int pageSize,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
@@ -32,17 +38,21 @@ class FetchSupportDatasourceimpl implements FetchSupportDatasource {
         {'Key': 'PageSize', 'Value': pageSize.toString()},
       ],
     });
+    try {
+      final response = await client.post(url, headers: headers, body: body);
 
-    final response = await client.post(url, headers: headers, body: body);
+      if (response.statusCode == 200) {
+        final jsonResponse = json.decode(response.body);
 
-    if (response.statusCode == 200) {
-      final jsonResponse = json.decode(response.body);
-      final supportsData = jsonResponse['d']['DATA'][0] as List;
-      return supportsData
-          .map((support) => FetchSupportDtos.fromJson(support))
-          .toList();
-    } else {
-      throw Exception('Failed to load supports');
+        final FetchSupportDtos fetchSupportDtos =
+            FetchSupportDtos.fromJson(jsonResponse['d']);
+
+        return fetchSupportDtos;
+      } else {
+        return null;
+      }
+    } catch (e) {
+      return null;
     }
   }
 }

@@ -1,4 +1,3 @@
-import 'package:cms/domain/entities/login_entities.dart';
 import 'package:cms/domain/request/login_request.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/utils/login_validations.dart';
@@ -6,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -48,7 +46,7 @@ class _LoginPageState extends State<LoginPage> {
                     width: 159,
                     height: 111,
                     child: Image.asset(
-                      "assets/images/Manvish_logo.jpeg",
+                      "assets/images/ManvishLogo.jpeg",
                     ),
                   ),
                 ),
@@ -159,31 +157,25 @@ class _LoginPageState extends State<LoginPage> {
                               final loginprovider = Provider.of<LoginProvider>(
                                   context,
                                   listen: false);
-                              LoginEntities? response =
-                                  await loginprovider.login(LoginRequest(
+                              final check = await loginprovider.login(
+                                  LoginRequest(
                                       username: username, password: password));
-                              if (response != null && response.status == 1) {
-                                SharedPreferences prefs =
-                                    await SharedPreferences.getInstance();
-                                await prefs.setString(
-                                    'username', response.username ?? '');
-
+                              if (check == null) {
+                                return;
+                              }
+                              if (check) {
+                                context.goNamed('bottombar');
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(
-                                      "Login Succesfully ",
-                                    ),
+                                    content:
+                                        Text(loginprovider.serverMessage ?? ""),
                                   ),
                                 );
-                                if (prefs.containsKey('username')) {
-                                  context.goNamed('bottombar');
-                                }
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(
-                                      "Incorrect Username or Password",
-                                    ),
+                                    content:
+                                        Text(loginprovider.serverMessage ?? ""),
                                   ),
                                 );
                               }

@@ -52,6 +52,7 @@ dependencies:
   fluid_dialog: ^2.0.0
   animations: ^2.0.11
   dots_indicator: ^3.0.0
+  url_launcher: ^6.3.0
  
   
 
@@ -79,7 +80,7 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-    - assets/images/Manvish_logo.jpeg
+    - assets/images/ManvishLogo.jpeg
     # - images/a_dot_burr.jpeg
   #   - images/a_dot_ham.jpeg
 

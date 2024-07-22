@@ -2,9 +2,8 @@ import 'package:cms/core/injection_container.dart';
 import 'package:cms/l10n/generated/app_localizations.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
+import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
-import 'package:cms/presentation/logic/fetch_onsite_provider.dart';
-import 'package:cms/presentation/logic/fetch_support_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:cms/presentation/router/router.dart';
@@ -13,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import 'core/injection_container.dart' as injection;
+import 'presentation/logic/fetch_support_provider.dart';
 
 void main() {
   injection.prepareSL();
@@ -37,7 +37,8 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => sl<TokenRefreshProvider>()),
         ChangeNotifierProvider(create: (context) => sl<CreateLeadProvider>()),
         ChangeNotifierProvider(create: (context) => sl<FetchSupportProvider>()),
-        ChangeNotifierProvider(create: (context) => sl<FetchOnsiteProvider>()),
+        ChangeNotifierProvider(
+            create: (context) => sl<FetchaAllOnsiteProvider>()),
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,
@@ -46,22 +47,81 @@ class _MyAppState extends State<MyApp> {
         supportedLocales: AppLocalizations.supportedLocales,
         locale: Locale("en"),
         theme: ThemeData(
-            snackBarTheme: SnackBarThemeData(
-              backgroundColor: Color(0xFFFF2F5FC),
-              contentTextStyle: GoogleFonts.raleway(color: Color(0xFFF3D3E8A)),
+          snackBarTheme: SnackBarThemeData(
+            backgroundColor: Color(0xFFFF2F5FC),
+            contentTextStyle: GoogleFonts.raleway(color: Color(0xFFF3D3E8A)),
+          ),
+          elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Color(0xFFF00AFEF),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  minimumSize: Size(344, 55),
+                  textStyle: GoogleFonts.raleway(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      fontSize: 18))),
+          appBarTheme: AppBarTheme(
+            backgroundColor: Color(0xFFF2F5FC),
+            titleTextStyle: GoogleFonts.raleway(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF3D3E8A),
             ),
-            elevatedButtonTheme: ElevatedButtonThemeData(
-                style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFFF00AFEF),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    minimumSize: Size(344, 55),
-                    textStyle: GoogleFonts.raleway(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 18)))),
+          ),
+          scaffoldBackgroundColor: Color(0xFFF2F5FC),
+          iconTheme: IconThemeData(
+            size: 12,
+            color: Colors.white,
+          ),
+          iconButtonTheme: IconButtonThemeData(
+            style: ButtonStyle(
+              iconColor: MaterialStatePropertyAll(
+                Color(0XFFFF707070),
+              ),
+            ),
+          ),
+          inputDecorationTheme: InputDecorationTheme(
+            hintStyle: GoogleFonts.raleway(
+              color: Color(0xFFFA9B5C9),
+              fontSize: 16,
+            ),
+          ),
+          textTheme: TextTheme(
+            bodySmall: GoogleFonts.raleway(
+              color: Color(0xFFF98A6BE),
+              fontSize: 11,
+            ),
+            bodyMedium: GoogleFonts.raleway(
+                color: Color(0xFFF2F52A2),
+                fontSize: 14,
+                fontWeight: FontWeight.bold),
+          ),
+          bottomNavigationBarTheme: BottomNavigationBarThemeData(
+            backgroundColor: Colors.white,
+            type: BottomNavigationBarType.fixed,
+            selectedItemColor: Color(0xFFF00AFEF),
+            unselectedItemColor: Colors.grey,
+            selectedIconTheme: IconThemeData(
+              size: 21,
+              color: Color(0xFFF00AFEF),
+            ),
+            unselectedIconTheme: IconThemeData(
+              size: 21,
+              color: Colors.grey,
+            ),
+            selectedLabelStyle: TextStyle(
+              fontSize: 11,
+              color: Color(0xFFF00AFEF),
+            ),
+            unselectedLabelStyle: TextStyle(
+              fontSize: 11,
+              color: Colors.grey,
+            ),
+          ),
+        ),
       ),
     );
   }

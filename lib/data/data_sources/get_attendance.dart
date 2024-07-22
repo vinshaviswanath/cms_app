@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../models/get_attence.dart';
+import '../models/get_attendance.dart';
 
 class ApiService {
   static const String url =
       'http://manvish.mnets.in/API/CommanAPIRequest.aspx/ReceiveRequest';
 
-  Future<GetAttendenceResponse> fetchAttendance(
+  Future<GetAttendanceResponse> fetchAttendance(
       String fromDate, String toDate) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
@@ -38,7 +38,7 @@ class ApiService {
       try {
         final json = jsonDecode(response.body);
         if (json['d'] != null) {
-          return GetAttendenceResponse.fromJson(json);
+          return GetAttendanceResponse.fromJson(json);
         } else {
           throw Exception('Response format is invalid');
         }

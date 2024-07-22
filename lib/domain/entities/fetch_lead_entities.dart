@@ -16,6 +16,8 @@ class FetchLeadEntities {
   dynamic allocatedTo;
   int? productId;
   dynamic allocatedOn;
+  dynamic remarks;
+  String? createdOn;
 
   FetchLeadEntities({
     this.slno,
@@ -33,6 +35,8 @@ class FetchLeadEntities {
     this.productId,
     this.allocatedTo,
     this.allocatedOn,
+    this.remarks,
+    this.createdOn,
     String? contactNumber,
     String? problem,
     String? supportStatus,

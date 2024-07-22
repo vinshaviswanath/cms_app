@@ -1,29 +1,33 @@
 import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/data_sources/create_lead_datasource.dart';
 import 'package:cms/data/data_sources/create_support_datasource.dart';
+import 'package:cms/data/data_sources/fetch_allonsite_datasource.dart';
 import 'package:cms/data/data_sources/fetch_lead_datasource.dart';
-import 'package:cms/data/data_sources/fetch_onsite_datasource.dart';
+import 'package:cms/data/data_sources/fetch_pendingonsite_datasource.dart';
 import 'package:cms/data/data_sources/fetch_support_datasource.dart';
 import 'package:cms/data/data_sources/login_datasource.dart';
 import 'package:cms/data/data_sources/token_refresh_datasource.dart';
 import 'package:cms/data/repositories/create_lead_repository_impl.dart';
 import 'package:cms/data/repositories/create_support_repository_impl.dart';
+import 'package:cms/data/repositories/fetch_allonsite_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_lead_repository_impl.dart';
-import 'package:cms/data/repositories/fetch_onsite_repository_impl.dart';
+import 'package:cms/data/repositories/fetch_pendingonsite_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_support_repository_impl.dart';
 import 'package:cms/data/repositories/login_repository_impl.dart';
 import 'package:cms/data/repositories/tokenrefresh_repository_impl.dart';
 import 'package:cms/domain/repositories/create_lead_repository.dart';
 import 'package:cms/domain/repositories/create_support_repository.dart';
+import 'package:cms/domain/repositories/fetch_allonsite_repository.dart';
 import 'package:cms/domain/repositories/fetch_lead_repositories.dart';
-import 'package:cms/domain/repositories/fetch_onsite_repositories.dart';
+import 'package:cms/domain/repositories/fetch_pendingonsite_repositories.dart';
 import 'package:cms/domain/repositories/fetch_support_repository.dart';
 import 'package:cms/domain/repositories/login_repository.dart';
 import 'package:cms/domain/repositories/token_refresh_repository.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
+import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
-import 'package:cms/presentation/logic/fetch_onsite_provider.dart';
+import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_support_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
@@ -89,14 +93,25 @@ void prepareSL() {
   sl.registerLazySingleton<FetchSupportProvider>(
       () => FetchSupportProvider(repository: sl()));
 
-  sl.registerLazySingleton<FetchOnsiteDatasource>(
-    () => FetchOnsiteDatasourceImpl(
+  sl.registerLazySingleton<FetchPendingOnsiteDatasource>(
+    () => FetchPendingOnsiteDatasourceImpl(
       client: sl<http.Client>(),
     ),
   );
-  sl.registerLazySingleton<FetchOnsiteRepository>(
-      () => FetchOnsiteRepositoryImpl(sl()));
+  sl.registerLazySingleton<FetchPendingOnsiteRepository>(
+      () => FetchPendingOnsiteRepositoryImpl(sl()));
 
-  sl.registerLazySingleton<FetchOnsiteProvider>(
-      () => FetchOnsiteProvider(repository: sl()));
+  sl.registerLazySingleton<FetchPendingOnsiteProvider>(
+      () => FetchPendingOnsiteProvider(repository: sl()));
+
+  sl.registerLazySingleton<FetchAllOnsiteDatasource>(
+    () => FetchAllOnsiteDatasourceimpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<FetchAllOnsiteRepository>(
+      () => FetchAllOnsiteRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<FetchaAllOnsiteProvider>(
+      () => FetchaAllOnsiteProvider(repository: sl()));
 }

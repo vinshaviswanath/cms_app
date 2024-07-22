@@ -24,30 +24,24 @@ class _CreateSupportState extends State<CreateSupport> {
     return Scaffold(
       backgroundColor: Color(0xFFF2F5FC),
       appBar: AppBar(
-        automaticallyImplyLeading: false,
         backgroundColor: Color(0xFFF2F5FC),
-        title: Row(
-          children: [
-            IconButton(
-                onPressed: () {
-                  context.pop();
-                },
-                icon: Icon(
-                  Icons.arrow_back,
-                  color: Color(0xFF3D3E8A),
-                )),
-            SizedBox(
-              width: 20,
-            ),
-            Text(
-              "Support Request",
-              style: GoogleFonts.raleway(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF3D3E8A),
-              ),
-            ),
-          ],
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          style: Theme.of(context).iconButtonTheme.style?.copyWith(
+                  iconColor: MaterialStatePropertyAll(
+                Color(0xFF3D3E8A),
+              )),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title: Text(
+          'Support Requests',
+          style: GoogleFonts.raleway(
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF3D3E8A),
+          ),
         ),
         centerTitle: true,
         elevation: 0,
@@ -114,6 +108,7 @@ class _CreateSupportState extends State<CreateSupport> {
                       height: 44,
                       child: TextFormField(
                         controller: contactNumberController,
+                        keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                             hintText: 'Contact Number',
                             hintStyle: GoogleFonts.raleway(
@@ -140,6 +135,7 @@ class _CreateSupportState extends State<CreateSupport> {
                       width: 344,
                       height: 44,
                       child: TextFormField(
+                        maxLines: 1,
                         controller: placeController,
                         decoration: InputDecoration(
                             hintText: 'Place',
@@ -191,7 +187,11 @@ class _CreateSupportState extends State<CreateSupport> {
                                   contactNumberController.text.isEmpty ||
                                   placeController.text.isEmpty ||
                                   problemController.text.isEmpty) {
-                                print('Please enter all values');
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text("Please enter the fields"),
+                                  ),
+                                );
                                 return;
                               }
                               final createsupportProvider =
@@ -213,17 +213,13 @@ class _CreateSupportState extends State<CreateSupport> {
                                 context.pop();
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(
-                                      "Support created successfully",
-                                    ),
+                                    content: Text(response.message ?? ""),
                                   ),
                                 );
                               } else {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text(
-                                      "Failed",
-                                    ),
+                                    content: Text(response?.message ?? ""),
                                   ),
                                 );
                               }

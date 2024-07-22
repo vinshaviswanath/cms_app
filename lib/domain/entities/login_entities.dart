@@ -1,11 +1,11 @@
-import 'package:cms/data/models/login_model.dart';
+import 'package:cms/data/models/data/logindata.dart';
 
 class LoginEntities {
   String? type;
   int? status;
   int? id;
   String? message;
-  List<List<LoginDtos>>? data;
+  List<LoginData>? data;
 
   int? userId;
   String? empCode;

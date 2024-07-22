@@ -1,5 +1,8 @@
-import 'package:cms/domain/entities/fetch_support_entities.dart';
+import 'package:cms/data/models/fetch_support_model.dart';
 
 abstract class FetchSupportRepository {
-  Future<List<FetchSupportEntities>> fetchSupports(int page, int pageSize);
+  Future<FetchSupportDtos?> fetchSupports(
+    int page,
+    int pageSize,
+  );
 }

@@ -4,6 +4,7 @@
 
 import 'dart:convert';
 
+import 'package:cms/data/models/data/fetch_support_data.dart';
 import 'package:cms/domain/entities/fetch_support_entities.dart';
 
 FetchSupportDtos fetchSupportReponseFromJson(String str) =>
@@ -18,31 +19,13 @@ class FetchSupportDtos extends FetchSupportEntities {
     int? status,
     int? id,
     String? message,
-    List<List<FetchSupportDtos>>? data,
-    int? slno,
-    required String companyName,
-    String? contactPerson,
-    String? contactNumber,
-    String? place,
-    String? problem,
-    String? supportStatus,
-    dynamic allocatedTo,
-    dynamic allocatedOn,
+    List<FetchsupportData>? fetchSupportdata,
   }) : super(
           type: type,
           status: status,
           id: id,
           message: message,
-          data: data,
-          slno: slno,
-          companyName: companyName,
-          contactPerson: contactPerson,
-          contactNumber: contactNumber,
-          place: place,
-          problem: problem,
-          supportStatus: supportStatus,
-          allocatedTo: allocatedTo,
-          allocatedOn: allocatedOn,
+          fetchSupportdata: fetchSupportdata,
         );
 
   factory FetchSupportDtos.fromJson(Map<String, dynamic> json) =>
@@ -51,20 +34,10 @@ class FetchSupportDtos extends FetchSupportEntities {
         status: json["Status"],
         id: json["ID"],
         message: json["Message"],
-        slno: json["Slno"],
-        companyName: json["CompanyName"],
-        contactPerson: json["ContactPerson"],
-        contactNumber: json["ContactNumber"],
-        place: json["Place"],
-        problem: json["Problem"],
-        supportStatus: json["SupportStatus"],
-        allocatedTo: json["AllocatedTo"],
-        allocatedOn: json["AllocatedOn"],
-        data: json["DATA"] == null
+        fetchSupportdata: json["DATA"] == null
             ? []
-            : List<List<FetchSupportDtos>>.from(json["DATA"]!.map((x) =>
-                List<FetchSupportDtos>.from(
-                    x.map((x) => FetchSupportDtos.fromJson(x))))),
+            : List<FetchsupportData>.from(
+                json["DATA"][0]!.map((x) => FetchsupportData.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -72,18 +45,9 @@ class FetchSupportDtos extends FetchSupportEntities {
         "Status": status,
         "ID": id,
         "Message": message,
-        "Slno": slno,
-        "CompanyName": companyName,
-        "ContactPerson": contactPerson,
-        "ContactNumber": contactNumber,
-        "Place": place,
-        "Problem": problem,
-        "SupportStatus": supportStatus,
-        "AllocatedTo": allocatedTo,
-        "AllocatedOn": allocatedOn,
-        "DATA": data == null
+        "DATA": fetchSupportdata == null
             ? []
-            : List<dynamic>.from(
-                data!.map((x) => List<dynamic>.from(x.map((x) => x.toJson())))),
+            : List<FetchsupportData>.from(
+                fetchSupportdata!.map((x) => x.toJson()))
       };
 }

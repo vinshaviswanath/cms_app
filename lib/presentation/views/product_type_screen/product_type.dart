@@ -1,3 +1,4 @@
+import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/data_sources/products_datasource.dart';
 import 'package:cms/data/models/product_type_model.dart';
 import 'package:cms/presentation/views/products_screen.dart/products.dart';
@@ -11,7 +12,7 @@ class ProductTypesPage extends StatefulWidget {
 }
 
 class _ProductTypesPageState extends State<ProductTypesPage> {
-  final ApiService apiService = ApiService();
+  final ApiServices apiService = ApiServices();
 
   @override
   Widget build(BuildContext context) {
@@ -84,14 +85,16 @@ class _ProductTypesPageState extends State<ProductTypesPage> {
                                 width: 55,
                                 height: 55,
                                 decoration: BoxDecoration(
-                                  color: Colors.blue,
+                                  color: containerColors[
+                                      index % containerColors.length],
                                   borderRadius: BorderRadius.circular(15),
                                 ),
                                 child: Center(
                                   child: Text(
                                     productType?.productType?.substring(0, 1) ??
                                         '!',
-                                    style: TextStyle(
+                                    style: GoogleFonts.raleway(
+                                      fontSize: 20,
                                       color: Colors.white,
                                     ),
                                   ),
@@ -102,8 +105,7 @@ class _ProductTypesPageState extends State<ProductTypesPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    productType?.productType ??
-                                        'Unknown Product Type',
+                                    productType?.productType ?? '',
                                     style: GoogleFonts.raleway(
                                       color: Color(0xFF2F52A2),
                                       fontSize: 14,
@@ -129,7 +131,7 @@ class _ProductTypesPageState extends State<ProductTypesPage> {
                                         context,
                                         MaterialPageRoute(
                                           builder: (context) => ProductsPage(
-                                            productTypeId: productType!.id!,
+                                            productTypeId: productType?.id ?? 0,
                                           ),
                                         ),
                                       );

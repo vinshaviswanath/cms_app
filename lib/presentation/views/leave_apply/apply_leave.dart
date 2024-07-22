@@ -5,12 +5,12 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class LeaveApply extends StatefulWidget {
+class ApplyLeave extends StatefulWidget {
   @override
-  _LeaveApplyState createState() => _LeaveApplyState();
+  _ApplyLeaveState createState() => _ApplyLeaveState();
 }
 
-class _LeaveApplyState extends State<LeaveApply> {
+class _ApplyLeaveState extends State<ApplyLeave> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   TextEditingController _startDateController = TextEditingController();
   TextEditingController _endDateController = TextEditingController();
@@ -24,7 +24,7 @@ class _LeaveApplyState extends State<LeaveApply> {
     _errorMessage = '';
   }
 
-  Future<void> _submitLeaveApproval() async {
+  Future<void> _leaveapply() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     if (!_formKey.currentState!.validate()) {
@@ -63,7 +63,6 @@ class _LeaveApplyState extends State<LeaveApply> {
       if (response.statusCode == 200) {
         // Handle success response
         print('Leave apply successful');
-        // Optionally navigate to another screen or show a success message
       } else {
         // Handle error response
         setState(() {
@@ -127,9 +126,22 @@ class _LeaveApplyState extends State<LeaveApply> {
                           )
                         : Container(),
                     SizedBox(height: 20),
-                    ElevatedButton(
-                      onPressed: _submitLeaveApproval,
-                      child: Text('Apply'),
+                    Column(
+                      children: [
+                        ElevatedButton(
+                          onPressed: _leaveapply,
+                          child: Text('Apply'),
+                        ),
+                        // ElevatedButton(
+                        //     onPressed: () {
+                        //       Navigator.of(context).push(
+                        //         MaterialPageRoute(
+                        //           builder: (context) => AppliedLeavesPage(),
+                        //         ),
+                        //       );
+                        //     },
+                        //     child: Text("applied leaves"))
+                      ],
                     ),
                   ],
                 ),

@@ -28,6 +28,8 @@ class FetchLeadDtos extends FetchLeadEntities {
     String? leadStatus,
     dynamic allocatedTo,
     dynamic allocatedOn,
+    dynamic remarks,
+    String? createdOn,
   }) : super(
           type: type,
           status: status,
@@ -44,6 +46,8 @@ class FetchLeadDtos extends FetchLeadEntities {
           leadStatus: leadStatus,
           allocatedTo: allocatedTo,
           allocatedOn: allocatedOn,
+          remarks: remarks,
+          createdOn: createdOn,
         );
 
   factory FetchLeadDtos.fromJson(Map<String, dynamic> json) => FetchLeadDtos(
@@ -61,6 +65,7 @@ class FetchLeadDtos extends FetchLeadEntities {
         leadStatus: json["LeadStatus"],
         allocatedTo: json["AllocatedTo"],
         allocatedOn: json["AllocatedOn"],
+        createdOn: json["CreatedOn"],
         data: json["DATA"] == null
             ? []
             : List<List<FetchLeadDtos>>.from(json["DATA"]!.map((x) =>
@@ -83,6 +88,8 @@ class FetchLeadDtos extends FetchLeadEntities {
         "LeadStatus": leadStatus,
         "AllocatedTo": allocatedTo,
         "AllocatedOn": allocatedOn,
+        "Remarks": remarks,
+        "CreatedOn": createdOn,
         "DATA": data == null
             ? []
             : List<dynamic>.from(

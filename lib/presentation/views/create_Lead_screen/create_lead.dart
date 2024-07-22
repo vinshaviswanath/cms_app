@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cms/data/data_sources/products_datasource.dart';
 import 'package:cms/data/models/create_lead_model.dart';
 import 'package:cms/domain/request/create_lead_request.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
@@ -11,7 +12,17 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+// ignore: must_be_immutable
 class CreateLead extends StatefulWidget {
+  final int productTypeId;
+  String productTypeName;
+  String productName;
+
+  CreateLead({
+    required this.productTypeId,
+    required this.productTypeName,
+    required this.productName,
+  });
   @override
   _CreateLeadState createState() => _CreateLeadState();
 }
@@ -28,6 +39,31 @@ class _CreateLeadState extends State<CreateLead> {
   bool _isLoading = false;
   List<File> selectedFiles = [];
   List<double> uploadPercentages = [];
+
+  final ApiServices apiService = ApiServices();
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchProductTypeName();
+  }
+
+  void _fetchProductTypeName() async {
+    final productTypes = await apiService.fetchProductTypes();
+    final productType =
+        productTypes.firstWhere((type) => type?.id == widget.productTypeId);
+    setState(() {
+      widget.productTypeName = productType?.productType ?? "";
+    });
+
+    // Fetch product name using the widget.productTypeId
+    final products = await apiService.fetchProducts(widget.productTypeId);
+    final product =
+        products.firstWhere((prod) => prod?.id == widget.productTypeId);
+    setState(() {
+      widget.productName = product?.productName ?? "";
+    });
+  }
 
   Future<void> _pickFile() async {
     try {
@@ -51,7 +87,6 @@ class _CreateLeadState extends State<CreateLead> {
               uploadPercentages[selectedFiles.indexOf(newFile)] = i / 100;
             });
           }
-
           setState(() {
             uploadPercentages[selectedFiles.indexOf(newFile)] = 1.0;
           });
@@ -67,28 +102,59 @@ class _CreateLeadState extends State<CreateLead> {
     return Scaffold(
       backgroundColor: Color(0xFFF2F5FC),
       appBar: AppBar(
+        toolbarHeight: 70,
         automaticallyImplyLeading: false,
         backgroundColor: Color(0xFFF2F5FC),
-        title: Row(
+        title: Column(
           children: [
-            IconButton(
-                onPressed: () {
-                  context.pushNamed('productypes');
-                },
-                icon: Icon(
-                  Icons.arrow_back,
-                  color: Color(0xFF3D3E8A),
-                )),
-            SizedBox(
-              width: 20,
+            Row(
+              children: [
+                IconButton(
+                    onPressed: () {
+                      context.pop();
+                    },
+                    icon: Icon(
+                      Icons.arrow_back,
+                      color: Color(0xFF3D3E8A),
+                    )),
+                SizedBox(
+                  width: 20,
+                ),
+                Text(
+                  "Lead Registration",
+                  style: GoogleFonts.raleway(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF3D3E8A),
+                  ),
+                ),
+              ],
             ),
-            Text(
-              "Lead Registration",
-              style: GoogleFonts.raleway(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF3D3E8A),
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  widget.productTypeName,
+                  style: GoogleFonts.raleway(
+                    fontSize: 12,
+                    color: Color(0Xfff00AFEF),
+                  ),
+                ),
+                Text(
+                  ">>",
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Color(0xfff98A6BE),
+                  ),
+                ),
+                Text(
+                  widget.productName,
+                  style: GoogleFonts.raleway(
+                    fontSize: 12,
+                    color: Color(0Xfff00AFEF),
+                  ),
+                )
+              ],
             ),
           ],
         ),
@@ -413,6 +479,7 @@ class _CreateLeadState extends State<CreateLead> {
                                               _contactNumberController.text,
                                           remarks: _remarksController.text));
                               if (response != null && response.status == 1) {
+                                context.pushNamed('bottombar');
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(

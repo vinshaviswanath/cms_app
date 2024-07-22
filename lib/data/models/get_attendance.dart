@@ -1,20 +1,20 @@
 import 'dart:convert';
 
-GetAttendenceResponse getAttendenceResponseFromJson(String str) =>
-    GetAttendenceResponse.fromJson(json.decode(str));
+GetAttendanceResponse getAttendenceResponseFromJson(String str) =>
+    GetAttendanceResponse.fromJson(json.decode(str));
 
-String getAttendenceResponseToJson(GetAttendenceResponse data) =>
+String getAttendenceResponseToJson(GetAttendanceResponse data) =>
     json.encode(data.toJson());
 
-class GetAttendenceResponse {
+class GetAttendanceResponse {
   D? d;
 
-  GetAttendenceResponse({
+  GetAttendanceResponse({
     this.d,
   });
 
-  factory GetAttendenceResponse.fromJson(Map<String, dynamic> json) =>
-      GetAttendenceResponse(
+  factory GetAttendanceResponse.fromJson(Map<String, dynamic> json) =>
+      GetAttendanceResponse(
         d: json["d"] == null ? null : D.fromJson(json["d"]),
       );
 

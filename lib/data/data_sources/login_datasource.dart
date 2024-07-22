@@ -28,11 +28,10 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
       LoginDtos loginDtos = LoginDtos.fromJson(jsonResponse['d']);
       if (loginDtos.data != null &&
           loginDtos.data!.isNotEmpty &&
-          loginDtos.data![0].isNotEmpty &&
-          loginDtos.data![0][0].token != null) {
-        String acces_token = loginDtos.data![0][0].token!;
+          loginDtos.data![0].token != null) {
+        String acces_token = loginDtos.data![0].token!;
         int userId = loginDtos.id ?? 0;
-        String tokenExpiry = loginDtos.data![0][0].tokenExpiry!;
+        String tokenExpiry = loginDtos.data![0].tokenExpiry!;
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
         await prefs.setString('access_token', acces_token);

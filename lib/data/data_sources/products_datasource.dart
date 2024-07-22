@@ -5,7 +5,7 @@ import 'package:cms/data/models/product_type_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-class ApiService {
+class ApiServices {
   static const String url =
       'http://manvish.mnets.in/API/CommanAPIRequest.aspx/ReceiveRequest';
 
@@ -55,6 +55,7 @@ class ApiService {
           {"Key": "type", "Value": "CMSAppAPI"},
           {"Key": "Method", "Value": "Product"},
           {"Key": "UserID", "Value": userId},
+          {"Key": "ProductType", "Value": productTypeId}
         ]
       }),
     );

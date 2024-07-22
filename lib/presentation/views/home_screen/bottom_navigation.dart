@@ -1,7 +1,7 @@
+import 'package:cms/presentation/views/fetch_allonsite.dart/fetch_allonsite.dart';
 import 'package:cms/presentation/views/fetch_lead_screen/fetch_lead.dart';
-import 'package:cms/presentation/views/fetch_onsite.dart/fetch_onsite.dart';
 import 'package:cms/presentation/views/fetch_support_screen/fetch_support.dart';
-import 'package:cms/presentation/views/get_attendence/get_attendence.dart';
+import 'package:cms/presentation/views/get_attendence/attendence.dart';
 import 'package:cms/presentation/views/home_screen/home_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -17,7 +17,7 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
     Homescreen(),
     FetchLead(),
     Fetchsupport(),
-    FetchOnsite(),
+    FetchAllOnsite(),
     AttendancePage(),
   ];
 
@@ -32,9 +32,6 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
     return Scaffold(
       body: _pages[_currentIndex],
       bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: Color(0xFFF00AFEF),
-        unselectedItemColor: Colors.grey,
         currentIndex: _currentIndex,
         onTap: _onItemTapped,
         items: const [
