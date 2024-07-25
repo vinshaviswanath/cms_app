@@ -1,13 +1,16 @@
+import 'package:animations/animations.dart';
 import 'package:cms/data/models/apply_leaves_model.dart';
-import 'package:cms/presentation/views/applied_leave_screen/applied_leaves.dart';
+import 'package:cms/presentation/views/get_attendence_screen/apply_leave_screen/info_dialogbox.dart';
+import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../domain/request/apply_leave_request.dart';
-import '../../logic/apply_leave_provider.dart';
-import '../../logic/leave_balance_provider.dart';
+import '../../../../domain/request/apply_leave_request.dart';
+import '../../../logic/apply_leave_provider.dart';
+import '../../../logic/leave_balance_provider.dart';
 
 class ApplyLeave extends StatefulWidget {
   @override
@@ -35,7 +38,66 @@ class _ApplyLeaveState extends State<ApplyLeave> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Leave Application'),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          style: Theme.of(context).iconButtonTheme.style?.copyWith(
+                  iconColor: MaterialStatePropertyAll(
+                Color(0xFF3D3E8A),
+              )),
+          onPressed: () {
+            context.pop();
+          },
+        ),
+        backgroundColor: Color(0xFFF2F5FC),
+        title: Row(
+          children: [
+            Text(
+              'Leave Application',
+              style: GoogleFonts.raleway(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF3D3E8A),
+              ),
+            ),
+            Spacer(),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                color: Colors.white,
+              ),
+              child: IconButton(
+                onPressed: () {
+                  showModal(
+                    context: context,
+                    builder: (context) => FluidDialog(
+                      defaultDecoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                      rootPage: FluidDialogPage(
+                        alignment: Alignment.topRight,
+                        builder: (context) => SizedBox(
+                          height: 80,
+                          width: 140,
+                          child: LeaveDialogbox(),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                icon: Icon(
+                  Icons.sort,
+                  size: Theme.of(context).iconTheme.copyWith(size: 18).size,
+                  color: Color(0xfff2F52A2),
+                ),
+              ),
+            ),
+          ],
+        ),
+        centerTitle: true,
+        elevation: 0,
       ),
       body: Padding(
         padding: EdgeInsets.all(16.0),
@@ -226,16 +288,6 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                 },
                 child: Text('Apply'),
               ),
-              SizedBox(
-                height: 10,
-              ),
-              ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) => AppliedLeavesPage(),
-                    ));
-                  },
-                  child: Text("fetch leave")),
             ],
           ),
         ),

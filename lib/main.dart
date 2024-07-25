@@ -6,6 +6,7 @@ import 'package:cms/presentation/logic/create_lead_provider.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
 import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
+import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/logic/leave_balance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
@@ -44,7 +45,8 @@ class _MyAppState extends State<MyApp> {
             create: (context) => sl<FetchaAllOnsiteProvider>()),
         ChangeNotifierProvider(create: (context) => sl<LeaveBalanceProvider>()),
         ChangeNotifierProvider(create: (context) => sl<ApplyLeaveProvider>()),
-        ChangeNotifierProvider(create: (context) => sl<AppliedLeaveProvider>())
+        ChangeNotifierProvider(create: (context) => sl<AppliedLeaveProvider>()),
+        ChangeNotifierProvider(create: (context) => sl<HolidaysListProvider>())
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,

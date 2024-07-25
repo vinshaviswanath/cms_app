@@ -1,14 +1,15 @@
 import 'package:animations/animations.dart';
 import 'package:cms/presentation/logic/applied_leaves_provider.dart';
-import 'package:cms/presentation/views/applied_leave_screen/info_dialogbox.dart';
-import 'package:cms/presentation/views/applied_leave_screen/leave_detailpage.dart';
+import 'package:cms/presentation/views/get_attendence_screen/applied_leave_screen/info_dialogbox.dart';
+import 'package:cms/presentation/views/get_attendence_screen/applied_leave_screen/leave_detailpage.dart';
+import 'package:cms/presentation/views/get_attendence_screen/attendnace.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../core/constants/contants.dart';
+import '../../../../core/constants/contants.dart';
 
 class AppliedLeavesPage extends StatefulWidget {
   @override
@@ -36,6 +37,17 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
     final width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          style: Theme.of(context).iconButtonTheme.style?.copyWith(
+                  iconColor: MaterialStatePropertyAll(
+                Color(0xFF3D3E8A),
+              )),
+          onPressed: () {
+            Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => AttendancePage()));
+          },
+        ),
         backgroundColor: Color(0xFFF2F5FC),
         title: Row(
           children: [

@@ -5,13 +5,14 @@ import 'package:cms/data/data_sources/get_attendance.dart';
 import 'package:cms/data/models/get_attendance.dart';
 import 'package:cms/presentation/views/get_attendence_screen/bottom_container.dart';
 import 'package:cms/presentation/views/get_attendence_screen/colourcontainers.dart';
+import 'package:cms/presentation/views/get_attendence_screen/holidays/holidays_list.dart';
 import 'package:cms/presentation/views/get_attendence_screen/info_dialogbox.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
-import 'attendance_detailpage.dart';
+import 'attendance_detail_screen/attendance_detailpage.dart';
 
 class AttendancePage extends StatefulWidget {
   @override
@@ -194,21 +195,14 @@ class _AttendancePageState extends State<AttendancePage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Color(0xFFF2F5FC),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          style: Theme.of(context).iconButtonTheme.style?.copyWith(
-                iconColor: MaterialStatePropertyAll(
-                  Color(0xFF3D3E8A),
-                ),
-              ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
+        automaticallyImplyLeading: false,
         title: Row(
           children: [
             Align(
               alignment: Alignment.center,
+            ),
+            SizedBox(
+              width: 20,
             ),
             Text(
               'Attendance',
@@ -219,6 +213,28 @@ class _AttendancePageState extends State<AttendancePage> {
               ),
             ),
             Spacer(),
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                color: Colors.white,
+              ),
+              child: IconButton(
+                  onPressed: () {
+                    Navigator.of(context).push(MaterialPageRoute(
+                      builder: (context) => HolidaysPage(),
+                    ));
+                  },
+                  icon: Icon(
+                    Icons.tour,
+                    size: Theme.of(context).iconTheme.copyWith(size: 18).size,
+                    color: Color(0xfff2F52A2),
+                  )),
+            ),
+            SizedBox(
+              width: 5,
+            ),
             Container(
               width: 38,
               height: 38,
@@ -301,8 +317,8 @@ class _AttendancePageState extends State<AttendancePage> {
                               DateFormat('MMMM yyyy').format(_selectedMonth),
                               style: TextStyle(
                                 color: Color(0xfff00AFEF),
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
+                                fontFamily: 'roboto',
+                                fontSize: 15,
                               ),
                             ),
                             Spacer(),
@@ -397,7 +413,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                             _formatDate(date),
                                                             style: TextStyle(
                                                                 fontFamily:
-                                                                    'courier',
+                                                                    'roboto',
                                                                 fontSize: 12,
                                                                 fontWeight:
                                                                     FontWeight
@@ -430,7 +446,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                             '${_formatTime(checkIn)}',
                                                             style: TextStyle(
                                                               fontFamily:
-                                                                  'courier',
+                                                                  'roboto',
                                                               color: isLateCheckIn
                                                                   ? Color(
                                                                       0XFFFFF4949)
@@ -457,7 +473,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                             '${_formatTime(checkOut)}',
                                                             style: TextStyle(
                                                               fontFamily:
-                                                                  'courier',
+                                                                  'roboto',
                                                               color: isEarlyCheckOut
                                                                   ? Color(
                                                                       0XFFFF919191)
@@ -467,21 +483,30 @@ class _AttendancePageState extends State<AttendancePage> {
                                                           ),
                                                         ],
                                                       ),
-                                                      Text(
-                                                        '${_calculateWorkingHours(day['intime'] ?? '-----', day['outtime'] ?? '-----')}',
-                                                        style: TextStyle(
-                                                          fontFamily: 'courier',
-                                                          color: isIncompleteWorkingHours
-                                                              ? Colors.red
-                                                              : Color(
-                                                                  0XFFF73CC73),
-                                                        ),
+                                                      Row(
+                                                        children: [
+                                                          Text(
+                                                            '${_calculateWorkingHours(day['intime'] ?? '-----', day['outtime'] ?? '-----')}',
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                                  'roboto',
+                                                              color: isIncompleteWorkingHours
+                                                                  ? Colors.red
+                                                                  : Color(
+                                                                      0XFFF73CC73),
+                                                            ),
+                                                          ),
+                                                          SizedBox(
+                                                            width: 12,
+                                                          ),
+                                                          Icon(
+                                                            Icons
+                                                                .arrow_forward_ios,
+                                                            color: Color(
+                                                                0xfff919191),
+                                                          )
+                                                        ],
                                                       ),
-                                                      Icon(
-                                                        Icons.arrow_forward_ios,
-                                                        color:
-                                                            Color(0xfff919191),
-                                                      )
                                                     ]),
                                               ),
                                             );

@@ -1,6 +1,7 @@
 import 'package:cms/presentation/views/create_Lead_screen/create_lead.dart';
 import 'package:cms/presentation/views/fetch_lead_screen/fetch_lead.dart';
 import 'package:cms/presentation/views/fetch_support_screen/fetch_support.dart';
+import 'package:cms/presentation/views/get_attendence_screen/attendnace.dart';
 import 'package:cms/presentation/views/home_screen/bottom_navigation.dart';
 import 'package:cms/presentation/views/home_screen/home_screen.dart';
 import 'package:cms/presentation/views/loginscreen/login_screen.dart';
@@ -79,6 +80,13 @@ class AppRouter {
       name: "fetchonsite",
       builder: (BuildContext context, GoRouterState state) {
         return FetchAllOnsite();
+      },
+    ),
+    GoRoute(
+      path: "/attendance",
+      name: "attendance",
+      builder: (BuildContext context, GoRouterState state) {
+        return AttendancePage();
       },
     ),
   ]);

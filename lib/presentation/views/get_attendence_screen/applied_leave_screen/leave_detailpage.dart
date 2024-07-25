@@ -26,7 +26,7 @@ class LeaveDetailpage extends StatelessWidget {
           '${leavedetail.leaveStartDate}',
           style: TextStyle(
             fontSize: 24,
-            fontFamily: 'Courier',
+            fontFamily: 'roboto',
             color: Color(0xFF3D3E8A),
           ),
         ),
@@ -63,7 +63,7 @@ class LeaveDetailpage extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 25),
                     child: Row(
                       children: [
-                        Text("Leave Type: ",
+                        Text("Leave Type : ",
                             style: GoogleFonts.raleway(
                               color: Color(0xfff98A6BE),
                               fontSize: 11,
@@ -86,7 +86,7 @@ class LeaveDetailpage extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 25),
                     child: Row(
                       children: [
-                        Text("Date Applied: ",
+                        Text("Date Applied : ",
                             style: GoogleFonts.raleway(
                               color: Color(0xfff98A6BE),
                               fontSize: 11,
@@ -96,8 +96,8 @@ class LeaveDetailpage extends StatelessWidget {
                         ),
                         Text('${leavedetail.createdOn},',
                             style: TextStyle(
-                                fontFamily: "courier",
-                                color: Color(0xfff98A6BE),
+                                fontFamily: 'roboto',
+                                color: Color.fromARGB(255, 82, 82, 84),
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold)),
                       ],
@@ -111,7 +111,7 @@ class LeaveDetailpage extends StatelessWidget {
                     child: Row(
                       children: [
                         Text(
-                          "Status: ",
+                          "Status : ",
                           style: GoogleFonts.raleway(
                             color: Color(0XFFF98A6BE),
                             fontSize: 11,
@@ -150,25 +150,69 @@ class LeaveDetailpage extends StatelessWidget {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 25),
+                    child: Row(
+                      children: [
+                        Text("Approved On : ",
+                            style: GoogleFonts.raleway(
+                              color: Color(0xfff98A6BE),
+                              fontSize: 11,
+                            )),
+                        SizedBox(
+                          width: 5,
+                        ),
+                        Text('${leavedetail.actionOn},',
+                            style: TextStyle(
+                                fontFamily: 'roboto',
+                                color: Color.fromARGB(255, 82, 82, 84),
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    height: 5,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 25),
+                    child: Row(
+                      children: [
+                        Text("Approved By : ",
+                            style: GoogleFonts.raleway(
+                              color: Color(0xfff98A6BE),
+                              fontSize: 11,
+                            )),
+                        SizedBox(
+                          width: 5,
+                        ),
+                        Text('${leavedetail.actionBy},',
+                            style: GoogleFonts.raleway(
+                              color: Color(0xfff98A6BE),
+                              fontSize: 10,
+                            )),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    height: 10,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 25),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Align(
                             alignment: Alignment.centerLeft,
-                            child: Text("Details:",
+                            child: Text("Details :",
                                 style: GoogleFonts.raleway(
                                     color: Color(0XFFF2F52A2),
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold))),
-                        SizedBox(
-                          height: 5,
-                        ),
                         IntrinsicHeight(
                           child: Container(
                             width: double.infinity,
                             child: Text(
-                              leavedetail.reason!,
+                              leavedetail.appRemark!,
                               style: GoogleFonts.raleway(
                                   fontSize: 12, color: Color(0XFFF98A6BE)),
                             ),
@@ -192,7 +236,7 @@ class LeaveDetailpage extends StatelessWidget {
                         ? leavedetail.leaveStartDate!.substring(0, 2)
                         : "!",
                     style: TextStyle(
-                      fontFamily: 'courier',
+                      fontFamily: 'roboto',
                       color: Theme.of(context).colorScheme.onPrimary,
                       fontSize: 50,
                     ),

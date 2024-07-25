@@ -7,6 +7,7 @@ import 'package:cms/data/data_sources/fetch_allonsite_datasource.dart';
 import 'package:cms/data/data_sources/fetch_lead_datasource.dart';
 import 'package:cms/data/data_sources/fetch_pendingonsite_datasource.dart';
 import 'package:cms/data/data_sources/fetch_support_datasource.dart';
+import 'package:cms/data/data_sources/holidays_list_datasource.dart';
 import 'package:cms/data/data_sources/leave_balance_datasource.dart';
 import 'package:cms/data/data_sources/login_datasource.dart';
 import 'package:cms/data/data_sources/token_refresh_datasource.dart';
@@ -18,6 +19,7 @@ import 'package:cms/data/repositories/fetch_allonsite_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_lead_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_pendingonsite_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_support_repository_impl.dart';
+import 'package:cms/data/repositories/holidayslist_repository_impl.dart';
 import 'package:cms/data/repositories/leave_balance_repository_impl.dart';
 import 'package:cms/data/repositories/login_repository_impl.dart';
 import 'package:cms/data/repositories/tokenrefresh_repository_impl.dart';
@@ -29,6 +31,7 @@ import 'package:cms/domain/repositories/fetch_allonsite_repository.dart';
 import 'package:cms/domain/repositories/fetch_lead_repositories.dart';
 import 'package:cms/domain/repositories/fetch_pendingonsite_repositories.dart';
 import 'package:cms/domain/repositories/fetch_support_repository.dart';
+import 'package:cms/domain/repositories/holidayslist_repository.dart';
 import 'package:cms/domain/repositories/leave_balance_repository.dart';
 import 'package:cms/domain/repositories/login_repository.dart';
 import 'package:cms/domain/repositories/token_refresh_repository.dart';
@@ -40,6 +43,7 @@ import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_support_provider.dart';
+import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/logic/leave_balance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
@@ -159,4 +163,15 @@ void prepareSL() {
 
   sl.registerLazySingleton<AppliedLeaveProvider>(
       () => AppliedLeaveProvider(repository: sl()));
+
+  sl.registerLazySingleton<HolidaysListDatasource>(
+    () => HolidaysListDatasourceImpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<HolidaysListRepository>(
+      () => HolidaysListRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<HolidaysListProvider>(
+      () => HolidaysListProvider(repository: sl()));
 }
