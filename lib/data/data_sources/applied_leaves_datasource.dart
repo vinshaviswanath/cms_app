@@ -7,15 +7,14 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class AppliedLeavesDatasource {
-  Future<AppliedLeavesDtos?> appliedleaves(String fromDate, String toDate);
+  Future<AppliedLeavesDtos?> appliedleaves();
 }
 
 class AppliedLeavesDatasourceImpl implements AppliedLeavesDatasource {
   final http.Client client;
   AppliedLeavesDatasourceImpl({required this.client});
 
-  Future<AppliedLeavesDtos?> appliedleaves(
-      String fromDate, String toDate) async {
+  Future<AppliedLeavesDtos?> appliedleaves() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
@@ -31,8 +30,8 @@ class AppliedLeavesDatasourceImpl implements AppliedLeavesDatasource {
         {"Key": "type", "Value": "CMSAppAPI"},
         {"Key": "Method", "Value": "LeaveList"}, //LeaveList //AttendanceList
         {"Key": "UserID", "Value": userId},
-        {"Key": "FromDate", "Value": fromDate},
-        {"Key": "ToDate", "Value": toDate}
+        // {"Key": "FromDate", "Value": fromDate},
+        // {"Key": "ToDate", "Value": toDate}
       ]
     });
 

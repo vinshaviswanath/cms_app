@@ -102,6 +102,11 @@ class _CheckInPageState extends State<CheckInPage> {
     } catch (e) {
       print('Exception: $e');
     }
+// getuserprofile(empid);
+
+//   }
+
+//   Future<void>getuserprofile(String empid)async{
   }
 
   @override

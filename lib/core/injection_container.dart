@@ -1,34 +1,46 @@
 import 'package:cms/core/constants/contants.dart';
+import 'package:cms/data/data_sources/applied_leaves_datasource.dart';
+import 'package:cms/data/data_sources/apply_leave_datasource.dart';
 import 'package:cms/data/data_sources/create_lead_datasource.dart';
 import 'package:cms/data/data_sources/create_support_datasource.dart';
 import 'package:cms/data/data_sources/fetch_allonsite_datasource.dart';
 import 'package:cms/data/data_sources/fetch_lead_datasource.dart';
 import 'package:cms/data/data_sources/fetch_pendingonsite_datasource.dart';
 import 'package:cms/data/data_sources/fetch_support_datasource.dart';
+import 'package:cms/data/data_sources/leave_balance_datasource.dart';
 import 'package:cms/data/data_sources/login_datasource.dart';
 import 'package:cms/data/data_sources/token_refresh_datasource.dart';
+import 'package:cms/data/repositories/applied_leave_repository_impl.dart';
+import 'package:cms/data/repositories/apply_leave_repository_impl.dart';
 import 'package:cms/data/repositories/create_lead_repository_impl.dart';
 import 'package:cms/data/repositories/create_support_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_allonsite_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_lead_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_pendingonsite_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_support_repository_impl.dart';
+import 'package:cms/data/repositories/leave_balance_repository_impl.dart';
 import 'package:cms/data/repositories/login_repository_impl.dart';
 import 'package:cms/data/repositories/tokenrefresh_repository_impl.dart';
+import 'package:cms/domain/repositories/applied_leaves_repository.dart';
+import 'package:cms/domain/repositories/apply_leave_repository.dart';
 import 'package:cms/domain/repositories/create_lead_repository.dart';
 import 'package:cms/domain/repositories/create_support_repository.dart';
 import 'package:cms/domain/repositories/fetch_allonsite_repository.dart';
 import 'package:cms/domain/repositories/fetch_lead_repositories.dart';
 import 'package:cms/domain/repositories/fetch_pendingonsite_repositories.dart';
 import 'package:cms/domain/repositories/fetch_support_repository.dart';
+import 'package:cms/domain/repositories/leave_balance_repository.dart';
 import 'package:cms/domain/repositories/login_repository.dart';
 import 'package:cms/domain/repositories/token_refresh_repository.dart';
+import 'package:cms/presentation/logic/applied_leaves_provider.dart';
+import 'package:cms/presentation/logic/apply_leave_provider.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
 import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_support_provider.dart';
+import 'package:cms/presentation/logic/leave_balance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:get_it/get_it.dart';
@@ -114,4 +126,37 @@ void prepareSL() {
 
   sl.registerLazySingleton<FetchaAllOnsiteProvider>(
       () => FetchaAllOnsiteProvider(repository: sl()));
+
+  sl.registerLazySingleton<LeaveBalanceDatasource>(
+    () => LeaveBalanceDatasourceImpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<LeaveBalanceRepository>(
+      () => LeaveBalanceRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<LeaveBalanceProvider>(
+      () => LeaveBalanceProvider(repository: sl()));
+
+  sl.registerLazySingleton<ApplyLeaveDatasource>(
+    () => ApplyLeaveDatasourceImpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<ApplyLeaveRepository>(
+      () => ApplyLeaveRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<ApplyLeaveProvider>(
+      () => ApplyLeaveProvider(repository: sl()));
+
+  sl.registerLazySingleton<AppliedLeavesDatasource>(
+    () => AppliedLeavesDatasourceImpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<AppliedLeaveRepository>(
+      () => AppliedLeaveRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<AppliedLeaveProvider>(
+      () => AppliedLeaveProvider(repository: sl()));
 }

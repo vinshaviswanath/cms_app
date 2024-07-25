@@ -1,7 +1,7 @@
 import 'package:cms/presentation/views/fetch_allonsite.dart/fetch_allonsite.dart';
 import 'package:cms/presentation/views/fetch_lead_screen/fetch_lead.dart';
 import 'package:cms/presentation/views/fetch_support_screen/fetch_support.dart';
-import 'package:cms/presentation/views/get_attendence/attendence.dart';
+import 'package:cms/presentation/views/get_attendence_screen/attendnace.dart';
 import 'package:cms/presentation/views/home_screen/home_screen.dart';
 import 'package:flutter/material.dart';
 

@@ -3,13 +3,15 @@ import 'dart:core';
 import 'package:animations/animations.dart';
 import 'package:cms/data/data_sources/get_attendance.dart';
 import 'package:cms/data/models/get_attendance.dart';
-import 'package:cms/presentation/views/get_attendence/bottom_container.dart';
-import 'package:cms/presentation/views/get_attendence/colourcontainers.dart';
-import 'package:cms/presentation/views/get_attendence/info_dialogbox.dart';
+import 'package:cms/presentation/views/get_attendence_screen/bottom_container.dart';
+import 'package:cms/presentation/views/get_attendence_screen/colourcontainers.dart';
+import 'package:cms/presentation/views/get_attendence_screen/info_dialogbox.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+
+import 'attendance_detailpage.dart';
 
 class AttendancePage extends StatefulWidget {
   @override
@@ -363,107 +365,125 @@ class _AttendancePageState extends State<AttendancePage> {
                                                 _isIncompleteWorkingHours(
                                                     workingHours);
 
-                                            return Padding(
-                                              padding:
-                                                  const EdgeInsets.all(8.0),
-                                              child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
-                                                  children: [
-                                                    Container(
-                                                      width: 35,
-                                                      height: 35,
-                                                      child: Center(
-                                                        child: Text(
-                                                          _formatDate(date),
-                                                          style: TextStyle(
-                                                              fontFamily:
-                                                                  'courier',
-                                                              fontSize: 12,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold),
-                                                        ),
-                                                      ),
-                                                      decoration: BoxDecoration(
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(11),
-                                                        color:
-                                                            Color(0xfffDFDFDF),
-                                                      ),
+                                            return GestureDetector(
+                                              onTap: () {
+                                                Navigator.push(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder: (context) =>
+                                                        AttendanceDetailPage(
+                                                      date: date,
+                                                      checkIn: checkIn,
+                                                      checkOut: checkOut,
+                                                      workingHours:
+                                                          workingHours,
                                                     ),
-                                                    Row(
-                                                      children: [
-                                                        Icon(
-                                                          isLateCheckIn
-                                                              ? Icons.error
-                                                              : Icons
-                                                                  .arrow_outward,
-                                                          color: isLateCheckIn
-                                                              ? Color(
-                                                                  0XFFFFFB760)
-                                                              : Color(
-                                                                  0XFFF00AFEF),
+                                                  ),
+                                                );
+                                              },
+                                              child: Padding(
+                                                padding:
+                                                    const EdgeInsets.all(8.0),
+                                                child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Container(
+                                                        width: 35,
+                                                        height: 35,
+                                                        child: Center(
+                                                          child: Text(
+                                                            _formatDate(date),
+                                                            style: TextStyle(
+                                                                fontFamily:
+                                                                    'courier',
+                                                                fontSize: 12,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold),
+                                                          ),
                                                         ),
-                                                        Text(
-                                                          '${_formatTime(checkIn)}',
-                                                          style: TextStyle(
-                                                            fontFamily:
-                                                                'courier',
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(11),
+                                                          color: Color(
+                                                              0xfffDFDFDF),
+                                                        ),
+                                                      ),
+                                                      Row(
+                                                        children: [
+                                                          Icon(
+                                                            isLateCheckIn
+                                                                ? Icons.error
+                                                                : Icons
+                                                                    .arrow_outward,
                                                             color: isLateCheckIn
                                                                 ? Color(
-                                                                    0XFFFFF4949)
+                                                                    0XFFFFFB760)
                                                                 : Color(
-                                                                    0XFFF73CC73),
+                                                                    0XFFF00AFEF),
                                                           ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    Row(
-                                                      children: [
-                                                        Icon(
-                                                          isEarlyCheckOut
-                                                              ? Icons.error
-                                                              : Icons
-                                                                  .arrow_outward,
-                                                          color: isEarlyCheckOut
-                                                              ? Color(
-                                                                  0XFFFFFB760)
-                                                              : Color(
-                                                                  0XFFF00AFEF),
-                                                        ),
-                                                        Text(
-                                                          '${_formatTime(checkOut)}',
-                                                          style: TextStyle(
-                                                            fontFamily:
-                                                                'courier',
+                                                          Text(
+                                                            '${_formatTime(checkIn)}',
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                                  'courier',
+                                                              color: isLateCheckIn
+                                                                  ? Color(
+                                                                      0XFFFFF4949)
+                                                                  : Color(
+                                                                      0XFFF73CC73),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      Row(
+                                                        children: [
+                                                          Icon(
+                                                            isEarlyCheckOut
+                                                                ? Icons.error
+                                                                : Icons
+                                                                    .arrow_outward,
                                                             color: isEarlyCheckOut
                                                                 ? Color(
-                                                                    0XFFFF919191)
+                                                                    0XFFFFFB760)
                                                                 : Color(
-                                                                    0XFFF73CC73),
+                                                                    0XFFF00AFEF),
                                                           ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    Text(
-                                                      '${_calculateWorkingHours(day['intime'] ?? '-----', day['outtime'] ?? '-----')}',
-                                                      style: TextStyle(
-                                                        fontFamily: 'courier',
-                                                        color:
-                                                            isIncompleteWorkingHours
-                                                                ? Colors.red
-                                                                : Color(
-                                                                    0XFFF73CC73),
+                                                          Text(
+                                                            '${_formatTime(checkOut)}',
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                                  'courier',
+                                                              color: isEarlyCheckOut
+                                                                  ? Color(
+                                                                      0XFFFF919191)
+                                                                  : Color(
+                                                                      0XFFF73CC73),
+                                                            ),
+                                                          ),
+                                                        ],
                                                       ),
-                                                    ),
-                                                    Icon(
-                                                      Icons.arrow_forward_ios,
-                                                      color: Color(0xfff919191),
-                                                    )
-                                                  ]),
+                                                      Text(
+                                                        '${_calculateWorkingHours(day['intime'] ?? '-----', day['outtime'] ?? '-----')}',
+                                                        style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          color: isIncompleteWorkingHours
+                                                              ? Colors.red
+                                                              : Color(
+                                                                  0XFFF73CC73),
+                                                        ),
+                                                      ),
+                                                      Icon(
+                                                        Icons.arrow_forward_ios,
+                                                        color:
+                                                            Color(0xfff919191),
+                                                      )
+                                                    ]),
+                                              ),
                                             );
                                           },
                                         ),
