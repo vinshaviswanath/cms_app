@@ -1,7 +1,5 @@
-import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 
 class leadDialogbox extends StatefulWidget {
   const leadDialogbox({Key? key}) : super(key: key);
@@ -18,17 +16,7 @@ class _leadDialogboxState extends State<leadDialogbox> {
       child: Column(
         children: [
           GestureDetector(
-            onTap: () async {
-              final selectedDateRange = await showDateRangePicker(
-                  context: context,
-                  firstDate: DateTime(2000),
-                  lastDate: DateTime(2100));
-              if (selectedDateRange != null) {
-                Provider.of<FetchLeadProvider>(context, listen: false)
-                    .setFilterDateRange(selectedDateRange);
-              }
-              Navigator.of(context).pop();
-            },
+            onTap: () async {},
             child: Row(
               children: [
                 SizedBox(
@@ -55,11 +43,7 @@ class _leadDialogboxState extends State<leadDialogbox> {
             indent: 10,
           ),
           GestureDetector(
-            onTap: () {
-              Provider.of<FetchLeadProvider>(context, listen: false)
-                  .setFilterStatus('Completed');
-              Navigator.of(context).pop();
-            },
+            onTap: () {},
             child: Row(
               children: [
                 SizedBox(
@@ -86,11 +70,7 @@ class _leadDialogboxState extends State<leadDialogbox> {
             indent: 10,
           ),
           GestureDetector(
-            onTap: () {
-              Provider.of<FetchLeadProvider>(context, listen: false)
-                  .setFilterStatus('On Hold');
-              Navigator.of(context).pop();
-            },
+            onTap: () {},
             child: Row(
               children: [
                 SizedBox(
@@ -117,11 +97,7 @@ class _leadDialogboxState extends State<leadDialogbox> {
             indent: 10,
           ),
           GestureDetector(
-            onTap: () {
-              Provider.of<FetchLeadProvider>(context, listen: false)
-                  .setFilterStatus('Pending');
-              Navigator.of(context).pop();
-            },
+            onTap: () {},
             child: Row(
               children: [
                 SizedBox(
@@ -148,11 +124,7 @@ class _leadDialogboxState extends State<leadDialogbox> {
             indent: 10,
           ),
           GestureDetector(
-            onTap: () {
-              Provider.of<FetchLeadProvider>(context, listen: false)
-                  .setFilterStatus('Cancelled');
-              Navigator.of(context).pop();
-            },
+            onTap: () {},
             child: Row(
               children: [
                 SizedBox(

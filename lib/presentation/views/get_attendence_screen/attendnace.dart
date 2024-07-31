@@ -78,11 +78,13 @@ class _AttendancePageState extends State<AttendancePage> {
         DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0).day;
     final List<Map<String, String?>> daysOfMonth = [];
     for (int i = 1; i <= daysInMonth; i++) {
+      final date = DateTime(_selectedMonth.year, _selectedMonth.month, i);
+      final isSunday = date.weekday == DateTime.sunday;
       daysOfMonth.add({
-        'date': DateFormat('dd-MMM-yyyy')
-            .format(DateTime(_selectedMonth.year, _selectedMonth.month, i)),
+        'date': DateFormat('dd-MMM-yyyy').format(date),
         'intime': null,
         'outtime': null,
+        'isHoliday': isSunday ? 'Sunday' : null,
       });
     }
     return daysOfMonth;
@@ -113,9 +115,15 @@ class _AttendancePageState extends State<AttendancePage> {
     return '$formattedDate\n$day';
   }
 
+  String _formatDay(String date) {
+    DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
+    String formattedDate = DateFormat('dd').format(dateTime);
+    return '$formattedDate';
+  }
+
   String _formatTime(String? time) {
     if (time == null || time.trim().isEmpty) {
-      return '-----';
+      return '----------';
     }
     try {
       final timeFormat = DateFormat('hh:mma', 'en_US');
@@ -127,12 +135,12 @@ class _AttendancePageState extends State<AttendancePage> {
     }
   }
 
-  String _calculateWorkingHours(String checkIn, String checkOut) {
+  String _calculateWorkingHours(String? checkIn, String? checkOut) {
     if (checkIn == null ||
         checkOut == null ||
-        checkIn == '-----' ||
-        checkOut == '-----') {
-      return '-----';
+        checkIn == '----------' ||
+        checkOut == '----------') {
+      return '----------';
     }
     try {
       final timeFormat = DateFormat('hh:mma', 'en_US');
@@ -154,8 +162,8 @@ class _AttendancePageState extends State<AttendancePage> {
     }
   }
 
-  bool _isLateCheckIn(String checkIn) {
-    if (checkIn == null || checkIn == '-----') {
+  bool _isLateCheckIn(String? checkIn) {
+    if (checkIn == null || checkIn == '----------') {
       return false;
     }
     final lateCheckInTime = DateFormat('hh:mma').parse('09:10AM');
@@ -163,8 +171,8 @@ class _AttendancePageState extends State<AttendancePage> {
     return checkInTime.isAfter(lateCheckInTime);
   }
 
-  bool _isEarlyCheckOut(String checkOut) {
-    if (checkOut == null || checkOut == '-----') {
+  bool _isEarlyCheckOut(String? checkOut) {
+    if (checkOut == null || checkOut == '----------') {
       return false;
     }
     final earlyCheckOutTime = DateFormat('hh:mma').parse('05:30PM');
@@ -172,8 +180,8 @@ class _AttendancePageState extends State<AttendancePage> {
     return checkOutTime.isBefore(earlyCheckOutTime);
   }
 
-  bool _isIncompleteWorkingHours(String workingHours) {
-    if (workingHours == null || workingHours == '-----') {
+  bool _isIncompleteWorkingHours(String? workingHours) {
+    if (workingHours == null || workingHours == '----------') {
       return false;
     }
     try {
@@ -185,6 +193,14 @@ class _AttendancePageState extends State<AttendancePage> {
       print('Error checking incomplete working hours: $e');
       return false;
     }
+  }
+
+  bool _isToday(String date) {
+    DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
+    DateTime today = DateTime.now();
+    return dateTime.year == today.year &&
+        dateTime.month == today.month &&
+        dateTime.day == today.day;
   }
 
   @override
@@ -317,7 +333,7 @@ class _AttendancePageState extends State<AttendancePage> {
                               DateFormat('MMMM yyyy').format(_selectedMonth),
                               style: TextStyle(
                                 color: Color(0xfff00AFEF),
-                                fontFamily: 'roboto',
+                                fontFamily: 'courier',
                                 fontSize: 15,
                               ),
                             ),
@@ -367,9 +383,10 @@ class _AttendancePageState extends State<AttendancePage> {
                                             final date = day['date']!;
                                             final checkIn = day['intime'];
                                             final checkOut = day['outtime'];
+
                                             final workingHours =
                                                 _calculateWorkingHours(
-                                                    checkIn!, checkOut!);
+                                                    checkIn, checkOut);
 
                                             bool isLateCheckIn =
                                                 _isLateCheckIn(checkIn);
@@ -380,7 +397,33 @@ class _AttendancePageState extends State<AttendancePage> {
                                             final isIncompleteWorkingHours =
                                                 _isIncompleteWorkingHours(
                                                     workingHours);
+                                            final isHoliday =
+                                                day['isHoliday'] != null;
+                                            final isToday = _isToday(date);
 
+                                            if (isHoliday) {
+                                              return Container(
+                                                width: double.infinity,
+                                                height: 44,
+                                                decoration: BoxDecoration(
+                                                  color: Color(0xffffFFFAC9),
+                                                  borderRadius:
+                                                      BorderRadius.circular(11),
+                                                ),
+                                                // Yellow container
+                                                child: Center(
+                                                  child: Text(
+                                                    " ${_formatDay(date)} Sunday Holiday",
+                                                    style: TextStyle(
+                                                        color:
+                                                            Color(0xfff919191),
+                                                        fontFamily: 'courier',
+                                                        fontWeight:
+                                                            FontWeight.bold),
+                                                  ),
+                                                ),
+                                              );
+                                            }
                                             return GestureDetector(
                                               onTap: () {
                                                 Navigator.push(
@@ -435,7 +478,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                             isLateCheckIn
                                                                 ? Icons.error
                                                                 : Icons
-                                                                    .arrow_outward,
+                                                                    .subdirectory_arrow_right_rounded,
                                                             color: isLateCheckIn
                                                                 ? Color(
                                                                     0XFFFFFB760)
@@ -486,7 +529,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                       Row(
                                                         children: [
                                                           Text(
-                                                            '${_calculateWorkingHours(day['intime'] ?? '-----', day['outtime'] ?? '-----')}',
+                                                            '${_calculateWorkingHours(day['intime'] ?? '----------', day['outtime'] ?? '----------')}',
                                                             style: TextStyle(
                                                               fontFamily:
                                                                   'roboto',

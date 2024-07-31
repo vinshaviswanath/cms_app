@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:cms/data/models/data/product_data.dart';
+
 ProductDtos productReponseFromJson(String str) =>
     ProductDtos.fromJson(json.decode(str));
 
@@ -10,11 +12,7 @@ class ProductDtos {
   int? status;
   int? id;
   String? message;
-  List<List<ProductDtos>>? data;
-  int? Id;
-  int? productTypeId;
-  String? productName;
-  String? description;
+  List<ProductData>? data;
 
   ProductDtos({
     this.type,
@@ -22,10 +20,6 @@ class ProductDtos {
     this.id,
     this.message,
     this.data,
-    this.Id,
-    this.productTypeId,
-    this.productName,
-    this.description,
   });
 
   factory ProductDtos.fromJson(Map<String, dynamic> json) => ProductDtos(
@@ -33,14 +27,10 @@ class ProductDtos {
         status: json["Status"],
         id: json["ID"],
         message: json["Message"],
-        Id: json["Id"],
-        productTypeId: json["ProductTypeID"],
-        productName: json["ProductName"],
-        description: json["Description"],
         data: json["DATA"] == null
             ? []
-            : List<List<ProductDtos>>.from(json["DATA"]!.map((x) =>
-                List<ProductDtos>.from(x.map((x) => ProductDtos.fromJson(x))))),
+            : List<ProductData>.from(
+                json["DATA"][0]!.map((x) => ProductData.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -48,13 +38,8 @@ class ProductDtos {
         "Status": status,
         "ID": id,
         "Message": message,
-        "Id": Id,
-        "ProductTypeID": productTypeId,
-        "ProductName": productName,
-        "Description": description,
         "DATA": data == null
             ? []
-            : List<dynamic>.from(
-                data!.map((x) => List<dynamic>.from(x.map((x) => x.toJson())))),
+            : List<ProductData>.from(data!.map((x) => x.toJson())),
       };
 }

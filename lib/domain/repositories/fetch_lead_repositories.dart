@@ -1,5 +1,5 @@
-import 'package:cms/domain/entities/fetch_lead_entities.dart';
+import 'package:cms/data/models/fetch_lead_model.dart';
 
 abstract class FetchLeadRepository {
-  Future<List<FetchLeadEntities>> fetchLeads(int page, int pageSize);
+  Future<FetchLeadDtos?> fetchLeads(int page, int pageSize);
 }

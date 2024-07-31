@@ -35,6 +35,7 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -146,9 +147,8 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
                                             .split('\n')[0],
                                         // Date part
                                         style: TextStyle(
-                                          fontSize:
-                                              24, // Bigger size for the date
-                                          fontFamily: 'Courier',
+                                          fontSize: 24,
+                                          fontFamily: 'roboto',
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
                                           height: 1.0,
@@ -165,9 +165,7 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
                                                 leavedata.leaveStartDate!)
                                             .split('\n')[1], // Day part
                                         style: GoogleFonts.raleway(
-                                          fontSize:
-                                              12, // Smaller size for the day
-
+                                          fontSize: 12,
                                           color: Colors.white,
                                         ),
                                       ),
@@ -222,11 +220,40 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
                                             .textTheme
                                             .bodySmall,
                                       ),
-                                      Text(
-                                        'Status: ${leavedata.status}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall,
+                                      Row(
+                                        children: [
+                                          Text(
+                                            'Status: ',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall,
+                                          ),
+                                          Container(
+                                            height: 18,
+                                            width: 68,
+                                            decoration: BoxDecoration(
+                                              color:
+                                                  statusDisplay.getStatusColor(
+                                                      leavedata.status),
+                                              borderRadius:
+                                                  BorderRadius.circular(9),
+                                              border: Border.all(
+                                                color: statusDisplay
+                                                    .getStatusBorderColor(
+                                                        leavedata.status),
+                                              ),
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                '${leavedata.status}',
+                                                style: TextStyle(
+                                                  color: Color(0xFFF7B7B7B),
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                       Text(
                                         'Day type: ${leavedata.noonHalf}',

@@ -9,13 +9,15 @@ abstract class FailureResponse extends Responses {
 }
 
 class AuthenticationFailure extends FailureResponse {
-  AuthenticationFailure(super.message);
+  AuthenticationFailure([String message = "Authentication failed"])
+      : super(message);
 }
 
 class NoInternetException extends FailureResponse {
-  NoInternetException() : super("");
+  NoInternetException([String message = "Check your internet connection"])
+      : super(message);
 }
 
 class GenericException extends FailureResponse {
-  GenericException(super.message);
+  GenericException([String message = "An Error is Occured"]) : super(message);
 }

@@ -3,12 +3,16 @@ class CreateLeadRequest {
   final String contactperson;
   final String contactno;
   final String remarks;
+  final int productType;
+  final int productname;
 
   CreateLeadRequest({
     required this.companyname,
     required this.contactperson,
     required this.contactno,
     required this.remarks,
+    required this.productType,
+    required this.productname,
   });
 
   Map<String, dynamic> toJson(int userId) {
@@ -21,8 +25,8 @@ class CreateLeadRequest {
         {'Key': 'ContactPerson', 'Value': contactperson},
         {'Key': 'ContactNumber', 'Value': contactno},
         {'key': 'Remarks', 'Value': remarks},
-        {'Key': 'ProductType', 'Value': '1'},
-        {'Key': 'Product', 'Value': '0'},
+        {'Key': 'ProductType', 'Value': productType},
+        {'Key': 'Product', 'Value': productname},
       ],
     };
   }

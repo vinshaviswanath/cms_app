@@ -5,66 +5,82 @@ import 'package:cms/data/models/product_type_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-class ApiServices {
-  static const String url =
-      'http://manvish.mnets.in/API/CommanAPIRequest.aspx/ReceiveRequest';
+import '../../core/constants/contants.dart';
 
-  Future<List<ProductTypeDtos?>> fetchProductTypes() async {
-    final prefs = await SharedPreferences.getInstance();
+abstract class ProductDatasource {
+  Future<ProductTypeDtos?> fetchProductTypes();
+  Future<ProductDtos?> fetchProducts(int productTypeId);
+}
+
+class ProductDatasourceImpl implements ProductDatasource {
+  final http.Client client;
+  ProductDatasourceImpl({required this.client});
+
+  Future<ProductTypeDtos?> fetchProductTypes() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
+    final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    };
+    final body = jsonEncode({
+      "request": [
+        {"Key": "type", "Value": "CMSAppAPI"},
+        {"Key": "Method", "Value": "ProductType"},
+        {"Key": "UserID", "Value": userId}
+      ]
+    });
+    try {
+      final response = await client.post(url, headers: headers, body: body);
+      if (response.statusCode == 200) {
+        final jsonResponse = json.decode(response.body);
+        // print("response.......kk..........${jsonResponse}");
 
-    print('Retrieved token: $token');
-    print('Retrieved userId: $userId');
-    final response = await http.post(
-      Uri.parse(url),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-      body: jsonEncode({
-        "request": [
-          {"Key": "type", "Value": "CMSAppAPI"},
-          {"Key": "Method", "Value": "ProductType"},
-          {"Key": "UserID", "Value": userId}
-        ]
-      }),
-    );
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body)['d']['DATA'][0] as List;
-      return data.map((json) => ProductTypeDtos.fromJson(json)).toList();
-    } else {
-      throw Exception('Failed to load product types');
+        ProductTypeDtos productTypeDtos =
+            ProductTypeDtos.fromJson(jsonResponse['d']);
+        if (productTypeDtos.data != null && productTypeDtos.data!.isNotEmpty) {
+          int productId = productTypeDtos.data![0].Id ?? 0;
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          await prefs.setInt('productId', productId);
+          return productTypeDtos;
+        }
+      } else {
+        return null;
+      }
+    } catch (e) {
+      return null;
     }
   }
 
-  Future<List<ProductDtos?>> fetchProducts(int productTypeId) async {
+  Future<ProductDtos?> fetchProducts(int productTypeId) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
+    final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $token',
+    };
+    final body = jsonEncode({
+      "request": [
+        {"Key": "type", "Value": "CMSAppAPI"},
+        {"Key": "Method", "Value": "Product"},
+        {"Key": "UserID", "Value": userId},
+        {"Key": "ProductType", "Value": productTypeId}
+      ]
+    });
+    try {
+      final response = await client.post(url, headers: headers, body: body);
 
-    final response = await http.post(
-      Uri.parse(url),
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-      body: jsonEncode({
-        "request": [
-          {"Key": "type", "Value": "CMSAppAPI"},
-          {"Key": "Method", "Value": "Product"},
-          {"Key": "UserID", "Value": userId},
-          {"Key": "ProductType", "Value": productTypeId}
-        ]
-      }),
-    );
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body)['d']['DATA'][0] as List;
-      return data.map((json) => ProductDtos.fromJson(json)).toList();
-    } else {
-      throw Exception('Failed to load products');
-    }
+      if (response.statusCode == 200) {
+        final jsonResponse = json.decode(response.body);
+        print("response.......kk..........${jsonResponse}");
+        final ProductDtos productDtos = ProductDtos.fromJson(jsonResponse['d']);
+        return productDtos;
+      } else {}
+    } catch (e) {}
+    return null;
   }
 }

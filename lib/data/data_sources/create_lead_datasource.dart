@@ -33,7 +33,9 @@ class CreateLeadDatasourceImpl implements CreateLeadDatasource {
         'Authorization': 'Bearer $token',
       };
 
-      final body = jsonEncode(createLeadRequest.toJson(userId));
+      final body = jsonEncode(createLeadRequest.toJson(
+        userId,
+      ));
 
       print('Request body: $body');
       try {

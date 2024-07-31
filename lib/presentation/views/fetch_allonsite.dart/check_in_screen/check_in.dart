@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/models/data/fetch_allonsite_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -52,13 +53,21 @@ class _CheckInPageState extends State<CheckInPage> {
     _sendCheckInRequest();
   }
 
+  void _stopTimer() {
+    _timer?.cancel();
+    setState(() {
+      _isTimerRunning = false;
+    });
+  }
+
   void _sendCheckInRequest() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
     final now = DateTime.now();
     final formattedDate = DateFormat('dd-MM-yyyy').format(now);
-    final formattedTime = DateFormat('HH:mm').format(now);
+    final formattedTime = DateFormat('hh:mm a').format(now);
+    print('Time: $formattedTime');
 
     setState(() {
       _checkInDate = formattedDate;
@@ -138,7 +147,7 @@ class _CheckInPageState extends State<CheckInPage> {
                 fontSize: 16),
           ),
           content: Column(
-            mainAxisSize: MainAxisSize.min, // Adjust the size based on content
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -198,20 +207,19 @@ class _CheckInPageState extends State<CheckInPage> {
 
   // void _launchLocationInMaps(String place) async {
   //   try {
-  //     // String query = Uri.encodeFull(place);
-  //     String url =
-  //         'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(place)}';
+  //     final encodedQuery = Uri.encodeComponent(place);
+  //     final url = 'https://www.google.com/maps/search/$encodedQuery';
+  //     print("...................${encodedQuery}");
 
-  //     Uri uri = Uri.parse(url);
+  //     final uri = Uri.parse(url);
 
-  //     if (await launcher.canLaunchUrl(uri)) {
-  //       await launcher.launchUrl(uri);
+  //     if (await canLaunchUrl(uri)) {
+  //       await launchUrl(uri);
   //     } else {
-  //       throw 'Could not launch $url';
+  //       print('Could not launch $url');
   //     }
   //   } catch (e) {
   //     print('Error launching Google Maps: $e');
-  //     // Handle error as needed
   //   }
   // }
 
@@ -219,6 +227,7 @@ class _CheckInPageState extends State<CheckInPage> {
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
+    Status statusDisplay = Status();
 
     return Scaffold(
       appBar: AppBar(
@@ -317,23 +326,23 @@ class _CheckInPageState extends State<CheckInPage> {
                           ),
                         ),
                       ),
-                      SizedBox(
-                        width: 8,
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          //   _launchLocationInMaps(widget.onsite.place ?? "");
-                        },
-                        child: CircleAvatar(
-                          radius: 13,
-                          backgroundColor: Color(0XFFF2F52A2),
-                          child: Icon(
-                            Icons.location_on_outlined,
-                            color: Colors.white,
-                            size: 13,
-                          ),
-                        ),
-                      )
+                      // SizedBox(
+                      //   width: 8,
+                      // ),
+                      // GestureDetector(
+                      //   onTap: () {
+                      //     _launchLocationInMaps(widget.onsite.place ?? "");
+                      //   },
+                      //   child: CircleAvatar(
+                      //     radius: 13,
+                      //     backgroundColor: Color(0XFFF2F52A2),
+                      //     child: Icon(
+                      //       Icons.location_on_outlined,
+                      //       color: Colors.white,
+                      //       size: 13,
+                      //     ),
+                      //   ),
+                      // )
                     ],
                   ),
                   SizedBox(
@@ -464,10 +473,28 @@ class _CheckInPageState extends State<CheckInPage> {
                             fontSize: 11, color: Color(0XFFF98A6BE)),
                       ),
                       Spacer(),
-                      Text(
-                        widget.onsite.status ?? "",
-                        style: GoogleFonts.raleway(
-                            fontSize: 11, color: Color(0XFFF98A6BE)),
+                      IntrinsicWidth(
+                        child: Container(
+                          height: 18,
+                          decoration: BoxDecoration(
+                            color: statusDisplay
+                                .getStatusColor(widget.onsite.status),
+                            borderRadius: BorderRadius.circular(9),
+                            border: Border.all(
+                              color: statusDisplay
+                                  .getStatusBorderColor(widget.onsite.status),
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '   ${widget.onsite.status}   ',
+                              style: TextStyle(
+                                color: Color(0xFFF7B7B7B),
+                                fontSize: 11,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -540,22 +567,40 @@ class _CheckInPageState extends State<CheckInPage> {
                       SizedBox(height: 10),
                       SizedBox(
                         height: 37,
-                        width: 120,
+                        width: 150,
                         child: ElevatedButton(
-                          onPressed: _showCheckInDialog,
+                          onPressed: () {
+                            if (_isTimerRunning) {
+                              _stopTimer();
+                            } else {
+                              _showCheckInDialog();
+                            }
+                          },
                           child: Text(
-                            "Check-In",
+                            _isTimerRunning ? "Check-Out" : "Check-In",
                             style: GoogleFonts.raleway(
                                 fontSize: 16, fontWeight: FontWeight.bold),
                           ),
-                          style: Theme.of(context)
-                              .elevatedButtonTheme
-                              .style!
-                              .copyWith(
-                                backgroundColor: MaterialStatePropertyAll(
-                                  Color(0XFFF45C87E),
-                                ),
-                              ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _isTimerRunning
+                                ? Colors.red
+                                : Theme.of(context)
+                                        .elevatedButtonTheme
+                                        .style!
+                                        .copyWith(
+                                          backgroundColor:
+                                              MaterialStatePropertyAll(
+                                            Color(0XFFF45C87E),
+                                          ),
+                                        )
+                                        .backgroundColor
+                                        ?.resolve({MaterialState.pressed}) ??
+                                    Color(0XFFF45C87E),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
                         ),
                       )
                     ],

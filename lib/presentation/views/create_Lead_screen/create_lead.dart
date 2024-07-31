@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:cms/data/data_sources/products_datasource.dart';
 import 'package:cms/data/models/create_lead_model.dart';
 import 'package:cms/domain/request/create_lead_request.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
@@ -14,14 +13,18 @@ import 'package:provider/provider.dart';
 
 // ignore: must_be_immutable
 class CreateLead extends StatefulWidget {
-  final int productTypeId;
+//  final int productTypeId;
   String productTypeName;
   String productName;
+  int productid;
+  int productTypeid;
 
   CreateLead({
-    required this.productTypeId,
+    // required this.productTypeId,
     required this.productTypeName,
     required this.productName,
+    required this.productTypeid,
+    required this.productid,
   });
   @override
   _CreateLeadState createState() => _CreateLeadState();
@@ -40,29 +43,9 @@ class _CreateLeadState extends State<CreateLead> {
   List<File> selectedFiles = [];
   List<double> uploadPercentages = [];
 
-  final ApiServices apiService = ApiServices();
-
   @override
   void initState() {
     super.initState();
-    _fetchProductTypeName();
-  }
-
-  void _fetchProductTypeName() async {
-    final productTypes = await apiService.fetchProductTypes();
-    final productType =
-        productTypes.firstWhere((type) => type?.id == widget.productTypeId);
-    setState(() {
-      widget.productTypeName = productType?.productType ?? "";
-    });
-
-    // Fetch product name using the widget.productTypeId
-    final products = await apiService.fetchProducts(widget.productTypeId);
-    final product =
-        products.firstWhere((prod) => prod?.id == widget.productTypeId);
-    setState(() {
-      widget.productName = product?.productName ?? "";
-    });
   }
 
   Future<void> _pickFile() async {
@@ -300,25 +283,25 @@ class _CreateLeadState extends State<CreateLead> {
                               fontWeight: FontWeight.bold),
                         ),
                         Spacer(),
-                        Container(
-                          height: 37,
-                          width: 37,
-                          decoration: BoxDecoration(
-                              border: Border.all(color: Color(0xFFF98A6BE)),
-                              borderRadius: BorderRadius.circular(8)),
-                          child: Center(
-                            child: GestureDetector(
-                              onTap: () {},
-                              child: Icon(
-                                Icons.mic,
-                                color: Color(0xFFF98A6BE),
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          width: 10,
-                        ),
+                        // Container(
+                        //   height: 37,
+                        //   width: 37,
+                        //   decoration: BoxDecoration(
+                        //       border: Border.all(color: Color(0xFFF98A6BE)),
+                        //       borderRadius: BorderRadius.circular(8)),
+                        //   child: Center(
+                        //     child: GestureDetector(
+                        //       onTap: () {},
+                        //       child: Icon(
+                        //         Icons.mic,
+                        //         color: Color(0xFFF98A6BE),
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
+                        // SizedBox(
+                        //   width: 10,
+                        // ),
                         Container(
                           height: 37,
                           width: 37,
@@ -471,13 +454,13 @@ class _CreateLeadState extends State<CreateLead> {
                               CreateLeadDtos? response =
                                   await createLeadProvider.Createlead(
                                       CreateLeadRequest(
-                                          companyname:
-                                              _companyNameController.text,
-                                          contactperson:
-                                              _contactPersonController.text,
-                                          contactno:
-                                              _contactNumberController.text,
-                                          remarks: _remarksController.text));
+                                companyname: _companyNameController.text,
+                                contactperson: _contactPersonController.text,
+                                contactno: _contactNumberController.text,
+                                remarks: _remarksController.text,
+                                productname: widget.productid,
+                                productType: widget.productTypeid,
+                              ));
                               if (response != null && response.status == 1) {
                                 context.pushNamed('bottombar');
                                 ScaffoldMessenger.of(context).showSnackBar(

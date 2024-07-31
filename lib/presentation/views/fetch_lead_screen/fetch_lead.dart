@@ -7,6 +7,8 @@ import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'lead_detailpage.dart';
+
 class FetchLead extends StatefulWidget {
   @override
   State<FetchLead> createState() => _FetchLeadState();
@@ -19,18 +21,18 @@ class _FetchLeadState extends State<FetchLead> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final leadProvider =
-          Provider.of<FetchLeadProvider>(context, listen: false);
-      leadProvider.fetchLeads();
+      Provider.of<FetchLeadProvider>(context, listen: false).fetchLeads();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final leadProvider = Provider.of<FetchLeadProvider>(context);
     final width = MediaQuery.of(context).size.width;
+    Status statusDisplay = Status();
+
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Row(
           children: [
             SizedBox(width: 20),
@@ -45,12 +47,12 @@ class _FetchLeadState extends State<FetchLead> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16.0),
+            padding: const EdgeInsets.all(8.0),
             child: Row(
               children: [
                 Container(
                   height: 50,
-                  width: width * 0.75,
+                  width: width * 0.78,
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
@@ -128,115 +130,168 @@ class _FetchLeadState extends State<FetchLead> {
                       topRight: Radius.circular(28),
                     ),
                   ),
-                  child: NotificationListener<ScrollNotification>(
-                    onNotification: (ScrollNotification scrollInfo) {
-                      if (!leadProvider.isLoading &&
-                          scrollInfo.metrics.pixels ==
-                              scrollInfo.metrics.maxScrollExtent) {
-                        if (leadProvider.hasMore) {
-                          leadProvider.fetchLeads();
-                        }
-                      }
-                      return false;
-                    },
-                    child: Consumer<FetchLeadProvider>(builder:
-                        (BuildContext context, FetchLeadProvider leadProvider,
-                            Widget? child) {
-                      return ListView.builder(
-                        itemCount: leadProvider.leads.length +
-                            (leadProvider.hasMore ? 1 : 0),
+                  // child: NotificationListener<ScrollNotification>(
+                  //   onNotification: (ScrollNotification scrollInfo) {
+                  //     if (!leadProvider.isLoading &&
+                  //         scrollInfo.metrics.pixels ==
+                  //             scrollInfo.metrics.maxScrollExtent) {
+                  //       if (leadProvider.hasMore) {
+                  //         leadProvider.fetchLeads();
+                  //       }
+                  //     }
+                  //     return false;
+                  //   },
+                  child: Consumer<FetchLeadProvider>(
+                      builder: (context, leadProvider, child) {
+                    final leadData = leadProvider.lead;
+
+                    if (leadData == null ||
+                        leadData.data == null ||
+                        leadData.data!.isEmpty) {
+                      return Center(child: Text("no Lead data available...!!"));
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: ListView.builder(
+                        itemCount: leadData.data!.length,
                         itemBuilder: (context, index) {
-                          if (index == leadProvider.leads.length) {
-                            return Center(child: CircularProgressIndicator());
-                          }
-                          final lead = leadProvider.leads[index];
+                          final leads = leadData.data![index];
+
                           return Padding(
                             padding: const EdgeInsets.only(left: 16),
                             child: Column(
                               children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      width: 55,
-                                      height: 55,
-                                      decoration: BoxDecoration(
-                                        color: containerColors[
-                                            index % containerColors.length],
-                                        borderRadius: BorderRadius.circular(15),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => LeadDetailPage(
+                                          lead: leads,
+                                        ),
                                       ),
-                                      child: Center(
-                                        child: Text(
-                                          lead.companyName.isNotEmpty
-                                              ? lead.companyName.substring(0, 1)
-                                              : '!',
-                                          style: TextStyle(
-                                            fontSize: 20,
-                                            color: Colors.white,
+                                    );
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 55,
+                                        height: 55,
+                                        decoration: BoxDecoration(
+                                          color: containerColors[
+                                              index % containerColors.length],
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            leads.productType!.isNotEmpty
+                                                ? leads.productType!
+                                                    .substring(0, 1)
+                                                : '!',
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              color: Colors.white,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                    SizedBox(width: 8),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Text(
-                                                lead.companyName,
-                                              ),
-                                              Spacer(),
-                                              Padding(
-                                                padding: const EdgeInsets.only(
-                                                    right: 15, top: 5),
-                                                child: CircleAvatar(
-                                                  backgroundColor:
-                                                      Color(0xFFFD1D1D1),
-                                                  radius: 12,
-                                                  child: Icon(
-                                                    Icons.arrow_forward_ios,
-                                                    color: Theme.of(context)
-                                                        .iconTheme
-                                                        .copyWith(
-                                                            color: Colors.white)
-                                                        .color,
+                                      SizedBox(width: 8),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  leads.productType!,
+                                                ),
+                                                Spacer(),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          right: 15, top: 5),
+                                                  child: CircleAvatar(
+                                                    backgroundColor:
+                                                        Color(0xFFFD1D1D1),
+                                                    radius: 12,
+                                                    child: Icon(
+                                                      Icons.arrow_forward_ios,
+                                                      color: Theme.of(context)
+                                                          .iconTheme
+                                                          .copyWith(
+                                                              color:
+                                                                  Colors.white)
+                                                          .color,
+                                                    ),
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-                                          Text(
-                                            'Contact:${lead.contactPerson}',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall,
-                                          ),
-                                          Text(
-                                            'Status: ${lead.leadStatus}',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall,
-                                          ),
-                                        ],
+                                              ],
+                                            ),
+                                            Text(
+                                              'Contact:${leads.contactPerson}',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall,
+                                            ),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  'Status: ',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .bodySmall,
+                                                ),
+                                                IntrinsicWidth(
+                                                  child: Container(
+                                                    height: 18,
+                                                    decoration: BoxDecoration(
+                                                      color: statusDisplay
+                                                          .getStatusColor(
+                                                              leads.leadStatus),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              9),
+                                                      border: Border.all(
+                                                        color: statusDisplay
+                                                            .getStatusBorderColor(
+                                                                leads
+                                                                    .leadStatus),
+                                                      ),
+                                                    ),
+                                                    child: Center(
+                                                      child: Text(
+                                                        '   ${leads.leadStatus}   ',
+                                                        style: TextStyle(
+                                                          color: Color(
+                                                              0xFFF7B7B7B),
+                                                          fontSize: 11,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                                 Divider(
-                                  indent: 10,
-                                  endIndent: 10,
                                   color: Color(0xFFFD1D1D1),
                                 ),
                               ],
                             ),
                           );
                         },
-                      );
-                    }),
-                  ),
+                      ),
+                    );
+                  }),
                 ),
+                //        ),
               ],
             ),
           ),

@@ -28,8 +28,10 @@ class _FetchsupportState extends State<Fetchsupport> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Row(
           children: [
             SizedBox(width: 20),
@@ -46,7 +48,7 @@ class _FetchsupportState extends State<Fetchsupport> {
             child: Row(
               children: [
                 Container(
-                  height: 56,
+                  height: 50,
                   width: width * 0.78,
                   child: TextField(
                     controller: _searchController,
@@ -138,11 +140,19 @@ class _FetchsupportState extends State<Fetchsupport> {
                   //   },
                   child: Consumer<FetchSupportProvider>(
                       builder: (context, supportProvider, child) {
-                    final supportdata =
-                        supportProvider.support?.fetchSupportdata;
-                    if (supportdata != null) {
-                      return ListView.builder(
-                        itemCount: supportdata.length,
+                    final supportdata = supportProvider.support;
+
+                    if (supportdata == null ||
+                        supportdata.fetchSupportdata == null ||
+                        supportdata.fetchSupportdata!.isEmpty) {
+                      return Center(
+                        child: Text("no supportdata available...!!"),
+                      );
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: ListView.builder(
+                        itemCount: supportdata.fetchSupportdata!.length,
                         //+
                         //  (supportProvider.hasMore ? 1 : 0),
                         itemBuilder: (context, index) {
@@ -151,7 +161,7 @@ class _FetchsupportState extends State<Fetchsupport> {
                           //     child: CircularProgressIndicator(),
                           //   );
                           // }
-                          final support = supportdata[index];
+                          final support = supportdata.fetchSupportdata![index];
 
                           return Padding(
                             padding: const EdgeInsets.only(left: 16),
@@ -231,11 +241,44 @@ class _FetchsupportState extends State<Fetchsupport> {
                                                   .textTheme
                                                   .bodySmall,
                                             ),
-                                            Text(
-                                              'Status: ${support.supportStatus}',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall,
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  'Status: ',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .bodySmall,
+                                                ),
+                                                IntrinsicWidth(
+                                                  child: Container(
+                                                    height: 18,
+                                                    decoration: BoxDecoration(
+                                                      color: statusDisplay
+                                                          .getStatusColor(support
+                                                              .supportStatus),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              9),
+                                                      border: Border.all(
+                                                        color: statusDisplay
+                                                            .getStatusBorderColor(
+                                                                support
+                                                                    .supportStatus),
+                                                      ),
+                                                    ),
+                                                    child: Center(
+                                                      child: Text(
+                                                        '   ${support.supportStatus}   ',
+                                                        style: TextStyle(
+                                                          color: Color(
+                                                              0xFFF7B7B7B),
+                                                          fontSize: 11,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         ),
@@ -244,18 +287,13 @@ class _FetchsupportState extends State<Fetchsupport> {
                                   ),
                                 ),
                                 Divider(
-                                  indent: 10,
-                                  endIndent: 10,
                                   color: Color(0xFFFD1D1D1),
                                 ),
                               ],
                             ),
                           );
                         },
-                      );
-                    }
-                    return Center(
-                      child: CircularProgressIndicator(),
+                      ),
                     );
                   }),
                 ),

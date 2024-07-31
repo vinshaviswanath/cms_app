@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/data_sources/network_access.dart';
+import 'package:cms/data/models/login_BioPin_model.dart';
 import 'package:cms/data/models/login_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,16 +11,20 @@ import '../../domain/request/login_request.dart';
 
 abstract class Logindatasource {
   Future<LoginDtos?> login(LoginRequest loginRequest);
+  Future<LoginBioPinDtos?> loginWithBio();
+  Future<LoginBioPinDtos?> loginWithPin();
 }
 
 class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
   final http.Client client;
   Logindatasourceimpl({required this.client});
+
   Future<LoginDtos?> login(LoginRequest loginRequest) async {
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
     final headers = {'Content-Type': 'application/json'};
 
     final body = jsonEncode(loginRequest.toJson());
+
     try {
       final response = await client.post(url, headers: headers, body: body);
 
@@ -32,15 +37,127 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
         String acces_token = loginDtos.data![0].token!;
         int userId = loginDtos.id ?? 0;
         String tokenExpiry = loginDtos.data![0].tokenExpiry!;
+        String userName = loginDtos.data![0].username ?? "!";
+
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString('access_token', acces_token);
+        await prefs.setInt('userId', userId);
+        await prefs.setString('tokenExpiry', tokenExpiry);
+        await prefs.setString('userName', userName);
+
+        return loginDtos;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+//LoginWithBio
+
+  Future<LoginBioPinDtos?> loginWithBio() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    final access_token = await prefs.getString('access_token');
+    final userId = await prefs.getInt('userId');
+    final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
+
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $access_token'
+    };
+
+    final body = jsonEncode({
+      "request": [
+        {"Key": "type", "Value": "CMSApp_UserLoginPIN"},
+        {"Key": "UserID", "Value": userId},
+        {
+          "Key": "Mode",
+          "Value": "PIN" //  "BIO"
+        }
+      ]
+    });
+
+    try {
+      final response = await client.post(url, headers: headers, body: body);
+
+      final jsonResponse = json.decode(response.body);
+
+      LoginBioPinDtos loginBioPinDtos =
+          LoginBioPinDtos.fromJson(jsonResponse['d']);
+      if (loginBioPinDtos.data != null &&
+          loginBioPinDtos.data!.isNotEmpty &&
+          loginBioPinDtos.data![0].token != null) {
+        String acces_token = loginBioPinDtos.data![0].token!;
+        int userId = loginBioPinDtos.id ?? 0;
+        String tokenExpiry = loginBioPinDtos.data![0].tokenExpiry!;
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
         await prefs.setString('access_token', acces_token);
         await prefs.setInt('userId', userId);
         await prefs.setString('tokenExpiry', tokenExpiry);
 
-        return loginDtos;
+        return loginBioPinDtos;
+      } else {
+        print("Request failed with status: ${response.statusCode}");
+        return null;
       }
-    } catch (e) {}
-    return null;
+    } catch (e) {
+      print("Error during HTTP request: $e");
+      return null;
+    }
+  }
+
+//LoginWithPin
+
+  Future<LoginBioPinDtos?> loginWithPin() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    final access_token = await prefs.getString('access_token');
+    final userId = await prefs.getInt('userId');
+    final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
+
+    final headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $access_token'
+    };
+
+    final body = jsonEncode({
+      "request": [
+        {"Key": "type", "Value": "CMSApp_UserLoginPIN"},
+        {"Key": "UserID", "Value": userId},
+        {
+          "Key": "Mode",
+          "Value": "BIO" //  "BIO"
+        }
+      ]
+    });
+
+    try {
+      final response = await client.post(url, headers: headers, body: body);
+
+      final jsonResponse = json.decode(response.body);
+
+      LoginBioPinDtos loginBioPinDtos =
+          LoginBioPinDtos.fromJson(jsonResponse['d']);
+      if (loginBioPinDtos.data != null &&
+          loginBioPinDtos.data!.isNotEmpty &&
+          loginBioPinDtos.data![0].token != null) {
+        String acces_token = loginBioPinDtos.data![0].token!;
+        int userId = loginBioPinDtos.id ?? 0;
+        String tokenExpiry = loginBioPinDtos.data![0].tokenExpiry!;
+
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        await prefs.setString('access_token', acces_token);
+        await prefs.setInt('userId', userId);
+        await prefs.setString('tokenExpiry', tokenExpiry);
+
+        return loginBioPinDtos;
+      } else {
+        print("Request failed with status: ${response.statusCode}");
+        return null;
+      }
+    } catch (e) {
+      print("Error during HTTP request: $e");
+      return null;
+    }
   }
 }

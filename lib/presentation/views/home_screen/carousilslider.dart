@@ -16,8 +16,7 @@ class CarouselSliderWidget extends StatefulWidget {
 }
 
 class _CarouselSliderWidgetState extends State<CarouselSliderWidget> {
-  final PageController _pageController =
-      PageController(); // Add a PageController
+  final PageController _pageController = PageController();
   double _currentPage = 0.0;
 
   @override
@@ -46,11 +45,11 @@ class _CarouselSliderWidgetState extends State<CarouselSliderWidget> {
     return Consumer<FetchaAllOnsiteProvider>(
       builder: (context, allonsiteprovider, child) {
         final allOnsite = allonsiteprovider.allonsites?.data;
-        if (allOnsite != null) {
+        if (allOnsite != null && allOnsite.isNotEmpty) {
           return Column(
             children: [
               CarouselSlider.builder(
-                itemCount: 3,
+                itemCount: allOnsite.length > 3 ? 3 : allOnsite.length,
                 itemBuilder: (context, index, realIndex) {
                   final data = allOnsite[index];
 
@@ -219,9 +218,9 @@ class _CarouselSliderWidgetState extends State<CarouselSliderWidget> {
                 },
                 options: CarouselOptions(
                   height: MediaQuery.of(context).size.height * 0.140,
-                  autoPlay: true,
+                  autoPlay: allOnsite.length > 1,
                   enlargeCenterPage: true,
-                  enableInfiniteScroll: true,
+                  enableInfiniteScroll: allOnsite.length > 1,
                   viewportFraction: 0.9,
                   aspectRatio: 16 / 9,
                   onPageChanged: (index, reason) {
@@ -232,7 +231,7 @@ class _CarouselSliderWidgetState extends State<CarouselSliderWidget> {
                 ),
               ),
               DotsIndicator(
-                dotsCount: 3,
+                dotsCount: allOnsite.length > 3 ? 3 : allOnsite.length,
                 position: _currentPage.toInt(),
                 decorator: DotsDecorator(
                   activeColor: Color(0XFFFA2BAFF),

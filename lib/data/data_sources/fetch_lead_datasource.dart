@@ -6,16 +6,18 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class FetchLeadDatasource {
-  Future<List<FetchLeadDtos>> fetchLeads(int page, int pageSize);
+  Future<FetchLeadDtos?> fetchLeads(int page, int pageSize);
 }
 
 class FetchLeadDatasourceimpl implements FetchLeadDatasource {
   final http.Client client;
   FetchLeadDatasourceimpl({required this.client});
-  Future<List<FetchLeadDtos>> fetchLeads(int page, int pageSize) async {
+
+  Future<FetchLeadDtos?> fetchLeads(int page, int pageSize) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
+
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
     final headers = {
       'Content-Type': 'application/json',
@@ -30,14 +32,20 @@ class FetchLeadDatasourceimpl implements FetchLeadDatasource {
         {'Key': 'PageSize', 'Value': pageSize.toString()},
       ],
     });
-    final response = await client.post(url, headers: headers, body: body);
 
-    if (response.statusCode == 200) {
-      final jsonResponse = json.decode(response.body);
-      final leadsData = jsonResponse['d']['DATA'][0] as List;
-      return leadsData.map((lead) => FetchLeadDtos.fromJson(lead)).toList();
-    } else {
-      throw Exception('Failed to load leads');
-    }
+    try {
+      final response = await client.post(url, headers: headers, body: body);
+
+      if (response.statusCode == 200) {
+        final jsonResponse = json.decode(response.body);
+
+        final FetchLeadDtos fetchLeadDtos =
+            FetchLeadDtos.fromJson(jsonResponse['d']);
+        return fetchLeadDtos;
+      } else {
+        return null;
+      }
+    } catch (e) {}
+    return null;
   }
 }

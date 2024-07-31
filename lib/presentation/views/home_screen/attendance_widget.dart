@@ -1,4 +1,4 @@
-import 'package:cms/presentation/views/create_support_screen/create_support.dart';
+import 'package:cms/presentation/views/get_attendence_screen/attendnace.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -47,7 +47,7 @@ class Attendancewidget extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => CreateSupport(),
+                      builder: (context) => AttendancePage(),
                     ),
                   );
                 },

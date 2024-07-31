@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 class Urls {
   static const String baseUrl =
       'http://manvish.mnets.in/API/CommanAPIRequest.aspx';
+
+  static const String ProductImageUrl =
+      'http://manvish.mnets.in/GetImage.aspx?ImageID=';
 }
 
 final List<Color> containerColors = [
@@ -11,3 +14,43 @@ final List<Color> containerColors = [
   Color(0xFFAB8CE9),
   Color(0xFF86CABE),
 ];
+
+class Status {
+  Color getStatusColor(String? status) {
+    switch (status) {
+      case 'Completed':
+        return Color(0xFFBDF3BD);
+      case 'On Hold':
+        return Color(0xFFFFDEDE);
+      case 'Pending':
+        return Color(0xFFFFF8E9);
+      case 'Cancelled':
+        return Color(0xFFEAEAEA);
+      case 'Approved':
+        return Color(0xFFBDF3BD);
+      case 'New':
+        return Color.fromARGB(255, 231, 211, 250);
+      default:
+        return Colors.white;
+    }
+  }
+
+  Color getStatusBorderColor(String? status) {
+    switch (status) {
+      case 'Completed':
+        return Color(0xFF6AB26A);
+      case 'On Hold':
+        return Color(0xFFC94545);
+      case 'Pending':
+        return Color(0xFFCEA851);
+      case 'Cancelled':
+        return Color(0xFF7B7B7B);
+      case 'Approved':
+        return Color(0xFF6AB26A);
+      case 'New':
+        return Color.fromARGB(255, 231, 211, 250);
+      default:
+        return Colors.black;
+    }
+  }
+}

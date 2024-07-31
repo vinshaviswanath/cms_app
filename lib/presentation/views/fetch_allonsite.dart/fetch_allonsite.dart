@@ -29,8 +29,10 @@ class _FetchAllOnsiteState extends State<FetchAllOnsite> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Row(
           children: [
             SizedBox(width: 20),
@@ -47,7 +49,7 @@ class _FetchAllOnsiteState extends State<FetchAllOnsite> {
             child: Row(
               children: [
                 Container(
-                  height: 56,
+                  height: 50,
                   width: width * 0.78,
                   child: TextField(
                     controller: _searchController,
@@ -139,200 +141,188 @@ class _FetchAllOnsiteState extends State<FetchAllOnsite> {
                   //   },
                   child: Consumer<FetchaAllOnsiteProvider>(
                       builder: (context, onsiteprovider, child) {
-                    final onsitedata = onsiteprovider.allonsites?.data;
-                    if (onsitedata != null) {
-                      return Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: ListView.builder(
-                          itemCount: onsitedata.length,
-                          //+
-                          //  (supportProvider.hasMore ? 1 : 0),
-                          itemBuilder: (context, index) {
-                            //   if (index == supportdata.length) {
-                            //   return Center(
-                            //     child: CircularProgressIndicator(),
-                            //   );
-                            // }
-                            final allonsites = onsitedata[index];
+                    final onsitedata = onsiteprovider.allonsites;
 
-                            return Padding(
-                              padding: const EdgeInsets.all(1),
-                              child: Column(
-                                children: [
-                                  GestureDetector(
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                            builder: (context) => CheckInPage(
-                                                onsite: allonsites)),
-                                      );
-                                    },
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          width: 55,
-                                          height: 55,
-                                          decoration: BoxDecoration(
-                                            color: containerColors[
-                                                index % containerColors.length],
-                                            borderRadius:
-                                                BorderRadius.circular(15),
-                                          ),
-                                          child: Center(
-                                            child: Text(
-                                              allonsites
-                                                      .customerName!.isNotEmpty
-                                                  ? allonsites.customerName!
-                                                      .substring(0, 1)
-                                                  : '!',
-                                              style: TextStyle(
-                                                fontSize: 20,
-                                                color: Colors.white,
-                                              ),
+                    if (onsitedata == null ||
+                        onsitedata.data == null ||
+                        onsitedata.data!.isEmpty) {
+                      return Center(
+                          child: Text("no onsitedata available...!!"));
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: ListView.builder(
+                        itemCount: onsitedata.data!.length,
+                        //+
+                        //  (supportProvider.hasMore ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          final allonsites = onsitedata.data![index];
+                          //   if (index == supportdata.length) {
+                          //   return Center(
+                          //     child: CircularProgressIndicator(),
+                          //   );
+                          // }
+
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 16),
+                            child: Column(
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              CheckInPage(onsite: allonsites)),
+                                    );
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 55,
+                                        height: 55,
+                                        decoration: BoxDecoration(
+                                          color: containerColors[
+                                              index % containerColors.length],
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            allonsites.customerName!.isNotEmpty
+                                                ? allonsites.customerName!
+                                                    .substring(0, 1)
+                                                : '!',
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              color: Colors.white,
                                             ),
                                           ),
                                         ),
-                                        SizedBox(width: 8),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  Text(
-                                                    allonsites.customerName!,
-                                                  ),
-                                                  Spacer(),
-                                                  Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                            right: 15, top: 5),
-                                                    child: CircleAvatar(
-                                                      backgroundColor:
-                                                          Color(0xFFFD1D1D1),
-                                                      radius: 12,
-                                                      child: Icon(
-                                                        Icons.arrow_forward_ios,
-                                                        color: Theme.of(context)
-                                                            .iconTheme
-                                                            .copyWith(
-                                                                color: Colors
-                                                                    .white)
-                                                            .color,
-                                                      ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  allonsites.customerName!,
+                                                ),
+                                                Spacer(),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          right: 15, top: 5),
+                                                  child: CircleAvatar(
+                                                    backgroundColor:
+                                                        Color(0xFFFD1D1D1),
+                                                    radius: 12,
+                                                    child: Icon(
+                                                      Icons.arrow_forward_ios,
+                                                      color: Theme.of(context)
+                                                          .iconTheme
+                                                          .copyWith(
+                                                              color:
+                                                                  Colors.white)
+                                                          .color,
                                                     ),
                                                   ),
-                                                ],
-                                              ),
-                                              Row(
-                                                children: [
-                                                  Text(
-                                                      'Date:${allonsites.date}, ',
-                                                      style: TextStyle(
-                                                        color:
-                                                            Color(0XFFF98A6BE),
-                                                        fontFamily: 'courier',
-                                                        fontSize: 11,
-                                                      )),
-                                                  Text('${allonsites.time},',
-                                                      style: TextStyle(
-                                                        color:
-                                                            Color(0XFFF98A6BE),
-                                                        fontFamily: 'courier',
-                                                        fontSize: 11,
-                                                      )),
-                                                ],
-                                              ),
-                                              SizedBox(
-                                                height: 10,
-                                              ),
-                                              Row(
-                                                children: [
-                                                  Text(
-                                                    'Status: ',
-                                                    style: Theme.of(context)
-                                                        .textTheme
-                                                        .bodySmall,
-                                                  ),
-                                                  SizedBox(
-                                                      width:
-                                                          MediaQuery.of(context)
-                                                                  .size
-                                                                  .width *
-                                                              0.02),
-                                                  Container(
+                                                ),
+                                              ],
+                                            ),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                    'Date:${allonsites.date}, ',
+                                                    style: TextStyle(
+                                                      color: Color(0XFFF98A6BE),
+                                                      fontFamily: 'courier',
+                                                      fontSize: 11,
+                                                    )),
+                                                Text('${allonsites.time},',
+                                                    style: TextStyle(
+                                                      color: Color(0XFFF98A6BE),
+                                                      fontFamily: 'courier',
+                                                      fontSize: 11,
+                                                    )),
+                                              ],
+                                            ),
+                                            SizedBox(
+                                              height: 2,
+                                            ),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  'Status: ',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .bodySmall,
+                                                ),
+                                                SizedBox(
+                                                    width:
+                                                        MediaQuery.of(context)
+                                                                .size
+                                                                .width *
+                                                            0.02),
+                                                IntrinsicWidth(
+                                                  child: Container(
+                                                    height: 18,
                                                     decoration: BoxDecoration(
-                                                      color: _getStatusColor(
-                                                          allonsites.status),
+                                                      color: statusDisplay
+                                                          .getStatusColor(
+                                                              allonsites
+                                                                  .status),
                                                       borderRadius:
                                                           BorderRadius.circular(
                                                               9),
                                                       border: Border.all(
-                                                        color:
-                                                            _getStatusBorderColor(
+                                                        color: statusDisplay
+                                                            .getStatusBorderColor(
                                                                 allonsites
                                                                     .status),
                                                       ),
                                                     ),
-                                                    height:
-                                                        MediaQuery.of(context)
-                                                                .size
-                                                                .height *
-                                                            0.024,
-                                                    width: 65,
                                                     child: Center(
-                                                      child: Padding(
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .symmetric(
-                                                                horizontal:
-                                                                    8.0),
-                                                        child: Text(
-                                                          allonsites.status!,
-                                                          style: GoogleFonts
-                                                              .raleway(
-                                                            color: Color(
-                                                                0xfff7B7B7B),
-                                                            fontSize: 10,
-                                                          ),
+                                                      child: Text(
+                                                        '   ${allonsites.status}   ',
+                                                        style: TextStyle(
+                                                          color: Color(
+                                                              0xFFF7B7B7B),
+                                                          fontSize: 11,
                                                         ),
                                                       ),
                                                     ),
                                                   ),
-                                                  Spacer(),
-                                                  Text(
-                                                    "Co-Visitors",
-                                                    style: GoogleFonts.raleway(
-                                                        fontSize: 11,
-                                                        color:
-                                                            Color(0xfff98A6BE)),
-                                                  ),
-                                                  // ..._buildProfileImages(
-                                                  //     allonsites.allocatedExe),
-                                                ],
-                                              ),
-                                            ],
-                                          ),
+                                                ),
+                                                Spacer(),
+                                                Text(
+                                                  "Co-Visitors",
+                                                  style: GoogleFonts.raleway(
+                                                      fontSize: 11,
+                                                      color:
+                                                          Color(0xfff98A6BE)),
+                                                ),
+                                                // ..._buildProfileImages(
+                                                //     allonsites.allocatedExe),
+                                              ],
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
-                                  Divider(
-                                    indent: 10,
-                                    endIndent: 10,
-                                    color: Color(0xFFFD1D1D1),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                      );
-                    }
-                    return Center(
-                      child: CircularProgressIndicator(),
+                                ),
+                                Divider(
+                                  color: Color(0xFFFD1D1D1),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     );
                   }),
                 ),
@@ -360,34 +350,4 @@ class _FetchAllOnsiteState extends State<FetchAllOnsite> {
   //     );
   //   }).toList();
   // }
-
-  Color _getStatusColor(String? status) {
-    switch (status) {
-      case 'Completed':
-        return Color(0xFFBDF3BD);
-      case 'On Hold':
-        return Color(0xFFFFDEDE);
-      case 'Pending':
-        return Color(0xFFFFF8E9);
-      case 'Cancelled':
-        return Color(0xFFEAEAEA);
-      default:
-        return Colors.white;
-    }
-  }
-
-  Color _getStatusBorderColor(String? status) {
-    switch (status) {
-      case 'Completed':
-        return Color(0xFF6AB26A);
-      case 'On Hold':
-        return Color(0xFFC94545);
-      case 'Pending':
-        return Color(0xFFCEA851);
-      case 'Cancelled':
-        return Color(0xFF7B7B7B);
-      default:
-        return Colors.black;
-    }
-  }
 }

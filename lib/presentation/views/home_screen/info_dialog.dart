@@ -68,13 +68,13 @@ class _InfoDialogState extends State<InfoDialog> {
                               child: Text(
                                 "Cancel",
                                 style: GoogleFonts.raleway(
-                                    color: Color(0XFFF919191)),
+                                    color: Color(0Xffffffff)),
                               ),
                             ),
                             decoration: BoxDecoration(
                               borderRadius:
                                   BorderRadiusDirectional.circular(13),
-                              color: Color(0xFFFDFDFDF),
+                              color: Color(0XFF2F52A2),
                             ),
                           ),
                         ),
@@ -92,13 +92,13 @@ class _InfoDialogState extends State<InfoDialog> {
                               child: Text(
                                 "Logout",
                                 style: GoogleFonts.raleway(
-                                    color: Color(0XFFF919191)),
+                                    color: Color(0Xffffffff)),
                               ),
                             ),
                             decoration: BoxDecoration(
                               borderRadius:
                                   BorderRadiusDirectional.circular(13),
-                              color: Color(0xFFFDFDFDF),
+                              color: Color(0XFF2F52A2),
                             ),
                           ),
                         ),
@@ -120,60 +120,60 @@ class _InfoDialogState extends State<InfoDialog> {
       padding: const EdgeInsets.all(10.0),
       child: Column(
         children: [
-          GestureDetector(
-            onTap: () {},
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
-                ),
-                Icon(
-                  Icons.edit_note_sharp,
-                  color: Color(0xFFF3D3E8A),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'Edit Profile',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
-            ),
-          ),
-          Divider(
-            endIndent: 10,
-            indent: 10,
-          ),
-          GestureDetector(
-            onTap: () {},
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
-                ),
-                Icon(
-                  Icons.light_mode,
-                  color: Color(0xFFF3D3E8A),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'Change Mode',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
-            ),
-          ),
-          Divider(
-            endIndent: 10,
-            indent: 10,
-          ),
+          // GestureDetector(
+          //   onTap: () {},
+          //   child: Row(
+          //     children: [
+          //       SizedBox(
+          //         width: 10,
+          //       ),
+          //       Icon(
+          //         Icons.edit_note_sharp,
+          //         color: Color(0xFFF3D3E8A),
+          //         size: 14,
+          //       ),
+          //       SizedBox(
+          //         width: 5,
+          //       ),
+          //       Text(
+          //         'Edit Profile',
+          //         style: GoogleFonts.raleway(
+          //             fontSize: 14, color: Color(0XFFF707070)),
+          //       ),
+          //     ],
+          //   ),
+          // ),
+          // Divider(
+          //   endIndent: 10,
+          //   indent: 10,
+          // ),
+          // GestureDetector(
+          //   onTap: () {},
+          //   child: Row(
+          //     children: [
+          //       SizedBox(
+          //         width: 10,
+          //       ),
+          //       Icon(
+          //         Icons.light_mode,
+          //         color: Color(0xFFF3D3E8A),
+          //         size: 14,
+          //       ),
+          //       SizedBox(
+          //         width: 5,
+          //       ),
+          //       Text(
+          //         'Change Mode',
+          //         style: GoogleFonts.raleway(
+          //             fontSize: 14, color: Color(0XFFF707070)),
+          //       ),
+          //     ],
+          //   ),
+          // ),
+          // Divider(
+          //   endIndent: 10,
+          //   indent: 10,
+          // ),
           GestureDetector(
             onTap: () {
               _showLogoutConfirmationDialog(context);

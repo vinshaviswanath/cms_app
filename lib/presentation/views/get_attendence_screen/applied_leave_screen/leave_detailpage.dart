@@ -1,3 +1,4 @@
+import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/models/data/applied_leaves_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,6 +10,7 @@ class LeaveDetailpage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Color(0xFFF2F5FC),
@@ -96,8 +98,8 @@ class LeaveDetailpage extends StatelessWidget {
                         ),
                         Text('${leavedetail.createdOn},',
                             style: TextStyle(
-                                fontFamily: 'roboto',
-                                color: Color.fromARGB(255, 82, 82, 84),
+                                fontFamily: 'courier',
+                                color: Color.fromARGB(255, 127, 136, 151),
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold)),
                       ],
@@ -121,10 +123,12 @@ class LeaveDetailpage extends StatelessWidget {
                           height: 18,
                           width: 68,
                           decoration: BoxDecoration(
-                            color: _getStatusColor(leavedetail.status),
+                            color: statusDisplay
+                                .getStatusColor(leavedetail.status),
                             borderRadius: BorderRadius.circular(9),
                             border: Border.all(
-                              color: _getStatusBorderColor(leavedetail.status),
+                              color: statusDisplay
+                                  .getStatusBorderColor(leavedetail.status),
                             ),
                           ),
                           child: Center(
@@ -162,8 +166,8 @@ class LeaveDetailpage extends StatelessWidget {
                         ),
                         Text('${leavedetail.actionOn},',
                             style: TextStyle(
-                                fontFamily: 'roboto',
-                                color: Color.fromARGB(255, 82, 82, 84),
+                                fontFamily: 'courier',
+                                color: Color.fromARGB(255, 127, 136, 151),
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold)),
                       ],
@@ -253,35 +257,5 @@ class LeaveDetailpage extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Color _getStatusColor(String? status) {
-    switch (status) {
-      case 'Completed':
-        return Color(0xFFBDF3BD);
-      case 'On Hold':
-        return Color(0xFFFFDEDE);
-      case 'Pending':
-        return Color(0xFFFFF8E9);
-      case 'Cancelled':
-        return Color(0xFFEAEAEA);
-      default:
-        return Colors.white;
-    }
-  }
-
-  Color _getStatusBorderColor(String? status) {
-    switch (status) {
-      case 'Completed':
-        return Color(0xFF6AB26A);
-      case 'On Hold':
-        return Color(0xFFC94545);
-      case 'Pending':
-        return Color(0xFFCEA851);
-      case 'Cancelled':
-        return Color(0xFF7B7B7B);
-      default:
-        return Colors.black;
-    }
   }
 }

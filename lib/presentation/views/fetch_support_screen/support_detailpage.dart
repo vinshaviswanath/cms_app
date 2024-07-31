@@ -1,3 +1,4 @@
+import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/models/data/fetch_support_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,6 +10,7 @@ class SupportDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Color(0xFFF2F5FC),
@@ -122,23 +124,25 @@ class SupportDetailPage extends StatelessWidget {
                             fontSize: 11,
                           ),
                         ),
-                        Container(
-                          height: 18,
-                          width: 68,
-                          decoration: BoxDecoration(
-                            color: _getStatusColor(support.supportStatus),
-                            borderRadius: BorderRadius.circular(9),
-                            border: Border.all(
-                              color:
-                                  _getStatusBorderColor(support.supportStatus),
+                        IntrinsicWidth(
+                          child: Container(
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: statusDisplay
+                                  .getStatusColor(support.supportStatus),
+                              borderRadius: BorderRadius.circular(9),
+                              border: Border.all(
+                                color: statusDisplay.getStatusBorderColor(
+                                    support.supportStatus),
+                              ),
                             ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              '${support.supportStatus}',
-                              style: TextStyle(
-                                color: Color(0xFFF7B7B7B),
-                                fontSize: 11,
+                            child: Center(
+                              child: Text(
+                                ' ${support.supportStatus} ',
+                                style: TextStyle(
+                                  color: Color(0xFFF7B7B7B),
+                                  fontSize: 11,
+                                ),
                               ),
                             ),
                           ),
@@ -214,35 +218,5 @@ class SupportDetailPage extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Color _getStatusColor(String? status) {
-    switch (status) {
-      case 'Completed':
-        return Color(0xFFBDF3BD);
-      case 'On Hold':
-        return Color(0xFFFFDEDE);
-      case 'Pending':
-        return Color(0xFFFFF8E9);
-      case 'Cancelled':
-        return Color(0xFFEAEAEA);
-      default:
-        return Colors.white;
-    }
-  }
-
-  Color _getStatusBorderColor(String? status) {
-    switch (status) {
-      case 'Completed':
-        return Color(0xFF6AB26A);
-      case 'On Hold':
-        return Color(0xFFC94545);
-      case 'Pending':
-        return Color(0xFFCEA851);
-      case 'Cancelled':
-        return Color(0xFF7B7B7B);
-      default:
-        return Colors.black;
-    }
   }
 }
