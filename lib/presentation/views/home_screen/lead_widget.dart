@@ -1,0 +1,80 @@
+import 'package:cms/presentation/views/product_type_screen/product_type.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class Leadwidget extends StatelessWidget {
+  const Leadwidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 158,
+      height: 208,
+      decoration: BoxDecoration(
+        color: Color(0xFFFB9E5F2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 75,
+              height: 75,
+              decoration: BoxDecoration(
+                  color: Color(0xFFF8AC4D4),
+                  borderRadius: BorderRadius.circular(20)),
+              child: Icon(
+                Icons.person,
+                size: 50,
+                color: Color(0xFFF4D90A2),
+              ),
+            ),
+            SizedBox(height: 8),
+            Column(
+              children: [
+                Text(
+                  'Lead',
+                  style: GoogleFonts.raleway(
+                    color: Color(0xFFF5FA9BC),
+                    fontSize: 19,
+                  ),
+                ),
+                Text(
+                  "Generation",
+                  style: GoogleFonts.raleway(
+                    color: Color(0xFFF5FA9BC),
+                    fontSize: 19,
+                  ),
+                )
+              ],
+            ),
+            SizedBox(height: 10),
+            CircleAvatar(
+              backgroundColor: Color(0xFFF8AC4D4),
+              radius: 15,
+              child: IconButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => ProductTypesPage(),
+                    ),
+                  );
+                },
+                color: Colors.white,
+                icon: Icon(
+                  Icons.arrow_forward_ios,
+                  color: Theme.of(context)
+                      .iconTheme
+                      .copyWith(color: Colors.white)
+                      .color,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
