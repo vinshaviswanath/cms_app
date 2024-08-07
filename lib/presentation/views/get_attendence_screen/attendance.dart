@@ -1,8 +1,10 @@
 import 'dart:core';
 
 import 'package:animations/animations.dart';
-import 'package:cms/data/data_sources/get_attendance.dart';
-import 'package:cms/data/models/get_attendance.dart';
+import 'package:cms/data/models/attendance_list_model.dart';
+import 'package:cms/data/models/holidays_list_model.dart';
+import 'package:cms/presentation/logic/attendance_list_propvider.dart';
+import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/views/get_attendence_screen/bottom_container.dart';
 import 'package:cms/presentation/views/get_attendence_screen/colourcontainers.dart';
 import 'package:cms/presentation/views/get_attendence_screen/holidays/holidays_list.dart';
@@ -11,7 +13,10 @@ import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
+import '../../../data/models/getattendance_model.dart';
+import '../../logic/get_attendance_provider.dart';
 import 'attendance_detail_screen/attendance_detailpage.dart';
 
 class AttendancePage extends StatefulWidget {
@@ -20,8 +25,10 @@ class AttendancePage extends StatefulWidget {
 }
 
 class _AttendancePageState extends State<AttendancePage> {
-  late ApiService _apiService;
-  GetAttendanceResponse? _attendanceResponse;
+  GetAttendanceDtos? _attendanceDtos;
+  HolidaysDtos? _publicholidaysDtos;
+  AttendanceListDtos? _attendanceListDtos;
+
   bool _isLoading = false;
   String? _error;
 
@@ -30,11 +37,31 @@ class _AttendancePageState extends State<AttendancePage> {
   @override
   void initState() {
     super.initState();
-    _apiService = ApiService();
+
+    Provider.of<GetAttendanceProvider>(context, listen: false);
+    Provider.of<HolidaysListProvider>(context, listen: false)
+        .fetchHolidays()
+        .then((publicholidays) {
+      setState(() {
+        _publicholidaysDtos = publicholidays;
+      });
+    });
+
+    Provider.of<AttendanceListProvider>(context, listen: false)
+        .attendancelist()
+        .then((saturdayoffs) {
+      setState(() {
+        _attendanceListDtos = saturdayoffs;
+      });
+    });
+
     _fetchAttendance();
   }
 
   Future<void> _fetchAttendance() async {
+    final attendanceprovider =
+        Provider.of<GetAttendanceProvider>(context, listen: false);
+
     setState(() {
       _isLoading = true;
       _error = null;
@@ -45,13 +72,15 @@ class _AttendancePageState extends State<AttendancePage> {
       final lastDayOfMonth =
           DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
 
-      final response = await _apiService.fetchAttendance(
+      final response = await attendanceprovider.fetchAttendance(
         DateFormat('yyyy-MM-dd').format(firstDayOfMonth),
         DateFormat('yyyy-MM-dd').format(lastDayOfMonth),
       );
+
       setState(() {
-        _attendanceResponse = response;
-        print("Attendance data received: ${_attendanceResponse!.d}");
+        _attendanceDtos = response;
+        print("......${response}");
+        print("Attendance data received: ${_attendanceDtos!}");
       });
     } catch (e) {
       setState(() {
@@ -77,14 +106,25 @@ class _AttendancePageState extends State<AttendancePage> {
     final daysInMonth =
         DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0).day;
     final List<Map<String, String?>> daysOfMonth = [];
+    final publicholidays = _publicholidaysDtos?.data ?? [];
+    final saturdayOff = _attendanceListDtos?.data ?? [];
+
     for (int i = 1; i <= daysInMonth; i++) {
       final date = DateTime(_selectedMonth.year, _selectedMonth.month, i);
       final isSunday = date.weekday == DateTime.sunday;
+      final isHoliday = publicholidays.any(
+          (holiday) => DateFormat('dd-MMM-yyyy').format(date) == holiday.date);
+      final isSaturDayOff = saturdayOff.any((satoff) =>
+          DateFormat('dd-MMM-yyyy').format(date) == satoff.date &&
+          satoff.requestType == "SaturdayOff");
+
       daysOfMonth.add({
         'date': DateFormat('dd-MMM-yyyy').format(date),
         'intime': null,
         'outtime': null,
-        'isHoliday': isSunday ? 'Sunday' : null,
+        'isHoliday': isSunday
+            ? 'Sunday'
+            : (isHoliday ? 'Holiday' : (isSaturDayOff ? 'Saturday Off' : null)),
       });
     }
     return daysOfMonth;
@@ -92,11 +132,15 @@ class _AttendancePageState extends State<AttendancePage> {
 
   List<Map<String, String?>> _mergeAttendanceData(
       List<Map<String, String?>> daysOfMonth) {
-    if (_attendanceResponse != null &&
-        _attendanceResponse!.d != null &&
-        _attendanceResponse!.d!.data != null) {
-      for (var attendance in _attendanceResponse!.d!.data![0]) {
+    final attendanceprovider =
+        Provider.of<GetAttendanceProvider>(context, listen: false);
+
+    if (attendanceprovider.getAttendance != null &&
+        attendanceprovider.getAttendance!.data != null) {
+      for (var attendance in attendanceprovider.getAttendance!.data!) {
         for (var day in daysOfMonth) {
+          print(day['date']);
+          print(attendance.date);
           if (day['date'] == attendance.date) {
             day['intime'] = attendance.intime;
             day['outtime'] = attendance.outtime;
@@ -171,23 +215,32 @@ class _AttendancePageState extends State<AttendancePage> {
     return checkInTime.isAfter(lateCheckInTime);
   }
 
-  bool _isEarlyCheckOut(String? checkOut) {
+  bool _isSaturday(String date) {
+    DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
+    return dateTime.weekday == DateTime.saturday;
+  }
+
+  bool _isEarlyCheckOut(String? checkOut, String date) {
     if (checkOut == null || checkOut == '----------') {
       return false;
     }
-    final earlyCheckOutTime = DateFormat('hh:mma').parse('05:30PM');
+    final earlyCheckOutTime = _isSaturday(date)
+        ? DateFormat('hh:mma').parse('04:00PM')
+        : DateFormat('hh:mma').parse('05:30PM');
     final checkOutTime = DateFormat('hh:mma').parse(checkOut.trim());
     return checkOutTime.isBefore(earlyCheckOutTime);
   }
 
-  bool _isIncompleteWorkingHours(String? workingHours) {
+  bool _isIncompleteWorkingHours(String? workingHours, String date) {
     if (workingHours == null || workingHours == '----------') {
       return false;
     }
     try {
       final timeFormat = DateFormat('hh\'h\' mm\'m\'');
       final workingHoursTime = timeFormat.parse(workingHours.trim());
-      final minimumWorkingHoursTime = timeFormat.parse('08h 30m');
+      final minimumWorkingHoursTime = _isSaturday(date)
+          ? timeFormat.parse('07h 00m')
+          : timeFormat.parse('08h 30m');
       return workingHoursTime.isBefore(minimumWorkingHoursTime);
     } catch (e) {
       print('Error checking incomplete working hours: $e');
@@ -333,7 +386,7 @@ class _AttendancePageState extends State<AttendancePage> {
                               DateFormat('MMMM yyyy').format(_selectedMonth),
                               style: TextStyle(
                                 color: Color(0xfff00AFEF),
-                                fontFamily: 'courier',
+                                fontFamily: 'roboto',
                                 fontSize: 15,
                               ),
                             ),
@@ -392,38 +445,99 @@ class _AttendancePageState extends State<AttendancePage> {
                                                 _isLateCheckIn(checkIn);
 
                                             bool isEarlyCheckOut =
-                                                _isEarlyCheckOut(checkOut);
+                                                _isEarlyCheckOut(
+                                                    checkOut, date);
 
                                             final isIncompleteWorkingHours =
                                                 _isIncompleteWorkingHours(
-                                                    workingHours);
+                                                    workingHours, date);
                                             final isHoliday =
-                                                day['isHoliday'] != null;
-                                            final isToday = _isToday(date);
-
-                                            if (isHoliday) {
-                                              return Container(
-                                                width: double.infinity,
-                                                height: 44,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xffffFFFAC9),
-                                                  borderRadius:
-                                                      BorderRadius.circular(11),
-                                                ),
-                                                // Yellow container
-                                                child: Center(
-                                                  child: Text(
-                                                    " ${_formatDay(date)} Sunday Holiday",
-                                                    style: TextStyle(
-                                                        color:
-                                                            Color(0xfff919191),
-                                                        fontFamily: 'courier',
-                                                        fontWeight:
-                                                            FontWeight.bold),
+                                                day['isHoliday'] == 'Holiday';
+                                            final isSunday =
+                                                day['isHoliday'] == 'Sunday';
+                                            final issaturdayoff =
+                                                day['Saturday Off'] ==
+                                                    'Saturday Off';
+                                            if (issaturdayoff) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: Color.fromARGB(
+                                                        255, 47, 47, 45),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  // Yellow container
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} Saturdayoff",
+                                                      style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          fontWeight:
+                                                              FontWeight.bold),
+                                                    ),
                                                   ),
                                                 ),
                                               );
                                             }
+
+                                            if (isSunday) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xffffFFFAC9),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  // Yellow container
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} Sunday Holiday",
+                                                      style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          fontWeight:
+                                                              FontWeight.bold),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                            if (isHoliday) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xffffEF96FF),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} Public Holiday",
+                                                      style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          fontWeight:
+                                                              FontWeight.bold),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+
                                             return GestureDetector(
                                               onTap: () {
                                                 Navigator.push(
@@ -538,9 +652,6 @@ class _AttendancePageState extends State<AttendancePage> {
                                                                   : Color(
                                                                       0XFFF73CC73),
                                                             ),
-                                                          ),
-                                                          SizedBox(
-                                                            width: 12,
                                                           ),
                                                           Icon(
                                                             Icons

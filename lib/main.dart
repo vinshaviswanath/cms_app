@@ -2,15 +2,19 @@ import 'package:cms/core/injection_container.dart';
 import 'package:cms/l10n/generated/app_localizations.dart';
 import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/logic/apply_leave_provider.dart';
+import 'package:cms/presentation/logic/attendance_approval_provider.dart';
+import 'package:cms/presentation/logic/attendance_list_propvider.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
 import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
+import 'package:cms/presentation/logic/get_attendance_provider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/logic/leave_balance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/product_gallery_provider.dart';
 import 'package:cms/presentation/logic/product_provider.dart';
+import 'package:cms/presentation/logic/supportproduct_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:cms/presentation/router/router.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +55,15 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => sl<HolidaysListProvider>()),
         ChangeNotifierProvider(create: (context) => sl<ProductProvider>()),
         ChangeNotifierProvider(
-            create: (context) => sl<ProductGalleryProvider>())
+            create: (context) => sl<ProductGalleryProvider>()),
+        ChangeNotifierProvider(
+            create: (context) => sl<GetAttendanceProvider>()),
+        ChangeNotifierProvider(
+            create: (context) => sl<SupportProductProvider>()),
+        ChangeNotifierProvider(
+            create: (context) => sl<AttendanceApprovalProvider>()),
+        ChangeNotifierProvider(
+            create: (context) => sl<AttendanceListProvider>())
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,

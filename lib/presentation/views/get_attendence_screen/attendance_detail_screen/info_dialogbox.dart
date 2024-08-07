@@ -1,8 +1,11 @@
+import 'package:cms/presentation/views/get_attendence_screen/attendace_approval_screen/attendance_approval_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AttendancedetailDialogbox extends StatefulWidget {
-  const AttendancedetailDialogbox({Key? key}) : super(key: key);
+  final String date;
+  const AttendancedetailDialogbox({Key? key, required this.date})
+      : super(key: key);
 
   @override
   State<AttendancedetailDialogbox> createState() =>
@@ -10,6 +13,19 @@ class AttendancedetailDialogbox extends StatefulWidget {
 }
 
 class _AttendancedetailDialogboxState extends State<AttendancedetailDialogbox> {
+  void _navigateToApprovalPage(
+      BuildContext context, String leaveType, String date) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AttendanceApproval(
+          leaveType: leaveType,
+          date: date,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -18,7 +34,9 @@ class _AttendancedetailDialogboxState extends State<AttendancedetailDialogbox> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           GestureDetector(
-            onTap: () {},
+            onTap: () {
+              _navigateToApprovalPage(context, 'Onsite Marking', widget.date);
+            },
             child: Text(
               'Onsite Marking',
               style:
@@ -27,7 +45,9 @@ class _AttendancedetailDialogboxState extends State<AttendancedetailDialogbox> {
           ),
           Divider(),
           GestureDetector(
-            onTap: () {},
+            onTap: () {
+              _navigateToApprovalPage(context, 'Work From Home', widget.date);
+            },
             child: Text(
               'Work From Home',
               style:
@@ -36,7 +56,9 @@ class _AttendancedetailDialogboxState extends State<AttendancedetailDialogbox> {
           ),
           Divider(),
           GestureDetector(
-            onTap: () {},
+            onTap: () {
+              _navigateToApprovalPage(context, 'Punching Missed', widget.date);
+            },
             child: Text(
               'Punching Missed',
               style:
@@ -45,7 +67,9 @@ class _AttendancedetailDialogboxState extends State<AttendancedetailDialogbox> {
           ),
           Divider(),
           GestureDetector(
-            onTap: () {},
+            onTap: () {
+              _navigateToApprovalPage(context, 'Permitted Leave', widget.date);
+            },
             child: Text(
               'Permitted Leave',
               style:
@@ -54,9 +78,11 @@ class _AttendancedetailDialogboxState extends State<AttendancedetailDialogbox> {
           ),
           Divider(),
           GestureDetector(
-            onTap: () {},
+            onTap: () {
+              _navigateToApprovalPage(context, 'Saturday Off', widget.date);
+            },
             child: Text(
-              'Leave',
+              'Saturday Off',
               style:
                   GoogleFonts.raleway(fontSize: 14, color: Color(0XFFF707070)),
             ),

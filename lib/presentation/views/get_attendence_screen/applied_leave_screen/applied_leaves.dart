@@ -2,7 +2,7 @@ import 'package:animations/animations.dart';
 import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/views/get_attendence_screen/applied_leave_screen/info_dialogbox.dart';
 import 'package:cms/presentation/views/get_attendence_screen/applied_leave_screen/leave_detailpage.dart';
-import 'package:cms/presentation/views/get_attendence_screen/attendnace.dart';
+import 'package:cms/presentation/views/get_attendence_screen/attendance.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -30,6 +30,13 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
     String day = DateFormat('EEE').format(dateTime).toUpperCase();
     String formattedDate = DateFormat('dd').format(dateTime);
     return '$formattedDate\n$day';
+  }
+
+  String _getDayType(bool startHalfDay, bool endHalfDay) {
+    if (startHalfDay || endHalfDay) {
+      return 'Half Day';
+    }
+    return 'Full Day';
   }
 
   @override
@@ -256,7 +263,7 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
                                         ],
                                       ),
                                       Text(
-                                        'Day type: ${leavedata.noonHalf}',
+                                        'Day Type: ',
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodySmall,

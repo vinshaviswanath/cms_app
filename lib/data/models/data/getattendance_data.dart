@@ -1,67 +1,4 @@
-import 'dart:convert';
-
-GetAttendanceResponse getAttendenceResponseFromJson(String str) =>
-    GetAttendanceResponse.fromJson(json.decode(str));
-
-String getAttendenceResponseToJson(GetAttendanceResponse data) =>
-    json.encode(data.toJson());
-
-class GetAttendanceResponse {
-  D? d;
-
-  GetAttendanceResponse({
-    this.d,
-  });
-
-  factory GetAttendanceResponse.fromJson(Map<String, dynamic> json) =>
-      GetAttendanceResponse(
-        d: json["d"] == null ? null : D.fromJson(json["d"]),
-      );
-
-  Map<String, dynamic> toJson() => {
-        "d": d?.toJson(),
-      };
-}
-
-class D {
-  String? type;
-  int? status;
-  int? id;
-  String? message;
-  List<List<Datum>>? data;
-
-  D({
-    this.type,
-    this.status,
-    this.id,
-    this.message,
-    this.data,
-  });
-
-  factory D.fromJson(Map<String, dynamic> json) => D(
-        type: json["__type"],
-        status: json["Status"],
-        id: json["ID"],
-        message: json["Message"],
-        data: json["DATA"] == null
-            ? null
-            : List<List<Datum>>.from(json["DATA"]
-                .map((x) => List<Datum>.from(x.map((x) => Datum.fromJson(x))))),
-      );
-
-  Map<String, dynamic> toJson() => {
-        "__type": type,
-        "Status": status,
-        "ID": id,
-        "Message": message,
-        "DATA": data == null
-            ? null
-            : List<dynamic>.from(
-                data!.map((x) => List<dynamic>.from(x.map((x) => x.toJson())))),
-      };
-}
-
-class Datum {
+class GetAttendanceData {
   int? id;
   int? empId;
   String? date;
@@ -86,7 +23,7 @@ class Datum {
   String? reason;
   String? appRemark;
 
-  Datum({
+  GetAttendanceData({
     this.id,
     this.empId,
     this.date,
@@ -112,7 +49,8 @@ class Datum {
     this.appRemark,
   });
 
-  factory Datum.fromJson(Map<String, dynamic> json) => Datum(
+  factory GetAttendanceData.fromJson(Map<String, dynamic> json) =>
+      GetAttendanceData(
         id: json["ID"],
         empId: json["EmpID"],
         date: json["Date"],

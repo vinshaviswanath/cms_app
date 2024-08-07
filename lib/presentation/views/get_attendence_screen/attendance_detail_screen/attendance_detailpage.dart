@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
-class AttendanceDetailPage extends StatelessWidget {
+class AttendanceDetailPage extends StatefulWidget {
   final String date;
   final String? checkIn;
   final String? checkOut;
@@ -17,6 +17,35 @@ class AttendanceDetailPage extends StatelessWidget {
     this.checkOut,
     required this.workingHours,
   });
+
+  @override
+  State<AttendanceDetailPage> createState() => _AttendanceDetailPageState();
+}
+
+class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
+  late String _currentDate;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentDate = widget.date;
+  }
+
+  void _changeDay(int days) {
+    setState(() {
+      DateTime parsedDate = DateFormat('dd-MMM-yyyy')
+          .parse(_currentDate); // Adjust date format to your actual format
+      DateTime newDate = parsedDate.add(Duration(days: days));
+      _currentDate = DateFormat('dd-MMM-yyyy').format(newDate);
+    });
+  }
+
+  String _formatDate(String date) {
+    DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
+    String day = DateFormat('EEE').format(dateTime).toUpperCase();
+    String formattedDate = DateFormat('dd').format(dateTime);
+    return '$formattedDate\n$day';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +94,9 @@ class AttendanceDetailPage extends StatelessWidget {
                         builder: (context) => SizedBox(
                           height: 192,
                           width: 180,
-                          child: AttendancedetailDialogbox(),
+                          child: AttendancedetailDialogbox(
+                            date: _currentDate,
+                          ),
                         ),
                       ),
                     ),
@@ -83,30 +114,143 @@ class AttendanceDetailPage extends StatelessWidget {
         centerTitle: true,
         elevation: 0,
       ),
-      body: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Date: ${DateFormat('dd-MMM-yyyy').format(DateFormat('dd-MMM-yyyy').parse(date))}',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 16),
-            Text(
-              'Check-In: ${checkIn ?? '-----'}',
-              style: TextStyle(fontSize: 16),
-            ),
-            Text(
-              'Check-Out: ${checkOut ?? '-----'}',
-              style: TextStyle(fontSize: 16),
-            ),
-            Text(
-              'Working Hours: $workingHours',
-              style: TextStyle(fontSize: 16),
-            ),
-          ],
-        ),
+      body: Column(
+        children: [
+          Expanded(
+            child: Stack(children: [
+              Container(
+                height: double.infinity,
+                width: double.infinity,
+                padding: EdgeInsets.all(16.0),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(28),
+                    topRight: Radius.circular(28),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          IconButton(
+                            icon: Icon(
+                              Icons.arrow_back_ios_outlined,
+                              color: Color(0xfff2F52A2),
+                            ),
+                            onPressed: () => _changeDay(-1),
+                          ),
+                          Spacer(),
+                          Icon(
+                            Icons.calendar_month_rounded,
+                            size: 18,
+                            color: Color(0xfff2F52A2),
+                          ),
+                          SizedBox(
+                            width: 5,
+                          ),
+                          Text(
+                            _currentDate,
+                            style: TextStyle(
+                              color: Color(0xfff00AFEF),
+                              fontFamily: 'roboto',
+                              fontSize: 15,
+                            ),
+                          ),
+                          Spacer(),
+                          IconButton(
+                            icon: Icon(
+                              Icons.arrow_forward_ios_outlined,
+                              color: Color(0xfff2F52A2),
+                            ),
+                            onPressed: () => _changeDay(1),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text('Date',
+                                style: TextStyle(
+                                    fontSize: 11, color: Color(0xfff919191))),
+                          ),
+                          Expanded(
+                            child: Text('Check-In',
+                                style: TextStyle(
+                                    fontSize: 11, color: Color(0xfff919191))),
+                          ),
+                          Expanded(
+                            child: Text('Check-Out',
+                                style: TextStyle(
+                                    fontSize: 11, color: Color(0xfff919191))),
+                          ),
+                          Expanded(
+                            child: Text('Working Hrs',
+                                style: TextStyle(
+                                    fontSize: 11, color: Color(0xfff919191))),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            width: 35,
+                            height: 35,
+                            child: Center(
+                              child: Text(
+                                _formatDate(widget.date),
+                                style: TextStyle(
+                                    fontFamily: 'roboto',
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(11),
+                              color: Color(0xfffDFDFDF),
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              Text(
+                                widget.checkIn ?? "-----",
+                                style: TextStyle(
+                                  fontFamily: 'roboto',
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              Text(
+                                widget.checkOut ?? "-----",
+                                style: TextStyle(
+                                  fontFamily: 'roboto',
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            widget.workingHours,
+                            style: TextStyle(
+                              fontFamily: 'roboto',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ]),
+          ),
+        ],
       ),
     );
   }

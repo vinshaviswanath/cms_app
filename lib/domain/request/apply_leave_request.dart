@@ -23,8 +23,8 @@ class ApplyLeaveRequest {
         {"Key": "LeaveType", "Value": leavetype},
         {"Key": "StartDate", "Value": startDate},
         {"Key": "EndDate", "Value": endDate},
-        {"Key": "StartHalf", "Value": startHalf ? "" : "Halfday"},
-        {"Key": "EndtHalf", "Value": endHalf ? "" : "Halfday"},
+        {"Key": "StartHalf", "Value": startHalf ? "yes" : "no"},
+        {"Key": "EndtHalf", "Value": endHalf ? "yes" : "no"},
         {"Key": "Reason", "Value": reason},
         {"Key": "FileID", "Value": "0"},
       ]

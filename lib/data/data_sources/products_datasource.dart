@@ -36,7 +36,6 @@ class ProductDatasourceImpl implements ProductDatasource {
       final response = await client.post(url, headers: headers, body: body);
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        // print("response.......kk..........${jsonResponse}");
 
         ProductTypeDtos productTypeDtos =
             ProductTypeDtos.fromJson(jsonResponse['d']);

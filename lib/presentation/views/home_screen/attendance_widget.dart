@@ -1,4 +1,4 @@
-import 'package:cms/presentation/views/get_attendence_screen/attendnace.dart';
+import 'package:cms/presentation/views/get_attendence_screen/attendance.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -7,9 +7,11 @@ class Attendancewidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
     return Container(
-      width: 158,
-      height: 208,
+      width: width * 0.44,
+      height: height * 0.26,
       decoration: BoxDecoration(
         color: Color(0xFFFB9D5FF),
         borderRadius: BorderRadius.circular(10),

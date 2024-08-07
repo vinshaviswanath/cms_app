@@ -1,4 +1,4 @@
-import 'package:cms/presentation/views/get_attendence_screen/attendnace.dart';
+import 'package:cms/presentation/views/get_attendence_screen/attendance.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';

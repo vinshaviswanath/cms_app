@@ -1,6 +1,7 @@
 import 'package:cms/data/models/create_support_model.dart';
 import 'package:cms/domain/request/create_support_request.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
+import 'package:cms/presentation/logic/supportproduct_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -18,9 +19,19 @@ class _CreateSupportState extends State<CreateSupport> {
   final TextEditingController placeController = TextEditingController();
   final TextEditingController problemController = TextEditingController();
   bool _isLoading = false;
+  String? _selectedproduct;
+
+  @override
+  void initState() {
+    super.initState();
+    Provider.of<SupportProductProvider>(context, listen: false)
+        .fetchsupportproducts();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: Color(0xFFF2F5FC),
       appBar: AppBar(
@@ -64,7 +75,7 @@ class _CreateSupportState extends State<CreateSupport> {
                 child: Column(
                   children: [
                     SizedBox(
-                      width: 344,
+                      width: width * 25,
                       height: 44,
                       child: TextFormField(
                         controller: companyNameController,
@@ -83,8 +94,63 @@ class _CreateSupportState extends State<CreateSupport> {
                     SizedBox(
                       height: 10,
                     ),
+                    Consumer<SupportProductProvider>(
+                      builder: (context, provider, child) {
+                        final supportproduct = provider.supportProduct?.data;
+                        if (supportproduct == null) {
+                          return Center(child: CircularProgressIndicator());
+                        }
+                        return SizedBox(
+                          width: width * 25,
+                          height: 44,
+                          child: DropdownButtonFormField<String>(
+                            value: _selectedproduct,
+                            decoration: InputDecoration(
+                                hintText: 'Prodcut Type',
+                                hintStyle: GoogleFonts.raleway(
+                                    color: Color(0xFFF98A6BE), fontSize: 14),
+                                fillColor: Color(0xFFFF4F5F7),
+                                filled: true,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide.none,
+                                ),
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8)),
+                            icon: Icon(
+                              Icons.arrow_drop_down,
+                              color: Color(0xfff2F52A2),
+                            ),
+                            items: supportproduct
+                                .map((support) => DropdownMenuItem<String>(
+                                      child: Text(
+                                        support.productType ?? "",
+                                        style: TextStyle(fontSize: 14),
+                                      ),
+                                      value: support.id.toString(),
+                                    ))
+                                .toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedproduct = value;
+                              });
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please select a leave type';
+                              }
+                              return null;
+                            },
+                            dropdownColor: Colors.white,
+                          ),
+                        );
+                      },
+                    ),
                     SizedBox(
-                      width: 344,
+                      height: 10,
+                    ),
+                    SizedBox(
+                      width: width * 25,
                       height: 44,
                       child: TextFormField(
                         controller: contactPersonController,
@@ -104,7 +170,7 @@ class _CreateSupportState extends State<CreateSupport> {
                       height: 10,
                     ),
                     SizedBox(
-                      width: 344,
+                      width: width * 25,
                       height: 44,
                       child: TextFormField(
                         controller: contactNumberController,
@@ -132,7 +198,7 @@ class _CreateSupportState extends State<CreateSupport> {
                       height: 10,
                     ),
                     SizedBox(
-                      width: 344,
+                      width: width * 25,
                       height: 44,
                       child: TextFormField(
                         maxLines: 1,
@@ -153,7 +219,7 @@ class _CreateSupportState extends State<CreateSupport> {
                       height: 10,
                     ),
                     Container(
-                      width: 344,
+                      width: width * 25,
                       height: 129,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(15),
@@ -180,52 +246,57 @@ class _CreateSupportState extends State<CreateSupport> {
                     SizedBox(height: 16),
                     _isLoading
                         ? Center(child: CircularProgressIndicator())
-                        : ElevatedButton(
-                            onPressed: () async {
-                              if (companyNameController.text.isEmpty ||
-                                  contactPersonController.text.isEmpty ||
-                                  contactNumberController.text.isEmpty ||
-                                  placeController.text.isEmpty ||
-                                  problemController.text.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text("Please enter the fields"),
-                                  ),
-                                );
-                                return;
-                              }
-                              final createsupportProvider =
-                                  Provider.of<CreateSupportProvider>(context,
-                                      listen: false);
+                        : SizedBox(
+                            width: width * 25,
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                if (companyNameController.text.isEmpty ||
+                                    contactPersonController.text.isEmpty ||
+                                    contactNumberController.text.isEmpty ||
+                                    placeController.text.isEmpty ||
+                                    problemController.text.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("Please enter the fields"),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                final createsupportProvider =
+                                    Provider.of<CreateSupportProvider>(context,
+                                        listen: false);
 
-                              CreateSupportDtos? response =
-                                  await createsupportProvider.createSupport(
-                                      CreateSupportRequest(
-                                          companyname:
-                                              companyNameController.text,
-                                          contactperson:
-                                              contactPersonController.text,
-                                          contactno:
-                                              contactNumberController.text,
-                                          place: placeController.text,
-                                          problem: problemController.text));
-                              if (response != null && response.status == 1) {
-                                context.pop();
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(response.message ?? ""),
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(response?.message ?? ""),
-                                  ),
-                                );
-                              }
-                            },
-                            child: Text(
-                              'Submit',
+                                CreateSupportDtos? response =
+                                    await createsupportProvider.createSupport(
+                                        CreateSupportRequest(
+                                            companyname:
+                                                companyNameController.text,
+                                            contactperson:
+                                                contactPersonController.text,
+                                            contactno:
+                                                contactNumberController.text,
+                                            place: placeController.text,
+                                            problem: problemController.text,
+                                            productType: int.parse(
+                                                _selectedproduct ?? "")));
+                                if (response != null && response.status == 1) {
+                                  context.pop();
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(response.message ?? ""),
+                                    ),
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(response?.message ?? ""),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: Text(
+                                'Submit',
+                              ),
                             ),
                           ),
                   ],

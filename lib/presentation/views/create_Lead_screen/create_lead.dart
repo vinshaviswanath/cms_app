@@ -13,14 +13,12 @@ import 'package:provider/provider.dart';
 
 // ignore: must_be_immutable
 class CreateLead extends StatefulWidget {
-//  final int productTypeId;
   String productTypeName;
   String productName;
   int productid;
   int productTypeid;
 
   CreateLead({
-    // required this.productTypeId,
     required this.productTypeName,
     required this.productName,
     required this.productTypeid,

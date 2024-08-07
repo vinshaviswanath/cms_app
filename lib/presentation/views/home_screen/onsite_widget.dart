@@ -8,9 +8,11 @@ class Onsitewidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
     return Container(
-      width: 158,
-      height: 208,
+      width: width * 0.44,
+      height: height * 0.26,
       decoration: BoxDecoration(
         color: Color(0xFFFE2D3F9),
         borderRadius: BorderRadius.circular(10),
