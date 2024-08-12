@@ -4,7 +4,7 @@ class CreateSupportRequest {
   final String contactno;
   final String place;
   final String problem;
-  final int productType;
+  final String productType;
 
   CreateSupportRequest({
     required this.companyname,

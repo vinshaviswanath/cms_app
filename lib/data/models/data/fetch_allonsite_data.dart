@@ -21,6 +21,7 @@ class FetchAllOnsiteData {
   dynamic feedBackDate;
   String? status;
   String? allocatedExe;
+  int? TimeSpent;
 
   FetchAllOnsiteData({
     this.slNo,
@@ -45,6 +46,7 @@ class FetchAllOnsiteData {
     this.feedBackDate,
     this.status,
     this.allocatedExe,
+    this.TimeSpent,
   });
   factory FetchAllOnsiteData.fromJson(Map<String, dynamic> json) =>
       FetchAllOnsiteData(
@@ -70,6 +72,7 @@ class FetchAllOnsiteData {
         feedBackDate: json["FeedBackDate"],
         status: json["Status"],
         allocatedExe: json["AllocatedExe"],
+        TimeSpent: json["TimeSpent"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -95,5 +98,6 @@ class FetchAllOnsiteData {
         "FeedBackDate": feedBackDate,
         "Status": status,
         "AllocatedExe": allocatedExe,
+        "TimeSpent": TimeSpent,
       };
 }

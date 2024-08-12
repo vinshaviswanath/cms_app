@@ -1,5 +1,5 @@
 import 'package:cms/core/constants/contants.dart';
-import 'package:cms/data/models/data/ttendancelist_data.dart';
+import 'package:cms/data/models/data/attendancelist_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -51,15 +51,18 @@ class AttendanceListDetailpage extends StatelessWidget {
               child: Column(
                 children: [
                   SizedBox(height: MediaQuery.of(context).size.height * 0.065),
-                  Text(
-                    leavedetail.remark ?? "",
-                    style: GoogleFonts.raleway(
-                        color: Color(0XFFF3D3E8A),
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 25),
+                    child: Text(
+                      leavedetail.remark ?? "",
+                      style: GoogleFonts.raleway(
+                          color: Color(0XFFF3D3E8A),
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold),
+                    ),
                   ),
                   SizedBox(
-                    height: 5,
+                    height: 10,
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 25),

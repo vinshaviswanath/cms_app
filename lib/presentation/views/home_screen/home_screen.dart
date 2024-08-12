@@ -1,5 +1,6 @@
 import 'package:animations/animations.dart';
-import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
+import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
+import 'package:cms/presentation/logic/get_attendance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/views/home_screen/attendance_widget.dart';
 import 'package:cms/presentation/views/home_screen/carousilslider.dart';
@@ -30,16 +31,29 @@ class _HomescreenState extends State<Homescreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<FetchaAllOnsiteProvider>(context, listen: false)
-          .fetchallonsite();
+      Provider.of<FetchPendingOnsiteProvider>(context, listen: false)
+          .fetchOnsiteRequests();
       Provider.of<LoginProvider>(context, listen: false).saveUsername();
-      // Provider.of<ProductGalleryProvider>(context, listen: false)
-      //     .productGalleryHome();
+      Provider.of<GetAttendanceProvider>(context, listen: false)
+          .fetchTodayCheckInTime();
     });
   }
 
+  String getGreeting() {
+    final hour = DateTime.now().hour;
+
+    if (hour >= 5 && hour < 12) {
+      return 'Good Morning';
+    } else if (hour >= 12 && hour < 17) {
+      return 'Good Afternoon';
+    } else if (hour >= 17 && hour < 21) {
+      return 'Good Evening';
+    } else {
+      return 'Good Night';
+    }
+  }
+
   Widget build(BuildContext context) {
-    // final allonsiteprovider = Provider.of<FetchaAllOnsiteProvider>(context);
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
     return Scaffold(
@@ -97,7 +111,7 @@ class _HomescreenState extends State<Homescreen> {
                       Row(
                         children: [
                           Text(
-                            'Hello! Goodmorning',
+                            'Hello! ${getGreeting()}',
                             style: GoogleFonts.raleway(
                               fontSize: 16,
                               color: Colors.white,
@@ -160,12 +174,20 @@ class _HomescreenState extends State<Homescreen> {
                           return Text("!");
                         },
                       ),
-                      Text(
-                        'Check-in:',
-                        style: GoogleFonts.raleway(
-                          fontSize: 12,
-                          color: Colors.white,
-                        ),
+                      Consumer<GetAttendanceProvider>(
+                        builder: (context, provider, child) {
+                          final checkInTime = provider.todayCheckInTime;
+                          final checkInTimeString = checkInTime != null
+                              ? '${checkInTime.hour.toString().padLeft(2, '0')}:${checkInTime.minute.toString().padLeft(2, '0')}'
+                              : 'No Check-In';
+                          return Text(
+                            'Check-in: $checkInTimeString',
+                            style: GoogleFonts.raleway(
+                              fontSize: 12,
+                              color: Colors.white,
+                            ),
+                          );
+                        },
                       ),
                       SizedBox(
                         height: 10,
@@ -229,11 +251,13 @@ class _HomescreenState extends State<Homescreen> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  Consumer<FetchaAllOnsiteProvider>(
-                      builder: (context, allonsiteprovider, child) {
-                    final allonsitedata = allonsiteprovider.allonsites?.data;
+                  Consumer<FetchPendingOnsiteProvider>(
+                      builder: (context, pendingonsiteprovider, child) {
+                    final pendingonsitedata =
+                        pendingonsiteprovider.onsites?.data;
 
-                    if (allonsitedata != null && allonsitedata.isNotEmpty) {
+                    if (pendingonsitedata != null &&
+                        pendingonsitedata.isNotEmpty) {
                       return Column(children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,

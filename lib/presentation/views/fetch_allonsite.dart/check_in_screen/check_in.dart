@@ -1,14 +1,16 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/models/data/fetch_allonsite_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
+
+import '../../../../domain/request/checkin_request.dart';
+import '../../../../domain/request/checkout_request.dart';
+import '../../../logic/onsite_provider.dart';
 
 class CheckInPage extends StatefulWidget {
   final FetchAllOnsiteData onsite;
@@ -20,173 +22,259 @@ class CheckInPage extends StatefulWidget {
 }
 
 class _CheckInPageState extends State<CheckInPage> {
-  bool isExpanded = false;
+  bool isCheckedIn = false;
+  bool isCheckOut = false;
+  bool isTimerRunning = false;
   Timer? _timer;
+  bool isExpanded = false;
   int _seconds = 0;
-  bool _isTimerRunning = false;
-  String? _checkInDate;
-  String? _checkInTime;
-  bool _ischecked = false;
-
-  void _checkboxchanged(bool? newValue) {
-    setState(() {
-      _ischecked = newValue ?? false;
-    });
-  }
-
-  final TextEditingController dateController = TextEditingController();
-  final TextEditingController timeController = TextEditingController();
+  String totalDuration = '';
+  String? checkInTime = '';
+  String? checkOutTime = '';
+  DateTime? checkInDate;
+  DateTime? checkOutDate;
+  List<String> executives = ['Executive 1', 'Executive 2', 'Executive 3'];
+  List<bool> selectedExecutives = [false, false, false];
+  bool isCheckoutDone = false;
+  final TextEditingController remarkController = TextEditingController();
 
   void _startTimer() {
-    _timer?.cancel();
     setState(() {
-      _seconds = 0;
-      _isTimerRunning = true;
+      isTimerRunning = true;
+      checkInDate = DateTime.now();
+      checkInTime = DateFormat('hh:mm a').format(checkInDate!);
     });
-
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       setState(() {
         _seconds++;
       });
     });
-
-    _sendCheckInRequest();
   }
 
   void _stopTimer() {
     _timer?.cancel();
     setState(() {
-      _isTimerRunning = false;
+      isTimerRunning = false;
+      checkOutDate = DateTime.now();
+      checkOutTime = DateFormat('hh:mm a').format(checkOutDate!);
     });
   }
 
-  void _sendCheckInRequest() async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('access_token');
-    final userId = prefs.getInt('userId');
-    final now = DateTime.now();
-    final formattedDate = DateFormat('dd-MM-yyyy').format(now);
-    final formattedTime = DateFormat('hh:mm a').format(now);
-    print('Time: $formattedTime');
+  // String _calculateTotalDuration() {
+  //   DateTime checkIn = widget.onsite.inTime;
+  //   DateTime checkOut = widget.onsite.outTime;
+  //   print("in......${checkIn}");
+  //   print("out.${checkOut}");
 
-    setState(() {
-      _checkInDate = formattedDate;
-      _checkInTime = formattedTime;
-      dateController.text = formattedDate;
-      timeController.text = formattedTime;
-    });
+  //   Duration difference = checkOut.difference(checkIn);
+  //   print("diffrence........${difference}");
+  //   return _formatDuration(difference.inHours, difference.inMinutes % 60,
+  //       difference.inSeconds % 60);
+  // }
 
-    final siteId = prefs.getInt('site_id');
+  String _formatDuration(int hours, int minutes, int seconds) {
+    return '${hours.toString().padLeft(2, '0')}hr ${minutes.toString().padLeft(2, '0')}min ${seconds.toString().padLeft(2, '0')}sec';
+  }
 
-    final headers = {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer $token',
-    };
-    final url = Uri.parse(
-        'http://manvish.mnets.in/API/CommanAPIRequest.aspx/ReceiveRequest');
-    final body = jsonEncode({
-      "request": [
-        {"Key": "type", "Value": "CMSAppAPI"},
-        {"Key": "Method", "Value": "OnsitePunchIn"},
-        {"Key": "UserID", "Value": userId},
-        {"Key": "SiteID", "Value": siteId},
-        {
-          "Key": "EMPID",
-          "Value": "[{\"EmpID\":7},{\"EmpID\":1036},{\"EmpID\":1037}]"
-        },
-        {"Key": "Date", "Value": formattedDate},
-        {"Key": "Time", "Value": formattedTime}
-      ]
-    });
-
-    try {
-      final response = await http.post(url, headers: headers, body: body);
-      if (response.statusCode == 200) {
-        final responseData = jsonDecode(response.body);
-
-        print(responseData);
-      } else {
-        print('Error: ${response.statusCode}');
-      }
-    } catch (e) {
-      print('Exception: $e');
+  Widget _buildDurationText(int hours, int minutes, int seconds) {
+    List<InlineSpan> spans = [];
+    if (hours > 0) {
+      spans.add(
+        TextSpan(
+          text: '${hours.toString().padLeft(2, '0')}',
+          style: TextStyle(
+            fontFamily: 'roboto',
+            fontSize: 50, // Value size
+            color: Color(0XFFF98A6BE),
+          ),
+        ),
+      );
+      spans.add(
+        TextSpan(
+          text: 'hr ',
+          style: TextStyle(
+            fontFamily: 'roboto',
+            fontSize: 22, // Label size
+            color: Color(0XFFF98A6BE),
+          ),
+        ),
+      );
     }
+
+    if (minutes > 0 || hours > 0) {
+      spans.add(
+        TextSpan(
+          text: '${minutes.toString().padLeft(2, '0')}',
+          style: TextStyle(
+            fontFamily: 'roboto',
+            fontSize: 50, // Value size
+            color: Color(0XFFF98A6BE),
+          ),
+        ),
+      );
+      spans.add(
+        TextSpan(
+          text: 'min ',
+          style: TextStyle(
+            fontFamily: 'roboto',
+            fontSize: 22, // Label size
+            color: Color(0XFFF98A6BE),
+          ),
+        ),
+      );
+    }
+
+    if (seconds > 0 || minutes > 0 || hours > 0) {
+      spans.add(
+        TextSpan(
+          text: '${seconds.toString().padLeft(2, '0')}',
+          style: TextStyle(
+            fontFamily: 'roboto',
+            fontSize: 50, // Value size
+            color: Color(0XFFF98A6BE),
+          ),
+        ),
+      );
+      spans.add(
+        TextSpan(
+          text: 'sec',
+          style: TextStyle(
+            fontFamily: 'roboto',
+            fontSize: 22, // Label size
+            color: Color(0XFFF98A6BE),
+          ),
+        ),
+      );
+    }
+
+    return RichText(
+      text: TextSpan(
+        children: spans,
+        style: TextStyle(
+          fontFamily: 'roboto',
+          color: Color(0XFFF98A6BE),
+        ),
+      ),
+    );
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    dateController.dispose();
-    timeController.dispose();
-    super.dispose();
-  }
-
-  String get _formattedTime {
-    final hours = (_seconds ~/ 3600).toString().padLeft(2, '0');
-    final minutes = ((_seconds % 3600) ~/ 60).toString().padLeft(2, '0');
-    final seconds = (_seconds % 60).toString().padLeft(2, '0');
-    return '$hours:$minutes:$seconds';
-  }
-
-  void _showCheckInDialog() {
+  Future<void> _showExecutiveDialog() async {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: Colors.white,
-          title: Text(
-            'Choose Co-Visitors',
-            style: GoogleFonts.raleway(
-                color: Color(0xfff2F52A2),
-                fontWeight: FontWeight.bold,
-                fontSize: 16),
-          ),
+          title: Text('Allocate Executives'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Checkbox(value: _ischecked, onChanged: _checkboxchanged),
-                  CircleAvatar(
-                    radius: 13,
-                  ),
-                  SizedBox(
-                    width: 5,
-                  ),
-                  Text("exe"),
-                ],
-              ),
-              Divider(
-                indent: 0,
-                endIndent: 0,
-              ),
-            ],
+            children: executives.asMap().entries.map((entry) {
+              int index = entry.key;
+              String executive = entry.value;
+              return CheckboxListTile(
+                title: Text(executive),
+                value: selectedExecutives[index],
+                onChanged: (bool? value) {
+                  setState(() {
+                    selectedExecutives[index] = value ?? false;
+                  });
+                },
+              );
+            }).toList(),
           ),
-          actions: <Widget>[
-            Center(
-              child: SizedBox(
-                height: 36,
-                width: 86,
-                child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      _startTimer();
-                    },
-                    child: Text(
-                      "Done",
-                      style: GoogleFonts.raleway(
-                        fontSize: 14,
-                        color: Colors.white,
-                      ),
-                    ),
-                    style: Theme.of(context).elevatedButtonTheme.style),
-              ),
-            )
+          actions: [
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _startTimer();
+                _checkedIn();
+              },
+              child: Text('Done'),
+            ),
           ],
         );
       },
     );
+  }
+
+  Future<void> _checkIn() async {
+    _showExecutiveDialog();
+  }
+
+  Future<void> _checkOut() async {
+    _stopTimer();
+    setState(() {
+      isCheckOut = true;
+      isCheckoutDone = true;
+      checkOutDate = DateTime.now();
+      checkOutTime = DateFormat('hh:mm a').format(checkOutDate!);
+      //  totalDuration = _calculateTotalDuration();
+      print("total ....................${totalDuration}");
+    });
+    await _checkedOut();
+  }
+
+  Future<void> _checkedIn() async {
+    final checkinRequest = CheckinRequest(
+        empid: "",
+        date: checkInDate!,
+        time: checkInTime!,
+        siteId: widget.onsite.id!);
+    print("checinreq...............${checkinRequest}");
+
+    final onsiteProvider = Provider.of<OnsiteProvider>(context, listen: false);
+    final response = await onsiteProvider.sendCheckInRequest(checkinRequest);
+
+    print("response messeage...............${response?.message}");
+    if (response != null && response.status == 1) {
+      setState(() {
+        isCheckedIn = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response.message ?? "Check-in successful")),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response?.message ?? "Check-in failed")),
+      );
+    }
+  }
+
+  Future<void> _checkedOut() async {
+    print("/////////////");
+    if (checkOutDate == null) {
+      print('no checkoutdate');
+    } else {
+      print(checkOutDate);
+    }
+    if (checkOutDate == null) {
+      print("no checkoutdate");
+    } else {
+      print(checkOutDate);
+    }
+
+    _stopTimer();
+    final checkOutRequest = CheckOutRequest(
+        empid: "",
+        date: checkOutDate!,
+        time: checkOutTime!,
+        remarks: remarkController.text,
+        siteId: widget.onsite.id!);
+    print("checkoutreq...............${checkOutRequest}");
+
+    final onsiteProvider = Provider.of<OnsiteProvider>(context, listen: false);
+    final response = await onsiteProvider.sendCheckOutRequest(checkOutRequest);
+    print("response messeage...............${response?.message}");
+    if (response != null && response.status == 1) {
+      setState(() {
+        isCheckedIn = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response.message ?? "Check-Out successful")),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response?.message ?? "Check-out failed")),
+      );
+    }
   }
 
   void _launchPhoneCall(String phoneNumber) async {
@@ -200,28 +288,9 @@ class _CheckInPageState extends State<CheckInPage> {
     }
   }
 
-  // void _launchLocationInMaps(String place) async {
-  //   try {
-  //     final encodedQuery = Uri.encodeComponent(place);
-  //     final url = 'https://www.google.com/maps/search/$encodedQuery';
-  //     print("...................${encodedQuery}");
-
-  //     final uri = Uri.parse(url);
-
-  //     if (await canLaunchUrl(uri)) {
-  //       await launchUrl(uri);
-  //     } else {
-  //       print('Could not launch $url');
-  //     }
-  //   } catch (e) {
-  //     print('Error launching Google Maps: $e');
-  //   }
-  // }
-
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
     Status statusDisplay = Status();
 
     return Scaffold(
@@ -259,348 +328,434 @@ class _CheckInPageState extends State<CheckInPage> {
             width: double.infinity,
             child: Padding(
               padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Customer Name :",
-                    style: GoogleFonts.raleway(
-                      color: Color(0XFFF98A6BE),
-                      fontSize: 11,
-                    ),
-                  ),
-                  SizedBox(
-                    height: 5,
-                  ),
-                  Text(
-                    widget.onsite.customerName ?? "",
-                    style: GoogleFonts.raleway(
-                        color: Color(0xfff2F52A2),
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(
-                    height: 5,
-                  ),
-                  Text(
-                    "Contact Person :",
-                    style: GoogleFonts.raleway(
-                      color: Color(0XFFF98A6BE),
-                      fontSize: 11,
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        '${widget.onsite.contactPerson}, ',
-                        style: GoogleFonts.raleway(
-                            color: Color(0XFFF98A6BE),
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Customer Name :",
+                      style: GoogleFonts.raleway(
+                        color: Color(0XFFF98A6BE),
+                        fontSize: 11,
                       ),
-                      Text(
-                        widget.onsite.contactNumber ?? "",
-                        style: TextStyle(
-                            fontFamily: 'Courier',
-                            color: Color(0XFFF98A6BE),
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(
+                      height: 5,
+                    ),
+                    Text(
+                      widget.onsite.customerName ?? "",
+                      style: GoogleFonts.raleway(
+                          color: Color(0xfff2F52A2),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(
+                      height: 5,
+                    ),
+                    Text(
+                      "Contact Person :",
+                      style: GoogleFonts.raleway(
+                        color: Color(0XFFF98A6BE),
+                        fontSize: 11,
                       ),
-                      Spacer(),
-                      GestureDetector(
-                        onTap: () {
-                          _launchPhoneCall(widget.onsite.contactNumber ?? "");
-                        },
-                        child: CircleAvatar(
-                          radius: 13,
-                          backgroundColor: Color(0XFFF45C87E),
-                          child: Icon(
-                            Icons.call,
-                            color: Colors.white,
-                            size: 13,
+                    ),
+                    Row(
+                      children: [
+                        Text(
+                          '${widget.onsite.contactPerson}, ',
+                          style: GoogleFonts.raleway(
+                              color: Color(0XFFF98A6BE),
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          widget.onsite.contactNumber ?? "",
+                          style: TextStyle(
+                              fontFamily: 'roboto',
+                              color: Color(0XFFF98A6BE),
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold),
+                        ),
+                        Spacer(),
+                        GestureDetector(
+                          onTap: () {
+                            _launchPhoneCall(widget.onsite.contactNumber ?? "");
+                          },
+                          child: CircleAvatar(
+                            radius: 13,
+                            backgroundColor: Color(0XFFF45C87E),
+                            child: Icon(
+                              Icons.call,
+                              color: Colors.white,
+                              size: 13,
+                            ),
                           ),
                         ),
-                      ),
-                      // SizedBox(
-                      //   width: 8,
-                      // ),
-                      // GestureDetector(
-                      //   onTap: () {
-                      //     _launchLocationInMaps(widget.onsite.place ?? "");
-                      //   },
-                      //   child: CircleAvatar(
-                      //     radius: 13,
-                      //     backgroundColor: Color(0XFFF2F52A2),
-                      //     child: Icon(
-                      //       Icons.location_on_outlined,
-                      //       color: Colors.white,
-                      //       size: 13,
-                      //     ),
-                      //   ),
-                      // )
-                    ],
-                  ),
-                  SizedBox(
-                    height: 8,
-                  ),
-                  IntrinsicHeight(
-                    child: Container(
-                      width: width * 0.95,
-                      // height: 29,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(7),
-                        color: Color(0XFFFF4F5F7),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Padding(
+                        // SizedBox(
+                        //   width: 8,
+                        // ),
+                        // GestureDetector(
+                        //   onTap: () {
+                        //     _launchLocationInMaps(widget.onsite.place ?? "");
+                        //   },
+                        //   child: CircleAvatar(
+                        //     radius: 13,
+                        //     backgroundColor: Color(0XFFF2F52A2),
+                        //     child: Icon(
+                        //       Icons.location_on_outlined,
+                        //       color: Colors.white,
+                        //       size: 13,
+                        //     ),
+                        //   ),
+                        // )
+                      ],
+                    ),
+                    SizedBox(
+                      height: 8,
+                    ),
+                    IntrinsicHeight(
+                      child: Container(
+                        width: width * 0.95,
+                        // height: 29,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(7),
+                          color: Color(0XFFFF4F5F7),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Text(
+                                    "Address :",
+                                    style: GoogleFonts.raleway(
+                                        color: Color(0XFFF98A6BE),
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                Spacer(),
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      setState(() {
+                                        isExpanded = !isExpanded;
+                                      });
+                                    },
+                                    child: Icon(
+                                      isExpanded
+                                          ? Icons.keyboard_arrow_up_sharp
+                                          : Icons.keyboard_arrow_down_sharp,
+                                      color: Color(0xfff919191),
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Visibility(
+                              child: Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: Text(
-                                  "Address :",
+                                  widget.onsite.place ?? "",
                                   style: GoogleFonts.raleway(
-                                      color: Color(0XFFF98A6BE),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold),
+                                      fontSize: 11, color: Color(0XFFF98A6BE)),
                                 ),
                               ),
-                              Spacer(),
-                              Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      isExpanded = !isExpanded;
-                                    });
-                                  },
-                                  child: Icon(
-                                    isExpanded
-                                        ? Icons.keyboard_arrow_up_sharp
-                                        : Icons.keyboard_arrow_down_sharp,
-                                    color: Color(0xfff919191),
-                                    size: 18,
+                              visible: isExpanded,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    Text(
+                      "Task :",
+                      style: GoogleFonts.raleway(
+                          fontSize: 11, color: Color(0XFFF98A6BE)),
+                    ),
+                    SizedBox(
+                      height: 4,
+                    ),
+                    Text(
+                      widget.onsite.remarks ?? "",
+                      style: GoogleFonts.raleway(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: Color(0XFFF2F52A2)),
+                    ),
+                    SizedBox(
+                      height: 15,
+                    ),
+                    Row(
+                      children: [
+                        Text(
+                          "Allocated by :",
+                          style: GoogleFonts.raleway(
+                              fontSize: 11, color: Color(0XFFF98A6BE)),
+                        ),
+                        Spacer(),
+                        Text(
+                          widget.onsite.allocatedBy ?? "",
+                          style: GoogleFonts.raleway(
+                              fontSize: 11, color: Color(0XFFF98A6BE)),
+                        ),
+                      ],
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    Row(
+                      children: [
+                        Text(
+                          "Date :",
+                          style: GoogleFonts.raleway(
+                              fontSize: 11, color: Color(0XFFF98A6BE)),
+                        ),
+                        Spacer(),
+                        Text(
+                          widget.onsite.date ?? "",
+                          style: TextStyle(
+                              fontFamily: 'roboto',
+                              fontSize: 11,
+                              color: Color(0XFFF98A6BE)),
+                        ),
+                      ],
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    Row(
+                      children: [
+                        Text(
+                          "Status :",
+                          style: GoogleFonts.raleway(
+                              fontSize: 11, color: Color(0XFFF98A6BE)),
+                        ),
+                        Spacer(),
+                        IntrinsicWidth(
+                          child: Container(
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: statusDisplay
+                                  .getStatusColor(widget.onsite.status),
+                              borderRadius: BorderRadius.circular(9),
+                              border: Border.all(
+                                color: statusDisplay
+                                    .getStatusBorderColor(widget.onsite.status),
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                '   ${widget.onsite.status}   ',
+                                style: TextStyle(
+                                  color: Color(0xFFF7B7B7B),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    Row(
+                      children: [
+                        Text(
+                          "Co-Visitors ",
+                          style: GoogleFonts.raleway(
+                              fontSize: 11, color: Color(0XFFF98A6BE)),
+                        ),
+                        Spacer(),
+                        Text(
+                          "exe",
+                          style: GoogleFonts.raleway(
+                              fontSize: 11, color: Color(0XFFF98A6BE)),
+                        ),
+                      ],
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.alarm_on,
+                          size: 20,
+                          color: Color(0xfff2F52A2),
+                        ),
+                        SizedBox(
+                          width: 2,
+                        ),
+                        Text(
+                          "Checked In : ",
+                          style: GoogleFonts.raleway(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                              color: Color(0XFFF98A6BE)),
+                        ),
+                        Text(
+                          widget.onsite.inTime ?? "",
+                          style: TextStyle(
+                              fontFamily: 'roboto',
+                              fontSize: 11,
+                              color: Color(0XFFF98A6BE)),
+                        )
+                      ],
+                    ),
+                    SizedBox(
+                      height: 5,
+                    ),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.alarm_on,
+                          size: 20,
+                          color: Color(0xfff2F52A2),
+                        ),
+                        SizedBox(
+                          width: 2,
+                        ),
+                        Text(
+                          "Checked Out : ",
+                          style: GoogleFonts.raleway(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 11,
+                              color: Color(0XFFF98A6BE)),
+                        ),
+                        Text(
+                          widget.onsite.outTime ?? "",
+                          style: TextStyle(
+                              fontFamily: 'roboto',
+                              fontSize: 11,
+                              color: Color(0XFFF98A6BE)),
+                        )
+                      ],
+                    ),
+                    SizedBox(
+                      height: 20,
+                    ),
+                    Center(
+                        child: Column(
+                      children: [
+                        if (isTimerRunning && !isCheckOut)
+                          Text(
+                            "Duration",
+                            style: GoogleFonts.raleway(
+                                color: Color(0XFFF98A6BE), fontSize: 11),
+                          ),
+                        if (isTimerRunning && !isCheckOut)
+                          _buildDurationText(_seconds ~/ 3600,
+                              (_seconds % 3600) ~/ 60, _seconds % 60),
+                        if (isCheckOut)
+                          if (widget.onsite.status == "Complete")
+                            Text(
+                              "Total Duration",
+                              style: GoogleFonts.raleway(
+                                  color: Color(0XFFF98A6BE), fontSize: 11),
+                            ),
+                        if (widget.onsite.status == "Complete")
+                          // widget.onsite.inTime != null &&
+                          //         widget.onsite.outTime != null
+                          //     ? _buildDurationText(
+                          //         widget.onsite.outTime!
+                          //             .difference(widget.onsite.inTime!)
+                          //             .inHours,
+                          //         (widget.onsite.outTime!
+                          //                 .difference(widget.onsite.inTime!)
+                          //                 .inMinutes) %
+                          //             60,
+                          //         widget.onsite.outTime!
+                          //                 .difference(widget.onsite.inTime!)
+                          //                 .inSeconds %
+                          //             60,
+                          //       )
+                          Text("timespent${widget.onsite.TimeSpent}"),
+                        if (!isCheckOut)
+                          Visibility(
+                            visible: isTimerRunning,
+                            child: Container(
+                              width: width * 0.95,
+                              height: 130,
+                              decoration: BoxDecoration(
+                                  color: Color(0xffffF4F5F7),
+                                  borderRadius: BorderRadius.circular(15)),
+                              child: TextFormField(
+                                controller: remarkController,
+                                decoration: InputDecoration(
+                                  hintText: "Remarks",
+                                  border: InputBorder.none,
+                                  contentPadding: EdgeInsets.all(16),
+                                ),
+                              ),
+                            ),
+                          ),
+                        SizedBox(height: 10),
+                        if (!isCheckoutDone)
+                          if (widget.onsite.status != "Complete")
+                            SizedBox(
+                              height: 37,
+                              width: 150,
+                              child: ElevatedButton(
+                                onPressed: isCheckedIn ? _checkOut : _checkIn,
+                                child: Text(
+                                  isCheckedIn ? "Check-Out" : "Check-In",
+                                  style: GoogleFonts.raleway(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: isTimerRunning
+                                      ? Colors.red
+                                      : Theme.of(context)
+                                              .elevatedButtonTheme
+                                              .style!
+                                              .copyWith(
+                                                backgroundColor:
+                                                    MaterialStatePropertyAll(
+                                                  Color(0XFFF45C87E),
+                                                ),
+                                              )
+                                              .backgroundColor
+                                              ?.resolve(
+                                                  {MaterialState.pressed}) ??
+                                          Color(0XFFF45C87E),
+                                  foregroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
-                          Visibility(
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Text(
-                                widget.onsite.place ?? "",
-                                style: GoogleFonts.raleway(
-                                    fontSize: 11, color: Color(0XFFF98A6BE)),
-                              ),
                             ),
-                            visible: isExpanded,
+                      ],
+                    )),
+                    if (isCheckOut || widget.onsite.status == "Complete")
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Remarks :",
+                            style: GoogleFonts.raleway(
+                                color: Color(0xffff98A6BE),
+                                fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            remarkController.text,
+                            style: GoogleFonts.raleway(
+                              color: Color(0xffff98A6BE),
+                            ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Text(
-                    "Task :",
-                    style: GoogleFonts.raleway(
-                        fontSize: 11, color: Color(0XFFF98A6BE)),
-                  ),
-                  SizedBox(
-                    height: 4,
-                  ),
-                  Text(
-                    widget.onsite.remarks ?? "",
-                    style: GoogleFonts.raleway(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                        color: Color(0XFFF2F52A2)),
-                  ),
-                  SizedBox(
-                    height: 15,
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        "Allocated by :",
-                        style: GoogleFonts.raleway(
-                            fontSize: 11, color: Color(0XFFF98A6BE)),
-                      ),
-                      Spacer(),
-                      Text(
-                        widget.onsite.allocatedBy ?? "",
-                        style: GoogleFonts.raleway(
-                            fontSize: 11, color: Color(0XFFF98A6BE)),
-                      ),
-                    ],
-                  ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        "Date :",
-                        style: GoogleFonts.raleway(
-                            fontSize: 11, color: Color(0XFFF98A6BE)),
-                      ),
-                      Spacer(),
-                      Text(
-                        _checkInDate ?? "",
-                        style: TextStyle(
-                            fontFamily: 'courier',
-                            fontSize: 11,
-                            color: Color(0XFFF98A6BE)),
-                      ),
-                    ],
-                  ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        "Status :",
-                        style: GoogleFonts.raleway(
-                            fontSize: 11, color: Color(0XFFF98A6BE)),
-                      ),
-                      Spacer(),
-                      IntrinsicWidth(
-                        child: Container(
-                          height: 18,
-                          decoration: BoxDecoration(
-                            color: statusDisplay
-                                .getStatusColor(widget.onsite.status),
-                            borderRadius: BorderRadius.circular(9),
-                            border: Border.all(
-                              color: statusDisplay
-                                  .getStatusBorderColor(widget.onsite.status),
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              '   ${widget.onsite.status}   ',
-                              style: TextStyle(
-                                color: Color(0xFFF7B7B7B),
-                                fontSize: 11,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        "Co-Visitors ",
-                        style: GoogleFonts.raleway(
-                            fontSize: 11, color: Color(0XFFF98A6BE)),
-                      ),
-                      Spacer(),
-                      Text(
-                        "exe",
-                        style: GoogleFonts.raleway(
-                            fontSize: 11, color: Color(0XFFF98A6BE)),
-                      ),
-                    ],
-                  ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.alarm_on,
-                        size: 20,
-                        color: Color(0xfff2F52A2),
-                      ),
-                      SizedBox(
-                        width: 2,
-                      ),
-                      Text(
-                        "Checked In :",
-                        style: GoogleFonts.raleway(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 11,
-                            color: Color(0XFFF98A6BE)),
-                      ),
-                      Text(
-                        _checkInTime ?? "",
-                        style: TextStyle(
-                            fontFamily: 'courier',
-                            fontSize: 11,
-                            color: Color(0XFFF98A6BE)),
-                      )
-                    ],
-                  ),
-                  SizedBox(
-                    height: 20,
-                  ),
-                  Center(
-                      child: Column(
-                    children: [
-                      Text(
-                        "Duration",
-                        style:
-                            TextStyle(color: Color(0XFFF98A6BE), fontSize: 11),
-                      ),
-                      SizedBox(height: 10),
-                      Text(
-                        _formattedTime,
-                        style: TextStyle(
-                            fontFamily: 'courier',
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 10),
-                      SizedBox(
-                        height: 37,
-                        width: 150,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            if (_isTimerRunning) {
-                              _stopTimer();
-                            } else {
-                              _showCheckInDialog();
-                            }
-                          },
-                          child: Text(
-                            _isTimerRunning ? "Check-Out" : "Check-In",
-                            style: GoogleFonts.raleway(
-                                fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _isTimerRunning
-                                ? Colors.red
-                                : Theme.of(context)
-                                        .elevatedButtonTheme
-                                        .style!
-                                        .copyWith(
-                                          backgroundColor:
-                                              MaterialStatePropertyAll(
-                                            Color(0XFFF45C87E),
-                                          ),
-                                        )
-                                        .backgroundColor
-                                        ?.resolve({MaterialState.pressed}) ??
-                                    Color(0XFFF45C87E),
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                        ),
-                      )
-                    ],
-                  )),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

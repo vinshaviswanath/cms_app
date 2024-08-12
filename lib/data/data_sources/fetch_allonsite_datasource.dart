@@ -43,6 +43,7 @@ class FetchAllOnsiteDatasourceimpl implements FetchAllOnsiteDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
+        print("allonsites.........>${jsonResponse}");
 
         final FetchALLOnsiteDtos fetchALLOnsiteDtos =
             FetchALLOnsiteDtos.fromJson(jsonResponse['d']);

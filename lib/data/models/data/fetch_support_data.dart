@@ -9,6 +9,7 @@ class FetchsupportData {
   dynamic allocatedTo;
   dynamic allocatedOn;
   String? createdOn;
+  String? product;
 
   FetchsupportData({
     this.slno,
@@ -21,6 +22,7 @@ class FetchsupportData {
     this.allocatedTo,
     this.allocatedOn,
     this.createdOn,
+    this.product,
   });
   factory FetchsupportData.fromJson(Map<String, dynamic> json) =>
       FetchsupportData(
@@ -34,6 +36,7 @@ class FetchsupportData {
         allocatedTo: json["AllocatedTo"],
         allocatedOn: json["AllocatedOn"],
         createdOn: json["CreatedOn"],
+        product: json["Product"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -47,5 +50,6 @@ class FetchsupportData {
         "AllocatedTo": allocatedTo,
         "AllocatedOn": allocatedOn,
         "CreatedOn": createdOn,
+        "Product": product,
       };
 }

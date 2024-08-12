@@ -11,6 +11,9 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import '../../../data/models/fileupload_model.dart';
+import '../../logic/flile_upload_provider.dart';
+
 // ignore: must_be_immutable
 class CreateLead extends StatefulWidget {
   String productTypeName;
@@ -75,6 +78,48 @@ class _CreateLeadState extends State<CreateLead> {
       }
     } on PlatformException catch (e) {
       print('File picking failed: $e');
+    }
+  }
+
+  Future<void> _uploadFile(File file) async {
+    final fileUploadProvider =
+        Provider.of<FileUploadProvider>(context, listen: false);
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      FileuploadDtos? response = await fileUploadProvider.uploadFile(
+        appName: 'CMSApp',
+        fileType: 'Lead',
+        refId: widget.productid,
+        file: file,
+      );
+
+      if (response != null) {
+        setState(() {
+          int index = selectedFiles.indexOf(file);
+          uploadPercentages[index] = 1.0;
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content:
+                Text("Failed to upload file: ${file.path.split('/').last}"),
+          ),
+        );
+      }
+    } catch (e) {
+      print("Error uploading file: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error uploading file: ${file.path.split('/').last}"),
+        ),
+      );
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
@@ -288,7 +333,6 @@ class _CreateLeadState extends State<CreateLead> {
                         //       border: Border.all(color: Color(0xFFF98A6BE)),
                         //       borderRadius: BorderRadius.circular(8)),
                         //   child: Center(
-                        //     child: GestureDetector(
                         //       onTap: () {},
                         //       child: Icon(
                         //         Icons.mic,
@@ -310,6 +354,7 @@ class _CreateLeadState extends State<CreateLead> {
                             child: GestureDetector(
                               onTap: _pickFile,
                               child: Icon(
+                                //     child: GestureDetector(
                                 Icons.attach_file,
                                 color: Color(0xFFF98A6BE),
                               ),
@@ -460,6 +505,9 @@ class _CreateLeadState extends State<CreateLead> {
                                 productType: widget.productTypeid,
                               ));
                               if (response != null && response.status == 1) {
+                                for (var file in selectedFiles) {
+                                  await _uploadFile(file);
+                                }
                                 context.pushNamed('bottombar');
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(

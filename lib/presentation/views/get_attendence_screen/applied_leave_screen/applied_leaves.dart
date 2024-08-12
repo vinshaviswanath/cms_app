@@ -186,11 +186,15 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(
-                                            leavedata.reason!,
+                                          Flexible(
+                                            child: Text(
+                                              leavedata.reason!,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
                                           ),
-                                          Spacer(),
                                           Padding(
                                             padding: const EdgeInsets.only(
                                                 right: 15, top: 5),

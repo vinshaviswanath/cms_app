@@ -50,7 +50,7 @@ class LoginProvider extends ChangeNotifier {
 
   Future<void> saveUsername() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    _username = prefs.getString('userName') ?? "!";
+    _username = prefs.getString('userName') ?? "";
     notifyListeners();
   }
 }

@@ -51,15 +51,18 @@ class LeaveDetailpage extends StatelessWidget {
               child: Column(
                 children: [
                   SizedBox(height: MediaQuery.of(context).size.height * 0.065),
-                  Text(
-                    leavedetail.reason ?? "",
-                    style: GoogleFonts.raleway(
-                        color: Color(0XFFF3D3E8A),
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 25),
+                    child: Text(
+                      leavedetail.reason ?? "",
+                      style: GoogleFonts.raleway(
+                          color: Color(0XFFF3D3E8A),
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold),
+                    ),
                   ),
                   SizedBox(
-                    height: 5,
+                    height: 10,
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 25),

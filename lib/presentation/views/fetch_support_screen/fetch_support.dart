@@ -209,11 +209,15 @@ class _FetchsupportState extends State<Fetchsupport> {
                                               CrossAxisAlignment.start,
                                           children: [
                                             Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 Text(
                                                   support.companyName!,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
-                                                Spacer(),
                                                 Padding(
                                                   padding:
                                                       const EdgeInsets.only(

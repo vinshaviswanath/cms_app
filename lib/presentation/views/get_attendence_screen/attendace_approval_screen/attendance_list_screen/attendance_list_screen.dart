@@ -181,11 +181,15 @@ class _AttendanceListPageState extends State<AttendanceListPage> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Text(
-                                            attendancelistdata.remark!,
+                                          Flexible(
+                                            child: Text(
+                                              attendancelistdata.remark!,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
                                           ),
-                                          Spacer(),
                                           Padding(
                                             padding: const EdgeInsets.only(
                                                 right: 15, top: 5),

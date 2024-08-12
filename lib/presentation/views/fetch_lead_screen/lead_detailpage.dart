@@ -159,7 +159,7 @@ class LeadDetailPage extends StatelessWidget {
                     color: Color(0xFFFD1D1D1),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 25),
+                    padding: const EdgeInsets.only(left: 25, right: 15),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.start,

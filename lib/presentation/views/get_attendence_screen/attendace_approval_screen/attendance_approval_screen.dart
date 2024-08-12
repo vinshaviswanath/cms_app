@@ -52,6 +52,19 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
     }
   }
 
+  void _clearFields() {
+    _placeController.clear();
+    _dateController.clear();
+    _inTimeController.clear();
+    _outTimeController.clear();
+    _remarkController.clear();
+    setState(() {
+      _selectedAttendanceType = null;
+      _inTimeChecked = false;
+      _outTimeChecked = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -74,7 +87,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
             Text(
               'Attendance Approval',
               style: GoogleFonts.raleway(
-                fontSize: 24,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF3D3E8A),
               ),
@@ -277,9 +290,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                               ),
                             ],
                           ),
-                          SizedBox(
-                            width: 100,
-                          ),
+                          Spacer(),
                           Row(
                             children: [
                               Transform.scale(
@@ -436,7 +447,9 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                             child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.grey),
-                                onPressed: () {},
+                                onPressed: () {
+                                  _clearFields(); // Clear the fields
+                                },
                                 child: Text("Close"))),
                         SizedBox(
                           width: 150,

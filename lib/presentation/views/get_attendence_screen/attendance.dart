@@ -79,13 +79,10 @@ class _AttendancePageState extends State<AttendancePage> {
 
       setState(() {
         _attendanceDtos = response;
-        print("......${response}");
-        print("Attendance data received: ${_attendanceDtos!}");
       });
     } catch (e) {
       setState(() {
         _error = e.toString();
-        print("Error fetching attendance: $_error");
       });
     } finally {
       setState(() {
@@ -139,8 +136,6 @@ class _AttendancePageState extends State<AttendancePage> {
         attendanceprovider.getAttendance!.data != null) {
       for (var attendance in attendanceprovider.getAttendance!.data!) {
         for (var day in daysOfMonth) {
-          print(day['date']);
-          print(attendance.date);
           if (day['date'] == attendance.date) {
             day['intime'] = attendance.intime;
             day['outtime'] = attendance.outtime;
@@ -251,6 +246,7 @@ class _AttendancePageState extends State<AttendancePage> {
   bool _isToday(String date) {
     DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
     DateTime today = DateTime.now();
+    print("today.............${today}");
     return dateTime.year == today.year &&
         dateTime.month == today.month &&
         dateTime.day == today.day;
@@ -633,7 +629,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                                   'roboto',
                                                               color: isEarlyCheckOut
                                                                   ? Color(
-                                                                      0XFFFF919191)
+                                                                      0XFFFFF4949)
                                                                   : Color(
                                                                       0XFFF73CC73),
                                                             ),
@@ -652,6 +648,9 @@ class _AttendancePageState extends State<AttendancePage> {
                                                                   : Color(
                                                                       0XFFF73CC73),
                                                             ),
+                                                          ),
+                                                          SizedBox(
+                                                            width: 8,
                                                           ),
                                                           Icon(
                                                             Icons

@@ -7,8 +7,6 @@ class FetchSupportProvider with ChangeNotifier {
 
   FetchSupportProvider({required this.repository});
   int page = 1;
-  bool isLoading = false;
-  bool hasMore = true;
   String statusMessage = '';
 
   FetchSupportDtos? _support;
@@ -22,31 +20,10 @@ class FetchSupportProvider with ChangeNotifier {
       notifyListeners();
 
       return fetchedSupports;
-
-      // page++;
-      // supports.addAll(fetchedSupports);
-      // statusMessage = 'Fetched ${supports.length} supports';
-      // if (fetchedSupports.isEmpty) {
-      //   hasMore = false;
-      // }
     } catch (e) {
       statusMessage = 'Error fetching supports: $e';
-      //throw (e);
-      // } finally {
-      //   isLoading = false;
-      //   notifyListeners();
-      // }
+
       throw (e);
     }
-
-    // void resetSupports() {
-    //   supports.clear();
-    //   page = 1;
-    //   hasMore = true;
-    //   statusMessage = '';
-    //   fetchSupports();
-    // }
   }
-
-  // notifyListeners();
 }

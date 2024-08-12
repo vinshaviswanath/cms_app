@@ -4,7 +4,7 @@
 
 import 'dart:convert';
 
-import 'data/ttendancelist_data.dart';
+import 'data/attendancelist_data.dart';
 
 AttendanceListDtos attendanceListResponseFromJson(String str) =>
     AttendanceListDtos.fromJson(json.decode(str));

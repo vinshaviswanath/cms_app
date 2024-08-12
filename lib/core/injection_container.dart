@@ -9,10 +9,12 @@ import 'package:cms/data/data_sources/fetch_allonsite_datasource.dart';
 import 'package:cms/data/data_sources/fetch_lead_datasource.dart';
 import 'package:cms/data/data_sources/fetch_pendingonsite_datasource.dart';
 import 'package:cms/data/data_sources/fetch_support_datasource.dart';
+import 'package:cms/data/data_sources/file_upload_datasource.dart';
 import 'package:cms/data/data_sources/get_attendance_datasource.dart';
 import 'package:cms/data/data_sources/holidays_list_datasource.dart';
 import 'package:cms/data/data_sources/leave_balance_datasource.dart';
 import 'package:cms/data/data_sources/login_datasource.dart';
+import 'package:cms/data/data_sources/onsite_datasource.dart';
 import 'package:cms/data/data_sources/product_gallery_datasource.dart';
 import 'package:cms/data/data_sources/products_datasource.dart';
 import 'package:cms/data/data_sources/supportproduct_datasource.dart';
@@ -30,6 +32,7 @@ import 'package:cms/data/repositories/fetch_support_repository_impl.dart';
 import 'package:cms/data/repositories/holidayslist_repository_impl.dart';
 import 'package:cms/data/repositories/leave_balance_repository_impl.dart';
 import 'package:cms/data/repositories/login_repository_impl.dart';
+import 'package:cms/data/repositories/onsite_repository_impl.dart';
 import 'package:cms/data/repositories/product_gallery_repository_impl.dart';
 import 'package:cms/data/repositories/supportproduct_repository_impl.dart';
 import 'package:cms/data/repositories/tokenrefresh_repository_impl.dart';
@@ -43,10 +46,12 @@ import 'package:cms/domain/repositories/fetch_allonsite_repository.dart';
 import 'package:cms/domain/repositories/fetch_lead_repositories.dart';
 import 'package:cms/domain/repositories/fetch_pendingonsite_repositories.dart';
 import 'package:cms/domain/repositories/fetch_support_repository.dart';
+import 'package:cms/domain/repositories/file_upload_repository.dart';
 import 'package:cms/domain/repositories/get_attendance_repository.dart';
 import 'package:cms/domain/repositories/holidayslist_repository.dart';
 import 'package:cms/domain/repositories/leave_balance_repository.dart';
 import 'package:cms/domain/repositories/login_repository.dart';
+import 'package:cms/domain/repositories/onsite_repository.dart';
 import 'package:cms/domain/repositories/product_gallery_repository.dart';
 import 'package:cms/domain/repositories/product_repository.dart';
 import 'package:cms/domain/repositories/supportproduct_repository.dart';
@@ -61,9 +66,11 @@ import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_support_provider.dart';
+import 'package:cms/presentation/logic/flile_upload_provider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/logic/leave_balance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
+import 'package:cms/presentation/logic/onsite_provider.dart';
 import 'package:cms/presentation/logic/product_gallery_provider.dart';
 import 'package:cms/presentation/logic/product_provider.dart';
 import 'package:cms/presentation/logic/supportproduct_provider.dart';
@@ -71,6 +78,7 @@ import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
+import '../data/repositories/file_upload_repository_impl.dart';
 import '../data/repositories/getattendance_repository_impl.dart';
 import '../data/repositories/product_repository_impl.dart';
 import '../presentation/logic/get_attendance_provider.dart';
@@ -265,4 +273,25 @@ void prepareSL() {
 
   sl.registerLazySingleton<AttendanceListProvider>(
       () => AttendanceListProvider(repository: sl()));
+
+  sl.registerLazySingleton<OnsiteDatasource>(
+    () => OnsiteDatasourceImpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<OnsiteRepository>(() => OnsiteRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<OnsiteProvider>(
+      () => OnsiteProvider(repository: sl()));
+
+  sl.registerLazySingleton<FileUploadDatsource>(
+    () => FileUploadDatsourceimpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<FileUploadRepository>(
+      () => FileUploadRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<FileUploadProvider>(
+      () => FileUploadProvider(repository: sl()));
 }

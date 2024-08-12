@@ -31,20 +31,62 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
     _currentDate = widget.date;
   }
 
-  void _changeDay(int days) {
-    setState(() {
-      DateTime parsedDate = DateFormat('dd-MMM-yyyy')
-          .parse(_currentDate); // Adjust date format to your actual format
-      DateTime newDate = parsedDate.add(Duration(days: days));
-      _currentDate = DateFormat('dd-MMM-yyyy').format(newDate);
-    });
-  }
+  // void _changeDay(int days) {
+  //   setState(() {
+  //     DateTime parsedDate = DateFormat('dd-MMM-yyyy')
+  //         .parse(_currentDate); // Adjust date format to your actual format
+  //     DateTime newDate = parsedDate.add(Duration(days: days));
+  //     _currentDate = DateFormat('dd-MMM-yyyy').format(newDate);
+  //   });
+  // }
 
   String _formatDate(String date) {
     DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
     String day = DateFormat('EEE').format(dateTime).toUpperCase();
     String formattedDate = DateFormat('dd').format(dateTime);
     return '$formattedDate\n$day';
+  }
+
+  bool _isSaturday(String date) {
+    DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
+    return dateTime.weekday == DateTime.saturday;
+  }
+
+  bool _isEarlyCheckOut(String? checkOut, String date) {
+    if (checkOut == null || checkOut == '----------') {
+      return false;
+    }
+    final earlyCheckOutTime = _isSaturday(date)
+        ? DateFormat('hh:mma').parse('04:00PM')
+        : DateFormat('hh:mma').parse('05:30PM');
+    final checkOutTime = DateFormat('hh:mma').parse(checkOut.trim());
+    return checkOutTime.isBefore(earlyCheckOutTime);
+  }
+
+  bool _isLateCheckIn(String? checkIn) {
+    if (checkIn == null || checkIn == '----------') {
+      return false;
+    }
+    final lateCheckInTime = DateFormat('hh:mma').parse('09:10AM');
+    final checkInTime = DateFormat('hh:mma').parse(checkIn.trim());
+    return checkInTime.isAfter(lateCheckInTime);
+  }
+
+  bool _isIncompleteWorkingHours(String? workingHours, String date) {
+    if (workingHours == null || workingHours == '----------') {
+      return false;
+    }
+    try {
+      final timeFormat = DateFormat('hh\'h\' mm\'m\'');
+      final workingHoursTime = timeFormat.parse(workingHours.trim());
+      final minimumWorkingHoursTime = _isSaturday(date)
+          ? timeFormat.parse('07h 00m')
+          : timeFormat.parse('08h 30m');
+      return workingHoursTime.isBefore(minimumWorkingHoursTime);
+    } catch (e) {
+      print('Error checking incomplete working hours: $e');
+      return false;
+    }
   }
 
   @override
@@ -136,14 +178,14 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          IconButton(
-                            icon: Icon(
-                              Icons.arrow_back_ios_outlined,
-                              color: Color(0xfff2F52A2),
-                            ),
-                            onPressed: () => _changeDay(-1),
-                          ),
-                          Spacer(),
+                          // IconButton(
+                          //   icon: Icon(
+                          //     Icons.arrow_back_ios_outlined,
+                          //     color: Color(0xfff2F52A2),
+                          //   ),
+                          //   onPressed: () => _changeDay(-1),
+                          // ),
+                          // Spacer(),
                           Icon(
                             Icons.calendar_month_rounded,
                             size: 18,
@@ -160,88 +202,140 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                               fontSize: 15,
                             ),
                           ),
-                          Spacer(),
-                          IconButton(
-                            icon: Icon(
-                              Icons.arrow_forward_ios_outlined,
-                              color: Color(0xfff2F52A2),
-                            ),
-                            onPressed: () => _changeDay(1),
-                          ),
+                          // Spacer(),
+                          // IconButton(
+                          //   icon: Icon(
+                          //     Icons.arrow_forward_ios_outlined,
+                          //     color: Color(0xfff2F52A2),
+                          //   ),
+                          //   onPressed: () => _changeDay(1),
+                          // ),
                         ],
+                      ),
+                      SizedBox(
+                        height: 20,
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Text('Date',
-                                style: TextStyle(
-                                    fontSize: 11, color: Color(0xfff919191))),
-                          ),
-                          Expanded(
-                            child: Text('Check-In',
-                                style: TextStyle(
-                                    fontSize: 11, color: Color(0xfff919191))),
-                          ),
-                          Expanded(
-                            child: Text('Check-Out',
-                                style: TextStyle(
-                                    fontSize: 11, color: Color(0xfff919191))),
-                          ),
-                          Expanded(
-                            child: Text('Working Hrs',
-                                style: TextStyle(
-                                    fontSize: 11, color: Color(0xfff919191))),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            width: 35,
-                            height: 35,
-                            child: Center(
-                              child: Text(
-                                _formatDate(widget.date),
-                                style: TextStyle(
-                                    fontFamily: 'roboto',
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(11),
-                              color: Color(0xfffDFDFDF),
-                            ),
-                          ),
-                          Row(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text(
-                                widget.checkIn ?? "-----",
-                                style: TextStyle(
-                                  fontFamily: 'roboto',
+                              Text('Date',
+                                  style: TextStyle(
+                                      fontSize: 11, color: Color(0xfff919191))),
+                              SizedBox(
+                                height: 4,
+                              ),
+                              Container(
+                                width: 35,
+                                height: 35,
+                                child: Center(
+                                  child: Text(
+                                    _formatDate(widget.date),
+                                    style: TextStyle(
+                                        fontFamily: 'roboto',
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(11),
+                                  color: Color(0xfffDFDFDF),
                                 ),
                               ),
                             ],
                           ),
-                          Row(
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text(
-                                widget.checkOut ?? "-----",
-                                style: TextStyle(
-                                  fontFamily: 'roboto',
-                                ),
+                              Text('Check-In',
+                                  style: TextStyle(
+                                      fontSize: 11, color: Color(0xfff919191))),
+                              SizedBox(
+                                height: 10,
+                              ),
+                              Row(
+                                children: [
+                                  Icon(
+                                    _isLateCheckIn(widget.checkIn)
+                                        ? Icons.error
+                                        : Icons
+                                            .subdirectory_arrow_right_rounded,
+                                    color: _isLateCheckIn(widget.checkIn)
+                                        ? Color(0XFFFFFB760)
+                                        : Color(0XFFF00AFEF),
+                                  ),
+                                  Text(
+                                    widget.checkIn ?? "-----",
+                                    style: TextStyle(
+                                      fontFamily: 'roboto',
+                                      color: _isLateCheckIn(widget.checkIn)
+                                          ? Colors.red
+                                          : Color(0XFFF73CC73),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                          Text(
-                            widget.workingHours,
-                            style: TextStyle(
-                              fontFamily: 'roboto',
-                            ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text('Check-Out',
+                                  style: TextStyle(
+                                      fontSize: 11, color: Color(0xfff919191))),
+                              SizedBox(
+                                height: 10,
+                              ),
+                              Row(
+                                children: [
+                                  Icon(
+                                    _isEarlyCheckOut(
+                                            widget.checkOut, widget.date)
+                                        ? Icons.error
+                                        : Icons.arrow_outward,
+                                    color: _isEarlyCheckOut(
+                                            widget.checkOut, widget.date)
+                                        ? Color(0XFFFFFB760)
+                                        : Color(0XFFF00AFEF),
+                                  ),
+                                  Text(
+                                    widget.checkOut ?? "-----",
+                                    style: TextStyle(
+                                      fontFamily: 'roboto',
+                                      color: _isEarlyCheckOut(
+                                              widget.checkOut, widget.date)
+                                          ? Colors.red
+                                          : Color(0XFFF73CC73),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text('Working Hrs',
+                                  style: TextStyle(
+                                      fontSize: 11, color: Color(0xfff919191))),
+                              SizedBox(
+                                height: 10,
+                              ),
+                              Text(
+                                widget.workingHours,
+                                style: TextStyle(
+                                  fontFamily: 'roboto',
+                                  color: _isIncompleteWorkingHours(
+                                          widget.workingHours, widget.date)
+                                      ? Colors.red
+                                      : Color(0XFFF73CC73),
+                                ),
+                              ),
+                            ],
+                          )
                         ],
                       ),
                     ],

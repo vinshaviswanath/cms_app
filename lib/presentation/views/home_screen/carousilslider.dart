@@ -1,11 +1,11 @@
 import 'package:carousel_slider/carousel_slider.dart';
-import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
-import 'package:dots_indicator/dots_indicator.dart'; // Import the dots indicator package
+import 'package:dots_indicator/dots_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/contants.dart';
+import '../../logic/fetch_pendingonsite_provider.dart';
 import '../fetch_allonsite.dart/check_in_screen/check_in.dart';
 
 class CarouselSliderWidget extends StatefulWidget {
@@ -23,8 +23,8 @@ class _CarouselSliderWidgetState extends State<CarouselSliderWidget> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<FetchaAllOnsiteProvider>(context, listen: false)
-          .fetchallonsite();
+      Provider.of<FetchPendingOnsiteProvider>(context, listen: false)
+          .fetchOnsiteRequests();
     });
 
     _pageController.addListener(() {
@@ -42,9 +42,9 @@ class _CarouselSliderWidgetState extends State<CarouselSliderWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<FetchaAllOnsiteProvider>(
+    return Consumer<FetchPendingOnsiteProvider>(
       builder: (context, allonsiteprovider, child) {
-        final allOnsite = allonsiteprovider.allonsites?.data;
+        final allOnsite = allonsiteprovider.onsites?.data;
         if (allOnsite != null && allOnsite.isNotEmpty) {
           return Column(
             children: [

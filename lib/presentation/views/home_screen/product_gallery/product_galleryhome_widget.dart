@@ -62,7 +62,6 @@ class _ProductGalleryWidgetState extends State<ProductGalleryWidget> {
             ),
           ],
         ),
-        SizedBox(height: MediaQuery.of(context).size.height * 0.010),
         Padding(
           padding: const EdgeInsets.all(8.0),
           child: Consumer<ProductGalleryProvider>(

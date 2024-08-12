@@ -127,7 +127,7 @@ class _CreateSupportState extends State<CreateSupport> {
                                         support.productType ?? "",
                                         style: TextStyle(fontSize: 14),
                                       ),
-                                      value: support.id.toString(),
+                                      value: support.productType,
                                     ))
                                 .toList(),
                             onChanged: (value) {
@@ -201,7 +201,6 @@ class _CreateSupportState extends State<CreateSupport> {
                       width: width * 25,
                       height: 44,
                       child: TextFormField(
-                        maxLines: 1,
                         controller: placeController,
                         decoration: InputDecoration(
                             hintText: 'Place',
@@ -277,8 +276,9 @@ class _CreateSupportState extends State<CreateSupport> {
                                                 contactNumberController.text,
                                             place: placeController.text,
                                             problem: problemController.text,
-                                            productType: int.parse(
-                                                _selectedproduct ?? "")));
+                                            productType:
+                                                _selectedproduct ?? ""));
+
                                 if (response != null && response.status == 1) {
                                   context.pop();
                                   ScaffoldMessenger.of(context).showSnackBar(

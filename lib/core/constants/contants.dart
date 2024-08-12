@@ -6,6 +6,9 @@ class Urls {
 
   static const String ProductImageUrl =
       'http://manvish.mnets.in/GetImage.aspx?ImageID=';
+
+  static const String fileuploadUrl =
+      'http://manvish.mnets.in/API/FileUpload.aspx';
 }
 
 final List<Color> containerColors = [
@@ -20,6 +23,9 @@ class Status {
     switch (status) {
       case 'Completed':
         return Color(0xFFBDF3BD);
+
+      case 'Complete':
+        return Color(0xFFBDF3BD);
       case 'On Hold':
         return Color(0xFFFFDEDE);
       case 'Pending':
@@ -30,6 +36,8 @@ class Status {
         return Color(0xFFBDF3BD);
       case 'New':
         return Color.fromARGB(255, 231, 211, 250);
+      case 'Allocated':
+        return Color.fromARGB(255, 205, 216, 249);
       default:
         return Colors.white;
     }
@@ -38,6 +46,8 @@ class Status {
   Color getStatusBorderColor(String? status) {
     switch (status) {
       case 'Completed':
+        return Color(0xFF6AB26A);
+      case 'Complete':
         return Color(0xFF6AB26A);
       case 'On Hold':
         return Color(0xFFC94545);
@@ -49,6 +59,8 @@ class Status {
         return Color(0xFF6AB26A);
       case 'New':
         return Color.fromARGB(255, 231, 211, 250);
+      case 'Allocated':
+        return Color.fromARGB(255, 57, 97, 220);
       default:
         return Colors.black;
     }

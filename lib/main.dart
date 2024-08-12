@@ -8,10 +8,13 @@ import 'package:cms/presentation/logic/create_lead_provider.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
 import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
+import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
+import 'package:cms/presentation/logic/flile_upload_provider.dart';
 import 'package:cms/presentation/logic/get_attendance_provider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/logic/leave_balance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
+import 'package:cms/presentation/logic/onsite_provider.dart';
 import 'package:cms/presentation/logic/product_gallery_provider.dart';
 import 'package:cms/presentation/logic/product_provider.dart';
 import 'package:cms/presentation/logic/supportproduct_provider.dart';
@@ -63,7 +66,11 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(
             create: (context) => sl<AttendanceApprovalProvider>()),
         ChangeNotifierProvider(
-            create: (context) => sl<AttendanceListProvider>())
+            create: (context) => sl<AttendanceListProvider>()),
+        ChangeNotifierProvider(create: (context) => sl<OnsiteProvider>()),
+        ChangeNotifierProvider(
+            create: (context) => sl<FetchPendingOnsiteProvider>()),
+        ChangeNotifierProvider(create: (context) => sl<FileUploadProvider>())
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,
