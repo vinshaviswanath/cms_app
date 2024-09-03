@@ -16,10 +16,8 @@ class FetchSupportDatasourceimpl implements FetchSupportDatasource {
   final http.Client client;
   FetchSupportDatasourceimpl({required this.client});
 
-  Future<FetchSupportDtos?> fetchSupports(
-    int page,
-    int pageSize,
-  ) async {
+  Future<FetchSupportDtos?> fetchSupports(int page, int pageSize,
+      {String filter = ''}) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
@@ -36,6 +34,7 @@ class FetchSupportDatasourceimpl implements FetchSupportDatasource {
         {'Key': 'UserID', 'Value': userId},
         {'Key': 'Page', 'Value': page.toString()},
         {'Key': 'PageSize', 'Value': pageSize.toString()},
+        {"Key": "StatusFilter", "Value": filter}
       ],
     });
     try {
@@ -43,6 +42,8 @@ class FetchSupportDatasourceimpl implements FetchSupportDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
+        print("support response........${jsonResponse}");
+        print("support req............${body}");
 
         final FetchSupportDtos fetchSupportDtos =
             FetchSupportDtos.fromJson(jsonResponse['d']);

@@ -98,12 +98,14 @@ class _CreateSupportState extends State<CreateSupport> {
                       builder: (context, provider, child) {
                         final supportproduct = provider.supportProduct?.data;
                         if (supportproduct == null) {
-                          return Center(child: CircularProgressIndicator());
+                          return Center(child: Text(""));
                         }
                         return SizedBox(
                           width: width * 25,
                           height: 44,
                           child: DropdownButtonFormField<String>(
+                            dropdownColor: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
                             value: _selectedproduct,
                             decoration: InputDecoration(
                                 hintText: 'Prodcut Type',
@@ -141,7 +143,6 @@ class _CreateSupportState extends State<CreateSupport> {
                               }
                               return null;
                             },
-                            dropdownColor: Colors.white,
                           ),
                         );
                       },

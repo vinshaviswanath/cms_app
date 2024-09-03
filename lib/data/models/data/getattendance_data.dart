@@ -6,7 +6,7 @@ class GetAttendanceData {
   String? outtime;
   TType? attType;
   int? attStatus;
-  String? inTime;
+  // String? inTime;
   String? outTime;
   TType? requestType;
   String? place;
@@ -22,6 +22,11 @@ class GetAttendanceData {
   String? noonHalf;
   String? reason;
   String? appRemark;
+  String? LeaveStatus;
+  String? LeaveType;
+  String? LateIn;
+  String? EarlyOut;
+  String? Holiday;
 
   GetAttendanceData({
     this.id,
@@ -31,7 +36,7 @@ class GetAttendanceData {
     this.outtime,
     this.attType,
     this.attStatus,
-    this.inTime,
+    //  this.inTime,
     this.outTime,
     this.requestType,
     this.place,
@@ -47,38 +52,47 @@ class GetAttendanceData {
     this.noonHalf,
     this.reason,
     this.appRemark,
+    this.LeaveStatus,
+    this.LeaveType,
+    this.LateIn,
+    this.EarlyOut,
+    this.Holiday,
   });
 
   factory GetAttendanceData.fromJson(Map<String, dynamic> json) =>
       GetAttendanceData(
-        id: json["ID"],
-        empId: json["EmpID"],
-        date: json["Date"],
-        intime: json["Intime"],
-        outtime: json["Outtime"],
-        attType:
-            json["AttType"] == null ? null : tTypeValues.map[json["AttType"]],
-        attStatus: json["AttStatus"],
-        inTime: json["InTime"],
-        outTime: json["OutTime"],
-        requestType: json["RequestType"] == null
-            ? null
-            : tTypeValues.map[json["RequestType"]],
-        place: json["Place"],
-        remark: json["Remark"],
-        createdOn: json["CreatedOn"],
-        status:
-            json["Status"] == null ? null : statusValues.map[json["Status"]],
-        actionOn: json["ActionOn"],
-        actionBy: json["ActionBy"],
-        leaveStartDate: json["LeaveStartDate"],
-        leaveEndDate: json["LeaveEndDate"],
-        totalDays: json["TotalDays"]?.toDouble(),
-        morningHalf: json["MorningHalf"],
-        noonHalf: json["NoonHalf"],
-        reason: json["Reason"],
-        appRemark: json["AppRemark"],
-      );
+          id: json["ID"],
+          empId: json["EmpID"],
+          date: json["Date"],
+          intime: json["Intime"],
+          outtime: json["Outtime"],
+          attType:
+              json["AttType"] == null ? null : tTypeValues.map[json["AttType"]],
+          attStatus: json["AttStatus"],
+          // inTime: json["InTime"],
+          outTime: json["OutTime"],
+          requestType: json["RequestType"] == null
+              ? null
+              : tTypeValues.map[json["RequestType"]],
+          place: json["Place"],
+          remark: json["Remark"],
+          createdOn: json["CreatedOn"],
+          status:
+              json["Status"] == null ? null : statusValues.map[json["Status"]],
+          actionOn: json["ActionOn"],
+          actionBy: json["ActionBy"],
+          leaveStartDate: json["LeaveStartDate"],
+          leaveEndDate: json["LeaveEndDate"],
+          totalDays: json["TotalDays"]?.toDouble(),
+          morningHalf: json["MorningHalf"],
+          noonHalf: json["NoonHalf"],
+          reason: json["Reason"],
+          appRemark: json["AppRemark"],
+          LeaveStatus: json["LeaveStatus"],
+          LeaveType: json["LeaveType"],
+          LateIn: json["LateIn"],
+          EarlyOut: json["EarlyOut"],
+          Holiday: json["Holiday"]);
 
   Map<String, dynamic> toJson() => {
         "ID": id,
@@ -88,7 +102,7 @@ class GetAttendanceData {
         "Outtime": outtime,
         "AttType": attType == null ? null : tTypeValues.reverse[attType],
         "AttStatus": attStatus,
-        "InTime": inTime,
+        //  "InTime": inTime,
         "OutTime": outTime,
         "RequestType":
             requestType == null ? null : tTypeValues.reverse[requestType],
@@ -105,6 +119,11 @@ class GetAttendanceData {
         "NoonHalf": noonHalf,
         "Reason": reason,
         "AppRemark": appRemark,
+        "LeaveStatus": LeaveStatus,
+        "LeaveType": LeaveType,
+        "LateIn": LateIn,
+        "EarlyOut": EarlyOut,
+        "Holiday": Holiday,
       };
 }
 

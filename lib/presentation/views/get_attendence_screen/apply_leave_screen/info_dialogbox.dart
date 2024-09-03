@@ -1,8 +1,6 @@
-import 'package:cms/presentation/views/get_attendence_screen/leave_balance_screen/leave_balance.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-import '../applied_leave_screen/applied_leaves.dart';
 
 class LeaveDialogbox extends StatefulWidget {
   const LeaveDialogbox({Key? key}) : super(key: key);
@@ -21,9 +19,8 @@ class _LeaveDialogboxState extends State<LeaveDialogbox> {
         children: [
           GestureDetector(
             onTap: () {
-              Navigator.of(context).push(MaterialPageRoute(
-                builder: (context) => AppliedLeavesPage(),
-              ));
+              Navigator.of(context, rootNavigator: true).pop();
+              context.pushNamed("appliedleave");
             },
             child: Text(
               'Applied Leaves',
@@ -34,9 +31,8 @@ class _LeaveDialogboxState extends State<LeaveDialogbox> {
           Divider(),
           GestureDetector(
             onTap: () {
-              Navigator.of(context).push(MaterialPageRoute(
-                builder: (context) => LeaveBalancePage(),
-              ));
+              Navigator.of(context, rootNavigator: true).pop();
+              context.pushNamed("leavebalance");
             },
             child: Text(
               'Leave Balance',

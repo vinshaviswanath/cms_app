@@ -46,7 +46,7 @@ class LeadDetailPage extends StatelessWidget {
                     topLeft: Radius.circular(28),
                     topRight: Radius.circular(28)),
               ),
-              height: MediaQuery.of(context).size.height * 0.790,
+              height: MediaQuery.of(context).size.height * 0.730,
               width: double.infinity,
               child: Column(
                 children: [

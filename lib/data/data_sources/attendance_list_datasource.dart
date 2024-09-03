@@ -37,7 +37,8 @@ class AttendanceListDatsourceImpl implements AttendanceListDatsource {
       final response = await client.post(url, headers: headers, body: body);
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print(jsonResponse);
+        print("list${jsonResponse}");
+        print("list......${body}");
         final AttendanceListDtos attendanceListDtos =
             AttendanceListDtos.fromJson(jsonResponse['d']);
         return attendanceListDtos;

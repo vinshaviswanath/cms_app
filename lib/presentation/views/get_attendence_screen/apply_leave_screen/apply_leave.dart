@@ -23,9 +23,11 @@ class _ApplyLeaveState extends State<ApplyLeave> {
   TextEditingController _endDateController = TextEditingController();
   TextEditingController _reasonController = TextEditingController();
   String? _selectedLeaveType;
+
+  bool mng = false;
+  bool evng = false;
   bool _startHalfDay = false;
   bool _endHalfDay = false;
-
   @override
   void initState() {
     super.initState();
@@ -90,7 +92,7 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                   );
                 },
                 icon: Icon(
-                  Icons.sort,
+                  Icons.tune_outlined,
                   size: Theme.of(context).iconTheme.copyWith(size: 18).size,
                   color: Color(0xfff2F52A2),
                 ),
@@ -119,36 +121,18 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: width * 25,
-                      height: 44,
-                      child: TextFormField(
-                        controller: _nameController,
-                        decoration: InputDecoration(
-                            hintText: 'Name',
-                            hintStyle: GoogleFonts.raleway(
-                                color: Color(0xFFF98A6BE), fontSize: 14),
-                            fillColor: Color(0xFFFF4F5F7),
-                            filled: true,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(15),
-                              borderSide: BorderSide.none,
-                            )),
-                      ),
-                    ),
-                    SizedBox(
-                      height: 10,
-                    ),
                     Consumer<LeaveBalanceProvider>(
                       builder: (context, provider, child) {
                         final leavedata = provider.leaveBalance?.data;
                         if (leavedata == null) {
-                          return Center(child: CircularProgressIndicator());
+                          return Center(child: SizedBox());
                         }
                         return SizedBox(
                           width: width * 25,
                           height: 44,
                           child: DropdownButtonFormField<String>(
+                            dropdownColor: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
                             value: _selectedLeaveType,
                             decoration: InputDecoration(
                                 hintText: 'Leave Type',
@@ -186,7 +170,6 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                               }
                               return null;
                             },
-                            dropdownColor: Colors.white,
                           ),
                         );
                       },
@@ -201,20 +184,21 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                         controller: _startDateController,
                         readOnly: true,
                         decoration: InputDecoration(
-                            hintText: 'Leave From',
-                            hintStyle: GoogleFonts.raleway(
-                                color: Color(0xFFF98A6BE), fontSize: 14),
-                            fillColor: Color(0xFFFF4F5F7),
-                            filled: true,
-                            suffixIcon: Icon(
-                              Icons.calendar_month_outlined,
-                              color: Color(0XFFF2F52A2),
-                              size: 14,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(15),
-                              borderSide: BorderSide.none,
-                            )),
+                          hintText: 'Leave From',
+                          hintStyle: GoogleFonts.raleway(
+                              color: Color(0xFFF98A6BE), fontSize: 14),
+                          fillColor: Color(0xFFFF4F5F7),
+                          filled: true,
+                          suffixIcon: Icon(
+                            Icons.calendar_month_outlined,
+                            color: Color(0XFFF2F52A2),
+                            size: 14,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please select start date';
@@ -313,7 +297,6 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                       ),
                     ),
                     Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -352,18 +335,17 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                             Transform.scale(
                               scale: 0.5,
                               child: Switch(
-                                activeColor: Color(0xFFF00AFEF),
-                                inactiveThumbColor: Colors.grey,
-                                value: _endHalfDay,
-                                onChanged: (value) {
-                                  setState(() {
-                                    _endHalfDay = value;
-                                    if (value) {
-                                      _startHalfDay = false;
-                                    }
-                                  });
-                                },
-                              ),
+                                  activeColor: Color(0xFFF00AFEF),
+                                  inactiveThumbColor: Colors.grey,
+                                  value: _endHalfDay,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _endHalfDay = value;
+                                      if (value) {
+                                        _startHalfDay = false;
+                                      }
+                                    });
+                                  }),
                             ),
                           ],
                         ),
@@ -377,14 +359,13 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                       ),
                       child: TextFormField(
                         controller: _reasonController,
-                        maxLines: null,
+                        maxLines: 5,
                         decoration: InputDecoration(
                           enabledBorder: OutlineInputBorder(
                             borderSide: BorderSide.none,
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderSide: BorderSide.none,
-                            borderRadius: BorderRadius.circular(15),
                           ),
                           hintText: 'Reason',
                           hintStyle: GoogleFonts.raleway(
@@ -399,8 +380,7 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                       width: width * 25,
                       child: ElevatedButton(
                         onPressed: () async {
-                          if (_nameController.text.isEmpty ||
-                              _startDateController.text.isEmpty ||
+                          if (_startDateController.text.isEmpty ||
                               _endDateController.text.isEmpty ||
                               _reasonController.text.isEmpty) {
                             ScaffoldMessenger.of(context).showSnackBar(

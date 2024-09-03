@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class AppliedLeaveDialogbox extends StatefulWidget {
-  const AppliedLeaveDialogbox({Key? key}) : super(key: key);
+class AppliedLeaveDialogbox extends StatelessWidget {
+  final Function(String) onFilterSelected;
 
-  @override
-  State<AppliedLeaveDialogbox> createState() => _AppliedLeaveDialogboxState();
-}
+  const AppliedLeaveDialogbox({Key? key, required this.onFilterSelected})
+      : super(key: key);
 
-class _AppliedLeaveDialogboxState extends State<AppliedLeaveDialogbox> {
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -16,35 +14,37 @@ class _AppliedLeaveDialogboxState extends State<AppliedLeaveDialogbox> {
       child: Column(
         children: [
           GestureDetector(
-            onTap: () async {},
+            onTap: () {},
             child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
+                //   children: [
+                //     SizedBox(
+                //       width: 10,
+                //     ),
+                //     Icon(
+                //       Icons.calendar_month,
+                //       color: Color(0xFFF3D3E8A),
+                //       size: 14,
+                //     ),
+                //     SizedBox(
+                //       width: 5,
+                //     ),
+                //     Text(
+                //       'Search by Date',
+                //       style: GoogleFonts.raleway(
+                //           fontSize: 14, color: Color(0XFFF707070)),
+                //     ),
+                //   ],
                 ),
-                Icon(
-                  Icons.calendar_month,
-                  color: Color(0xFFF3D3E8A),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'Search by Date',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
-            ),
           ),
-          Divider(
-            endIndent: 10,
-            indent: 10,
-          ),
+          // Divider(
+          //   endIndent: 10,
+          //   indent: 10,
+          // ),
           GestureDetector(
             onTap: () {
-              Navigator.of(context).pop();
+              Navigator.of(context, rootNavigator: true).pop();
+
+              onFilterSelected("Approved");
             },
             child: Row(
               children: [
@@ -73,7 +73,9 @@ class _AppliedLeaveDialogboxState extends State<AppliedLeaveDialogbox> {
           ),
           GestureDetector(
             onTap: () {
-              Navigator.of(context).pop();
+              Navigator.of(context, rootNavigator: true).pop();
+
+              onFilterSelected("Pending");
             },
             child: Row(
               children: [

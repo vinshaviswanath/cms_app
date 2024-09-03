@@ -14,9 +14,11 @@ import 'package:cms/presentation/logic/get_attendance_provider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/logic/leave_balance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
+import 'package:cms/presentation/logic/mpin_authset_provider.dart';
 import 'package:cms/presentation/logic/onsite_provider.dart';
 import 'package:cms/presentation/logic/product_gallery_provider.dart';
 import 'package:cms/presentation/logic/product_provider.dart';
+import 'package:cms/presentation/logic/score_provider.dart';
 import 'package:cms/presentation/logic/supportproduct_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:cms/presentation/router/router.dart';
@@ -70,7 +72,9 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => sl<OnsiteProvider>()),
         ChangeNotifierProvider(
             create: (context) => sl<FetchPendingOnsiteProvider>()),
-        ChangeNotifierProvider(create: (context) => sl<FileUploadProvider>())
+        ChangeNotifierProvider(create: (context) => sl<FileUploadProvider>()),
+        ChangeNotifierProvider(create: (context) => MpinAuthSetProvider()),
+        ChangeNotifierProvider(create: (contex) => sl<ScoreProvider>()),
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,

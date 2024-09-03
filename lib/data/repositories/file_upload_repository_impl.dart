@@ -12,10 +12,15 @@ class FileUploadRepositoryImpl implements FileUploadRepository {
       {required String appName,
       required String fileType,
       required int refId,
-      required file}) async {
+      required file,
+      required fileids}) async {
     try {
       return datsource.uploadFile(
-          appName: appName, fileType: fileType, refId: refId, file: file);
+          appName: appName,
+          fileType: fileType,
+          refId: refId,
+          file: file,
+          fileids: fileids);
     } catch (e) {
       throw (e);
     }

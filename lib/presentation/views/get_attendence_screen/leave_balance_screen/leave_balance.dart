@@ -150,8 +150,13 @@ class _LeaveBalancePageState extends State<LeaveBalancePage> {
                                       Padding(
                                         padding: const EdgeInsets.all(8.0),
                                         child: Text(
-                                            leaveBalance.leaveBalance!
-                                                .toStringAsFixed(0),
+                                            (leaveBalance.leaveBalance! % 1 ==
+                                                    0)
+                                                ? leaveBalance.leaveBalance!
+                                                    .toInt()
+                                                    .toString()
+                                                : leaveBalance.leaveBalance
+                                                    .toString(),
                                             style: GoogleFonts.raleway(
                                                 fontSize: 12,
                                                 color: Color(0xfff919191)),

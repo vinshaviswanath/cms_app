@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/data_sources/network_access.dart';
+import 'package:cms/data/data_sources/response.dart';
 import 'package:cms/data/models/login_BioPin_model.dart';
 import 'package:cms/data/models/login_model.dart';
 import 'package:http/http.dart' as http;
@@ -29,6 +31,7 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
       final response = await client.post(url, headers: headers, body: body);
 
       final jsonResponse = json.decode(response.body);
+      print("login response.................${jsonResponse}");
 
       LoginDtos loginDtos = LoginDtos.fromJson(jsonResponse['d']);
       if (loginDtos.data != null &&
@@ -47,7 +50,11 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
 
         return loginDtos;
       }
-    } catch (e) {}
+    } on SocketException catch (_) {
+      throw NoInternetException();
+    } catch (e) {
+      throw GenericException();
+    }
     return null;
   }
 
@@ -100,9 +107,10 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
         print("Request failed with status: ${response.statusCode}");
         return null;
       }
+    } on SocketException catch (_) {
+      throw NoInternetException();
     } catch (e) {
-      print("Error during HTTP request: $e");
-      return null;
+      throw GenericException();
     }
   }
 
@@ -155,9 +163,10 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
         print("Request failed with status: ${response.statusCode}");
         return null;
       }
+    } on SocketException catch (_) {
+      throw NoInternetException();
     } catch (e) {
-      print("Error during HTTP request: $e");
-      return null;
+      throw GenericException();
     }
   }
 }

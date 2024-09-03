@@ -1,22 +1,32 @@
 import 'package:animations/animations.dart';
+import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
 import 'package:cms/presentation/logic/get_attendance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
+import 'package:cms/presentation/logic/score_provider.dart';
 import 'package:cms/presentation/views/home_screen/attendance_widget.dart';
-import 'package:cms/presentation/views/home_screen/carousilslider.dart';
+import 'package:cms/presentation/views/home_screen/carousilslider_active.dart';
+import 'package:cms/presentation/views/home_screen/carousilslider_pending.dart';
 import 'package:cms/presentation/views/home_screen/info_dialog.dart';
 import 'package:cms/presentation/views/home_screen/lead_widget.dart';
+import 'package:cms/presentation/views/home_screen/myscore_widget.dart';
 import 'package:cms/presentation/views/home_screen/onsite_widget.dart';
-import 'package:cms/presentation/views/home_screen/product_gallery/product_galleryhome_widget.dart';
 import 'package:cms/presentation/views/home_screen/support_widget.dart';
+import 'package:cms/presentation/views/product_gallery/product_galleryhome_widget.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../data/models/data/logindata.dart';
+import '../../logic/mpin_authset_provider.dart';
+
 class Homescreen extends StatefulWidget {
-  const Homescreen({super.key});
+  Homescreen({
+    super.key,
+  });
 
   @override
   State<Homescreen> createState() => _HomescreenState();
@@ -24,19 +34,218 @@ class Homescreen extends StatefulWidget {
 
 class _HomescreenState extends State<Homescreen> {
   bool showAllContainers = false;
-
+  LoginData? logindata;
   String? selectedValue;
+  bool showContainer = true;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkMpinAndAuthStatus();
+      Provider.of<ScoreProvider>(context, listen: false).myscore();
       Provider.of<FetchPendingOnsiteProvider>(context, listen: false)
           .fetchOnsiteRequests();
       Provider.of<LoginProvider>(context, listen: false).saveUsername();
       Provider.of<GetAttendanceProvider>(context, listen: false)
           .fetchTodayCheckInTime();
+      Provider.of<FetchaAllOnsiteProvider>(context, listen: false)
+          .fetchallonsite();
     });
+  }
+
+  Future<void> _checkMpinAndAuthStatus() async {
+    final mpinSetProvider =
+        Provider.of<MpinAuthSetProvider>(context, listen: false);
+    await mpinSetProvider.checkMpinStatus();
+    await mpinSetProvider.checkAuthStatus();
+    await mpinSetProvider.saveUserName();
+    await mpinSetProvider.saveCompanyName();
+
+    if (!mpinSetProvider.isMpinSet && !mpinSetProvider.isAuthenticated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _AddMpinBioBottomSheet(context);
+      });
+    }
+  }
+
+  void _AddMpinBioBottomSheet(BuildContext context) {
+    final mpinSetProvider =
+        Provider.of<MpinAuthSetProvider>(context, listen: false);
+    showModalBottomSheet(
+      isDismissible: false,
+      context: context,
+      builder: (BuildContext context) {
+        return Container(
+          decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.onPrimary,
+              borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(30), topRight: Radius.circular(30))),
+          height: MediaQuery.of(context).size.height * 0.380,
+          width: MediaQuery.of(context).size.width * double.infinity,
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.topRight,
+                child: IconButton(
+                  onPressed: () {
+                    context.pop();
+                  },
+                  icon: Icon(
+                    Icons.close_rounded,
+                    size: 35,
+                    color: Color(0xfff2F52A2),
+                  ),
+                ),
+              ),
+              SizedBox(
+                height: MediaQuery.of(context).size.height * 0.02,
+              ),
+              Text(
+                'Want to change login?',
+                style: GoogleFonts.raleway(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xfff2F52A2)),
+              ),
+              SizedBox(height: 20),
+              Text(
+                "Try MPIN or Fingerprint instead",
+                style: GoogleFonts.raleway(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xfff2F52A2)),
+              ),
+              SizedBox(height: 25),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  if (!mpinSetProvider.isMpinSet)
+                    ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xfff00AFEF),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                            minimumSize: const Size(170, 60)),
+                        onPressed: () {
+                          context.pop();
+                          context.pushNamed("addpin").then((_) {
+                            _checkMpinAndAuthStatus();
+                          });
+                        },
+                        child: Text("Set MPIN",
+                            style: GoogleFonts.raleway(
+                                fontSize: 16,
+                                color:
+                                    Theme.of(context).colorScheme.onPrimary))),
+                  if (!mpinSetProvider.isAuthenticated)
+                    ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xfff00AFEF),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                            minimumSize: const Size(170, 60)),
+                        onPressed: () async {
+                          bool isAuthenticated =
+                              await mpinSetProvider.authenticate();
+                          if (isAuthenticated) {
+                            context.pop();
+                            _AuthSuccessBottomSheet();
+                          }
+                        },
+                        child: Text("Use Fingerprint",
+                            style: GoogleFonts.raleway(
+                                fontSize: 16,
+                                color:
+                                    Theme.of(context).colorScheme.onPrimary))),
+                ],
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _AuthSuccessBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        Future.delayed(const Duration(seconds: 1), () {
+          context.pop();
+        });
+        return Container(
+          decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.onPrimary,
+              borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(30), topRight: Radius.circular(30))),
+          height: MediaQuery.of(context).size.height * 0.450,
+          width: MediaQuery.of(context).size.width * double.infinity,
+          child: Column(children: [
+            SizedBox(
+              height: MediaQuery.of(context).size.height * 0.0650,
+            ),
+            Text(
+              'You have successfully\n  set your Fingerprint!',
+              style: GoogleFonts.raleway(
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                color: Color(0xfff3D3E8A),
+              ),
+            ),
+            SizedBox(height: MediaQuery.of(context).size.height * 0.050),
+            Container(
+              height: 90,
+              width: 85,
+              child: Image.asset("assets/images/Fingerprint.png"),
+            ),
+            SizedBox(height: MediaQuery.of(context).size.height * 0.050),
+            RichText(
+              textAlign: TextAlign.center,
+              text: TextSpan(
+                style: GoogleFonts.raleway(
+                  fontSize: 12,
+                  color: Color(0xfff3D3E8A),
+                ),
+                children: [
+                  TextSpan(text: 'You can change login as '),
+                  TextSpan(
+                    text: 'Username',
+                    style: GoogleFonts.raleway(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      color: Color(0xfff3D3E8A),
+                    ),
+                  ),
+                  TextSpan(
+                    text: ' or ',
+                    style: GoogleFonts.raleway(
+                      fontSize: 12,
+                      color: Color(0xfff3D3E8A),
+                    ),
+                  ),
+                  TextSpan(
+                    text: 'MPIN',
+                    style: GoogleFonts.raleway(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      color: Color(0xfff3D3E8A),
+                    ),
+                  ),
+                  TextSpan(
+                    text: ' later\nfrom settings page.',
+                    style: GoogleFonts.raleway(
+                      fontSize: 12,
+                      color: Color(0xfff3D3E8A),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          ]),
+        );
+      },
+    );
   }
 
   String getGreeting() {
@@ -49,13 +258,15 @@ class _HomescreenState extends State<Homescreen> {
     } else if (hour >= 17 && hour < 21) {
       return 'Good Evening';
     } else {
-      return 'Good Night';
+      return 'Good Evening';
     }
   }
 
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
+    Provider.of<ScoreProvider>(context, listen: false).myscore();
+    Provider.of<ScoreProvider>(context, listen: false).teamscore();
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -63,7 +274,7 @@ class _HomescreenState extends State<Homescreen> {
           Stack(
             children: [
               Container(
-                height: 361,
+                height: 280,
                 width: double.infinity,
                 decoration: BoxDecoration(
                     color: Color(0xFFF3D3E8A),
@@ -118,14 +329,6 @@ class _HomescreenState extends State<Homescreen> {
                             ),
                           ),
                           Spacer(),
-                          // Icon(
-                          //   Icons.notifications_none,
-                          //   color: Colors.white,
-                          //   size: 20,
-                          // ),
-                          // SizedBox(
-                          //   width: 20,
-                          // ),
                           IconButton(
                             onPressed: () {
                               showModal(
@@ -138,8 +341,8 @@ class _HomescreenState extends State<Homescreen> {
                                   rootPage: FluidDialogPage(
                                     alignment: Alignment.topRight,
                                     builder: (context) => SizedBox(
-                                        height: 40,
-                                        width: 130,
+                                        height: 80,
+                                        width: 160,
                                         child: InfoDialog()),
                                   ),
                                 ),
@@ -178,55 +381,43 @@ class _HomescreenState extends State<Homescreen> {
                         builder: (context, provider, child) {
                           final checkInTime = provider.todayCheckInTime;
                           final checkInTimeString = checkInTime != null
-                              ? '${checkInTime.hour.toString().padLeft(2, '0')}:${checkInTime.minute.toString().padLeft(2, '0')}'
-                              : 'No Check-In';
-                          return Text(
-                            'Check-in: $checkInTimeString',
-                            style: GoogleFonts.raleway(
-                              fontSize: 12,
-                              color: Colors.white,
-                            ),
+                              ? DateFormat('h:mm a').format(checkInTime)
+                              : '';
+
+                          return Row(
+                            children: [
+                              Text(
+                                'Check-in :',
+                                style: GoogleFonts.raleway(
+                                  fontSize: 12,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(
+                                width: 5,
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    checkInTimeString,
+                                    style: TextStyle(
+                                      fontFamily: 'courier',
+                                      fontSize: 13,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           );
                         },
-                      ),
-                      SizedBox(
-                        height: 10,
-                      ),
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.910,
-                        height: MediaQuery.of(context).size.height * 0.070,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.all(Radius.circular(20)),
-                          color: Color(0xFFF7070A7),
-                        ),
-                        child: TextField(
-                          decoration: InputDecoration(
-                            hintText: 'Search',
-                            hintStyle: GoogleFonts.raleway(
-                              color: Colors.white,
-                              fontSize: 16,
-                            ),
-                            suffixIcon: Icon(
-                              Icons.search,
-                              size: 18,
-                              color: Colors.white,
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
-                                vertical: 16, horizontal: 16),
-                          ),
-                          style: GoogleFonts.raleway(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
-                        ),
                       ),
                     ],
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(top: 220, left: 15, right: 15),
+                padding: const EdgeInsets.only(top: 160, left: 15, right: 15),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -251,42 +442,96 @@ class _HomescreenState extends State<Homescreen> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
+                  Consumer<FetchaAllOnsiteProvider>(
+                      builder: (context, allonsiteprovider, child) {
+                    final allonsitedata = allonsiteprovider.allonsites;
+
+                    if (allonsitedata != null &&
+                        allonsitedata.data!.isNotEmpty) {
+                      return CarouselActiveWidget();
+                    }
+                    return SizedBox();
+                  }),
                   Consumer<FetchPendingOnsiteProvider>(
                       builder: (context, pendingonsiteprovider, child) {
                     final pendingonsitedata =
                         pendingonsiteprovider.onsites?.data;
-
                     if (pendingonsitedata != null &&
                         pendingonsitedata.isNotEmpty) {
-                      return Column(children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            Text(
-                              "Upcoming Onsite Visits",
-                              style: GoogleFonts.raleway(
-                                  fontSize: 20,
-                                  color: Color(0xFFF3D3E8A),
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                context.pushNamed('fetchonsite');
-                              },
-                              child: Text(
-                                "See All",
+                      final data = pendingonsitedata[0];
+
+                      if (data != null && data.status == "Pending") {
+                        return Column(children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              Text(
+                                "Upcoming Onsite Visits",
                                 style: GoogleFonts.raleway(
-                                    color: Color(0XFFF2F52A2),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13),
+                                    fontSize: 20,
+                                    color: Color(0xFFF3D3E8A),
+                                    fontWeight: FontWeight.bold),
                               ),
-                            ),
-                          ],
-                        ),
-                        CarouselSliderWidget()
-                      ]);
+                              TextButton(
+                                onPressed: () {
+                                  context.pushNamed('fetchonsite');
+                                },
+                                child: Text(
+                                  "See All",
+                                  style: GoogleFonts.raleway(
+                                      color: Color(0XFFF2F52A2),
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13),
+                                ),
+                              ),
+                            ],
+                          ),
+                          CarouselPendingWidget()
+                        ]);
+                      }
                     }
                     return SizedBox();
+                  }),
+                  Consumer<ScoreProvider>(
+                      builder: (context, myscoreprovider, child) {
+                    final myscoredata = myscoreprovider.myscores?.data;
+                    if (myscoredata != null && myscoredata.isNotEmpty) {
+                      final data = myscoredata[0];
+                      return Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 15, right: 5),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "My Score Card",
+                                  style: GoogleFonts.raleway(
+                                      fontSize: 20,
+                                      color: Color(0xFFF3D3E8A),
+                                      fontWeight: FontWeight.bold),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    context.pushNamed('myscoredetail');
+                                  },
+                                  child: Text(
+                                    "See All",
+                                    style: GoogleFonts.raleway(
+                                        color: Color(0XFFF2F52A2),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 13),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          MyscoreWidget(),
+                        ],
+                      );
+                    } else {
+                      return SizedBox();
+                    }
                   }),
                   ProductGalleryWidget(),
                 ],

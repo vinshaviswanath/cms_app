@@ -1,158 +1,117 @@
+import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
-class OnsiteDialogbox extends StatefulWidget {
+class OnsiteDialogbox extends StatelessWidget {
   const OnsiteDialogbox({Key? key}) : super(key: key);
 
   @override
-  State<OnsiteDialogbox> createState() => _OnsiteDialogboxState();
-}
-
-class _OnsiteDialogboxState extends State<OnsiteDialogbox> {
-  @override
   Widget build(BuildContext context) {
+    final allonsiteProvider = context.read<FetchaAllOnsiteProvider>();
+
     return Padding(
       padding: const EdgeInsets.all(10.0),
-      child: Column(
+      child: Container(
+        height: 172,
+        width: 200,
+        child: Column(
+          children: [
+            // buildFilterOption(
+            //   context: context,
+            //   icon: Icons.event_note,
+            //   color: Theme.of(context).colorScheme.secondaryContainer,
+            //   text: 'Search by Date',
+            //   onTap: () {
+            //     supportProvider.setFilter('Date');
+
+            //     context.pop();
+            //   },
+            // ),
+            // Divider(
+            //   endIndent: 10,
+            //   indent: 10,
+            // ),
+            buildFilterOption(
+              context: context,
+              icon: Icons.check_circle_outline_outlined,
+              color: Color(0xFF6AB26A),
+              text: 'Complete',
+              onTap: () {
+                allonsiteProvider.setFilter('Complete');
+
+                context.pop();
+              },
+            ),
+            Divider(
+              endIndent: 10,
+              indent: 10,
+            ),
+            buildFilterOption(
+              context: context,
+              icon: Icons.back_hand_rounded,
+              color: Color(0XFFFEC3333),
+              text: 'On Hold',
+              onTap: () {
+                allonsiteProvider.setFilter('On Hold');
+
+                context.pop();
+              },
+            ),
+            Divider(
+              endIndent: 10,
+              indent: 10,
+            ),
+            buildFilterOption(
+              context: context,
+              icon: Icons.timelapse_rounded,
+              color: Color(0XFFCEA851),
+              text: 'Pending',
+              onTap: () {
+                allonsiteProvider.setFilter('Pending');
+
+                context.pop();
+              },
+            ),
+            Divider(
+              endIndent: 10,
+              indent: 10,
+            ),
+            buildFilterOption(
+              context: context,
+              icon: Icons.close_rounded,
+              color: Color(0xFF8F8F8F),
+              text: 'Cancelled',
+              onTap: () {
+                allonsiteProvider.setFilter('Cancelled');
+
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget buildFilterOption({
+    required BuildContext context,
+    required IconData icon,
+    required Color color,
+    required String text,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Row(
         children: [
-          GestureDetector(
-            onTap: () async {},
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
-                ),
-                Icon(
-                  Icons.calendar_month,
-                  color: Color(0xFFF3D3E8A),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'Search by Date',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
-            ),
-          ),
-          Divider(
-            endIndent: 10,
-            indent: 10,
-          ),
-          GestureDetector(
-            onTap: () {
-              Navigator.of(context).pop();
-            },
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
-                ),
-                Icon(
-                  Icons.check_circle_outlined,
-                  color: Color(0XFFF6AB26A),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'Completed',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
-            ),
-          ),
-          Divider(
-            endIndent: 10,
-            indent: 10,
-          ),
-          GestureDetector(
-            onTap: () {
-              Navigator.of(context).pop();
-            },
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
-                ),
-                Icon(
-                  Icons.back_hand_rounded,
-                  color: Color(0XFFFE57979),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'On Hold',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
-            ),
-          ),
-          Divider(
-            endIndent: 10,
-            indent: 10,
-          ),
-          GestureDetector(
-            onTap: () {
-              Navigator.of(context).pop();
-            },
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
-                ),
-                Icon(
-                  Icons.timelapse_rounded,
-                  color: Color(0XFFFFCEA851),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'Pending',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
-            ),
-          ),
-          Divider(
-            endIndent: 10,
-            indent: 10,
-          ),
-          GestureDetector(
-            onTap: () {
-              Navigator.of(context).pop();
-            },
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
-                ),
-                Icon(
-                  Icons.cancel_outlined,
-                  color: Color(0XFFF8F8F8F),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'Cancelled',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
-            ),
+          SizedBox(width: 10),
+          Icon(icon, color: color, size: 15),
+          SizedBox(width: 5),
+          Text(
+            text,
+            style: GoogleFonts.raleway(fontSize: 15, color: Color(0XFFF707070)),
           ),
         ],
       ),

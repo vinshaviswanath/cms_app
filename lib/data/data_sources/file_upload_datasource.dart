@@ -12,6 +12,7 @@ abstract class FileUploadDatsource {
     required String fileType,
     required int refId,
     required file,
+    required fileids,
   });
 }
 
@@ -26,6 +27,7 @@ class FileUploadDatsourceimpl implements FileUploadDatsource {
     required String fileType,
     required int refId,
     required file,
+    required fileids,
   }) async {
     try {
       print("Preparing to upload file: ${file.path}");
@@ -35,6 +37,7 @@ class FileUploadDatsourceimpl implements FileUploadDatsource {
         'RefID': refId,
         'file': await MultipartFile.fromFile(file.path,
             filename: file.path.split('/').last),
+        'FileLists': fileids
       });
       print("FormData prepared: $formData");
 

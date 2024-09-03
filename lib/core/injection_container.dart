@@ -14,10 +14,12 @@ import 'package:cms/data/data_sources/get_attendance_datasource.dart';
 import 'package:cms/data/data_sources/holidays_list_datasource.dart';
 import 'package:cms/data/data_sources/leave_balance_datasource.dart';
 import 'package:cms/data/data_sources/login_datasource.dart';
+import 'package:cms/data/data_sources/myscore_datasource.dart';
 import 'package:cms/data/data_sources/onsite_datasource.dart';
 import 'package:cms/data/data_sources/product_gallery_datasource.dart';
 import 'package:cms/data/data_sources/products_datasource.dart';
 import 'package:cms/data/data_sources/supportproduct_datasource.dart';
+import 'package:cms/data/data_sources/teamscore_datasource.dart';
 import 'package:cms/data/data_sources/token_refresh_datasource.dart';
 import 'package:cms/data/repositories/applied_leave_repository_impl.dart';
 import 'package:cms/data/repositories/apply_leave_repository_impl.dart';
@@ -32,9 +34,11 @@ import 'package:cms/data/repositories/fetch_support_repository_impl.dart';
 import 'package:cms/data/repositories/holidayslist_repository_impl.dart';
 import 'package:cms/data/repositories/leave_balance_repository_impl.dart';
 import 'package:cms/data/repositories/login_repository_impl.dart';
+import 'package:cms/data/repositories/myscore_repository_impl.dart';
 import 'package:cms/data/repositories/onsite_repository_impl.dart';
 import 'package:cms/data/repositories/product_gallery_repository_impl.dart';
 import 'package:cms/data/repositories/supportproduct_repository_impl.dart';
+import 'package:cms/data/repositories/teamscore_repository_impl.dart';
 import 'package:cms/data/repositories/tokenrefresh_repository_impl.dart';
 import 'package:cms/domain/repositories/applied_leaves_repository.dart';
 import 'package:cms/domain/repositories/apply_leave_repository.dart';
@@ -51,10 +55,12 @@ import 'package:cms/domain/repositories/get_attendance_repository.dart';
 import 'package:cms/domain/repositories/holidayslist_repository.dart';
 import 'package:cms/domain/repositories/leave_balance_repository.dart';
 import 'package:cms/domain/repositories/login_repository.dart';
+import 'package:cms/domain/repositories/myscore_repository.dart';
 import 'package:cms/domain/repositories/onsite_repository.dart';
 import 'package:cms/domain/repositories/product_gallery_repository.dart';
 import 'package:cms/domain/repositories/product_repository.dart';
 import 'package:cms/domain/repositories/supportproduct_repository.dart';
+import 'package:cms/domain/repositories/teamscore_repository.dart';
 import 'package:cms/domain/repositories/token_refresh_repository.dart';
 import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/logic/apply_leave_provider.dart';
@@ -73,6 +79,7 @@ import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/onsite_provider.dart';
 import 'package:cms/presentation/logic/product_gallery_provider.dart';
 import 'package:cms/presentation/logic/product_provider.dart';
+import 'package:cms/presentation/logic/score_provider.dart';
 import 'package:cms/presentation/logic/supportproduct_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:get_it/get_it.dart';
@@ -294,4 +301,23 @@ void prepareSL() {
 
   sl.registerLazySingleton<FileUploadProvider>(
       () => FileUploadProvider(repository: sl()));
+
+  sl.registerLazySingleton<MyScoreDatasource>(
+    () => MyScoreDatasourceImpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<MyScoreRepository>(
+      () => MyScoreRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<ScoreProvider>(
+      () => ScoreProvider(myScoreRepository: sl(), teamScoreRepository: sl()));
+
+  sl.registerLazySingleton<TeamScoreDatasource>(
+    () => TeamScoreDatasourceImpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<TeamScoreRepository>(
+      () => TeamScoreRepositoryImpl(sl()));
 }

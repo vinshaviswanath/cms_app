@@ -1,5 +1,5 @@
-import 'package:cms/presentation/views/create_support_screen/create_support.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class Supportwidget extends StatelessWidget {
@@ -57,12 +57,7 @@ class Supportwidget extends StatelessWidget {
               radius: 15,
               child: IconButton(
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CreateSupport(),
-                    ),
-                  );
+                  context.pushNamed("createsupport");
                 },
                 color: Colors.white,
                 icon: Icon(

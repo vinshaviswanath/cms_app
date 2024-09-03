@@ -1,6 +1,7 @@
 import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/models/data/attendancelist_data.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AttendanceListDetailpage extends StatelessWidget {
@@ -21,7 +22,7 @@ class AttendanceListDetailpage extends StatelessWidget {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            Navigator.pop(context);
+            context.pop();
           },
         ),
         title: Text(
@@ -46,7 +47,7 @@ class AttendanceListDetailpage extends StatelessWidget {
                     topLeft: Radius.circular(28),
                     topRight: Radius.circular(28)),
               ),
-              height: MediaQuery.of(context).size.height * 0.790,
+              height: MediaQuery.of(context).size.height * 0.730,
               width: double.infinity,
               child: Column(
                 children: [

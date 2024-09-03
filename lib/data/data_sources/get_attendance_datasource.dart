@@ -40,6 +40,7 @@ class GetAttendanceDatasourceImpl implements GetAttendanceDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
+        print("atte res${jsonResponse}");
         final GetAttendanceDtos getAttendanceDtos =
             GetAttendanceDtos.fromJson(jsonResponse['d']);
         return getAttendanceDtos;

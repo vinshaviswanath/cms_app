@@ -1,5 +1,5 @@
-import 'package:cms/presentation/views/product_type_screen/product_type.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class Leadwidget extends StatelessWidget {
@@ -57,12 +57,7 @@ class Leadwidget extends StatelessWidget {
               radius: 15,
               child: IconButton(
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ProductTypesPage(),
-                    ),
-                  );
+                  context.pushNamed("productypes");
                 },
                 color: Colors.white,
                 icon: Icon(

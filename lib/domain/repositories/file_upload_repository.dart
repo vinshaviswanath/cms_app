@@ -6,5 +6,6 @@ abstract class FileUploadRepository {
     required String fileType,
     required int refId,
     required file,
+    required fileids,
   });
 }

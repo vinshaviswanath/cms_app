@@ -13,7 +13,8 @@ class FetchLeadDatasourceimpl implements FetchLeadDatasource {
   final http.Client client;
   FetchLeadDatasourceimpl({required this.client});
 
-  Future<FetchLeadDtos?> fetchLeads(int page, int pageSize) async {
+  Future<FetchLeadDtos?> fetchLeads(int page, int pageSize,
+      {String filter = ''}) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
@@ -30,6 +31,7 @@ class FetchLeadDatasourceimpl implements FetchLeadDatasource {
         {'Key': 'UserID', 'Value': userId},
         {'Key': 'Page', 'Value': page.toString()},
         {'Key': 'PageSize', 'Value': pageSize.toString()},
+        {"Key": "StatusFilter", "Value": filter}
       ],
     });
 
@@ -38,6 +40,8 @@ class FetchLeadDatasourceimpl implements FetchLeadDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
+        print("lead response........${jsonResponse}");
+        print("lead req............${body}");
 
         final FetchLeadDtos fetchLeadDtos =
             FetchLeadDtos.fromJson(jsonResponse['d']);

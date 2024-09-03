@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/contants.dart';
-import '../create_Lead_screen/create_lead.dart';
 
 class ProductsPage extends StatefulWidget {
   final int productTypeId;
@@ -88,17 +87,12 @@ class _ProductsPageState extends State<ProductsPage> {
                           children: [
                             GestureDetector(
                               onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => CreateLead(
-                                      productTypeName: widget.productTypeName,
-                                      productName: product.productName!,
-                                      productTypeid: product.productTypeId!,
-                                      productid: product.Id!,
-                                    ),
-                                  ),
-                                );
+                                context.pushNamed("createlead", extra: {
+                                  'typename': widget.productTypeName,
+                                  'name': product.productName!,
+                                  'typeid': product.productTypeId!,
+                                  'id': product.Id!
+                                });
                               },
                               child: Row(
                                 children: [

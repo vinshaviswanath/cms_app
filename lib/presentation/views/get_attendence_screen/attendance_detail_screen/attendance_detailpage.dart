@@ -2,19 +2,26 @@ import 'package:animations/animations.dart';
 import 'package:cms/presentation/views/get_attendence_screen/attendance_detail_screen/info_dialogbox.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+
+import '../../../../data/models/data/getattendance_data.dart';
 
 class AttendanceDetailPage extends StatefulWidget {
   final String date;
   final String? checkIn;
   final String? checkOut;
   final String workingHours;
+  final bool? latein;
+  final bool? earlyout;
 
   AttendanceDetailPage({
     required this.date,
     this.checkIn,
     this.checkOut,
+    this.latein,
+    this.earlyout,
     required this.workingHours,
   });
 
@@ -24,6 +31,7 @@ class AttendanceDetailPage extends StatefulWidget {
 
 class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
   late String _currentDate;
+  GetAttendanceData? _attendance;
 
   @override
   void initState() {
@@ -31,62 +39,11 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
     _currentDate = widget.date;
   }
 
-  // void _changeDay(int days) {
-  //   setState(() {
-  //     DateTime parsedDate = DateFormat('dd-MMM-yyyy')
-  //         .parse(_currentDate); // Adjust date format to your actual format
-  //     DateTime newDate = parsedDate.add(Duration(days: days));
-  //     _currentDate = DateFormat('dd-MMM-yyyy').format(newDate);
-  //   });
-  // }
-
   String _formatDate(String date) {
     DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
     String day = DateFormat('EEE').format(dateTime).toUpperCase();
     String formattedDate = DateFormat('dd').format(dateTime);
     return '$formattedDate\n$day';
-  }
-
-  bool _isSaturday(String date) {
-    DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
-    return dateTime.weekday == DateTime.saturday;
-  }
-
-  bool _isEarlyCheckOut(String? checkOut, String date) {
-    if (checkOut == null || checkOut == '----------') {
-      return false;
-    }
-    final earlyCheckOutTime = _isSaturday(date)
-        ? DateFormat('hh:mma').parse('04:00PM')
-        : DateFormat('hh:mma').parse('05:30PM');
-    final checkOutTime = DateFormat('hh:mma').parse(checkOut.trim());
-    return checkOutTime.isBefore(earlyCheckOutTime);
-  }
-
-  bool _isLateCheckIn(String? checkIn) {
-    if (checkIn == null || checkIn == '----------') {
-      return false;
-    }
-    final lateCheckInTime = DateFormat('hh:mma').parse('09:10AM');
-    final checkInTime = DateFormat('hh:mma').parse(checkIn.trim());
-    return checkInTime.isAfter(lateCheckInTime);
-  }
-
-  bool _isIncompleteWorkingHours(String? workingHours, String date) {
-    if (workingHours == null || workingHours == '----------') {
-      return false;
-    }
-    try {
-      final timeFormat = DateFormat('hh\'h\' mm\'m\'');
-      final workingHoursTime = timeFormat.parse(workingHours.trim());
-      final minimumWorkingHoursTime = _isSaturday(date)
-          ? timeFormat.parse('07h 00m')
-          : timeFormat.parse('08h 30m');
-      return workingHoursTime.isBefore(minimumWorkingHoursTime);
-    } catch (e) {
-      print('Error checking incomplete working hours: $e');
-      return false;
-    }
   }
 
   @override
@@ -101,7 +58,7 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            Navigator.pop(context);
+            context.pop();
           },
         ),
         title: Row(
@@ -134,8 +91,8 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                       rootPage: FluidDialogPage(
                         alignment: Alignment.topRight,
                         builder: (context) => SizedBox(
-                          height: 192,
-                          width: 180,
+                          height: 190,
+                          width: 160,
                           child: AttendancedetailDialogbox(
                             date: _currentDate,
                           ),
@@ -178,14 +135,6 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // IconButton(
-                          //   icon: Icon(
-                          //     Icons.arrow_back_ios_outlined,
-                          //     color: Color(0xfff2F52A2),
-                          //   ),
-                          //   onPressed: () => _changeDay(-1),
-                          // ),
-                          // Spacer(),
                           Icon(
                             Icons.calendar_month_rounded,
                             size: 18,
@@ -202,14 +151,6 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                               fontSize: 15,
                             ),
                           ),
-                          // Spacer(),
-                          // IconButton(
-                          //   icon: Icon(
-                          //     Icons.arrow_forward_ios_outlined,
-                          //     color: Color(0xfff2F52A2),
-                          //   ),
-                          //   onPressed: () => _changeDay(1),
-                          // ),
                         ],
                       ),
                       SizedBox(
@@ -259,23 +200,22 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                               Row(
                                 children: [
                                   Icon(
-                                    _isLateCheckIn(widget.checkIn)
+                                    widget.latein!
                                         ? Icons.error
                                         : Icons
                                             .subdirectory_arrow_right_rounded,
-                                    color: _isLateCheckIn(widget.checkIn)
+                                    color: widget.latein!
                                         ? Color(0XFFFFFB760)
                                         : Color(0XFFF00AFEF),
                                   ),
                                   Text(
                                     widget.checkIn ?? "-----",
                                     style: TextStyle(
-                                      fontFamily: 'roboto',
-                                      color: _isLateCheckIn(widget.checkIn)
-                                          ? Colors.red
-                                          : Color(0XFFF73CC73),
-                                    ),
-                                  ),
+                                        fontFamily: 'roboto',
+                                        color: widget.latein!
+                                            ? Color(0xfffFF4949)
+                                            : Color(0xfff73CC73)),
+                                  )
                                 ],
                               ),
                             ],
@@ -292,24 +232,21 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                               Row(
                                 children: [
                                   Icon(
-                                    _isEarlyCheckOut(
-                                            widget.checkOut, widget.date)
+                                    widget.earlyout!
                                         ? Icons.error
-                                        : Icons.arrow_outward,
-                                    color: _isEarlyCheckOut(
-                                            widget.checkOut, widget.date)
+                                        : Icons
+                                            .subdirectory_arrow_right_rounded,
+                                    color: widget.earlyout!
                                         ? Color(0XFFFFFB760)
                                         : Color(0XFFF00AFEF),
                                   ),
                                   Text(
                                     widget.checkOut ?? "-----",
                                     style: TextStyle(
-                                      fontFamily: 'roboto',
-                                      color: _isEarlyCheckOut(
-                                              widget.checkOut, widget.date)
-                                          ? Colors.red
-                                          : Color(0XFFF73CC73),
-                                    ),
+                                        fontFamily: 'roboto',
+                                        color: widget.earlyout!
+                                            ? Color(0xfffFF4949)
+                                            : Color(0xfff73CC73)),
                                   ),
                                 ],
                               ),
@@ -328,22 +265,59 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                                 widget.workingHours,
                                 style: TextStyle(
                                   fontFamily: 'roboto',
-                                  color: _isIncompleteWorkingHours(
-                                          widget.workingHours, widget.date)
-                                      ? Colors.red
-                                      : Color(0XFFF73CC73),
+                                  color: Color(0xfff3D3E8A),
                                 ),
                               ),
                             ],
                           )
                         ],
                       ),
+                      SizedBox(
+                        height: 50,
+                      ),
+                      SizedBox(height: 50),
+                      if (widget.checkIn != null && widget.checkIn!.isNotEmpty)
+                        if (widget.latein != null) ...[
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                widget.latein!
+                                    ? "Hey! You are "
+                                    : "Great! You are ",
+                                style: GoogleFonts.raleway(
+                                  color: Color(0xfff2F52A2),
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                widget.latein! ? "Late " : "On-time!",
+                                style: GoogleFonts.raleway(
+                                  color: widget.latein!
+                                      ? Color(0xfffFF4949)
+                                      : Color(0xfff73CC73),
+                                  fontSize: 14,
+                                ),
+                              ),
+                              if (widget.latein!)
+                                Text(
+                                  "today!",
+                                  style: GoogleFonts.raleway(
+                                    color: Color(0xfff2F52A2),
+                                    fontSize: 14,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ] else
+                          SizedBox.shrink(),
                     ],
                   ),
                 ),
               ),
             ]),
           ),
+          //  BottomContainer()
         ],
       ),
     );

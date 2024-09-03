@@ -1,4 +1,5 @@
 import 'package:cms/data/models/applied_leaves_model.dart';
+import 'package:cms/data/models/data/applied_leaves_data.dart';
 import 'package:cms/domain/repositories/applied_leaves_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -9,19 +10,43 @@ class AppliedLeaveProvider with ChangeNotifier {
   AppliedLeaveProvider({required this.repository});
   AppliedLeavesDtos? _leaves;
   AppliedLeavesDtos? get leaves => _leaves;
+  String? _selectedStatus;
+  List<AppliedLeavesData> _appliedLeaves = [];
+  List<AppliedLeavesData> _filteredAppliedLeaves = [];
+  List<AppliedLeavesData> get filteredAppliedLeaves => _filteredAppliedLeaves;
 
   Future<AppliedLeavesDtos?> appliedleaves() async {
     try {
       final appliedleaves = await repository.appliedleaves();
       if (appliedleaves != null) {
+        _appliedLeaves = appliedleaves.data ?? [];
         appliedleaves.data?.sort((a, b) => DateFormat('dd-MMM-yyyy')
             .parse(b.leaveStartDate!)
             .compareTo(DateFormat('dd-MMM-yyyy').parse(a.leaveStartDate!)));
+
+        _applyFilter();
       }
       _leaves = appliedleaves;
       notifyListeners();
       return appliedleaves;
     } catch (e) {}
     return null;
+  }
+
+  void setSelectedStatus(String? status) {
+    _selectedStatus = status;
+    _applyFilter();
+  }
+
+  void _applyFilter() {
+    if (_selectedStatus == null || _selectedStatus!.isEmpty) {
+      _filteredAppliedLeaves = _appliedLeaves;
+    } else {
+      _filteredAppliedLeaves = _appliedLeaves
+          .where((leave) =>
+              leave.status?.toLowerCase() == _selectedStatus!.toLowerCase())
+          .toList();
+    }
+    notifyListeners();
   }
 }

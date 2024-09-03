@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-import '../fetch_allonsite.dart/fetch_allonsite.dart';
 
 class Onsitewidget extends StatelessWidget {
   const Onsitewidget({super.key});
@@ -47,12 +46,7 @@ class Onsitewidget extends StatelessWidget {
               radius: 15,
               child: IconButton(
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => FetchAllOnsite(),
-                    ),
-                  );
+                  context.pushNamed("fetchonsite");
                 },
                 color: Colors.white,
                 icon: Icon(

@@ -1,6 +1,5 @@
-import 'package:cms/presentation/views/get_attendence_screen/apply_leave_screen/apply_leave.dart';
-import 'package:cms/presentation/views/get_attendence_screen/attendace_approval_screen/attendance_approval_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class BottomContainer extends StatefulWidget {
@@ -35,12 +34,7 @@ class _BottomContainerState extends State<BottomContainer> {
                 height: height * 0.07,
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) => AttendanceApproval(
-                        leaveType: '',
-                        date: '',
-                      ),
-                    ));
+                    context.pushNamed("attendanceapproval");
                   },
                   child: Text(
                     'Mark Attendance',
@@ -53,9 +47,7 @@ class _BottomContainerState extends State<BottomContainer> {
                 height: height * 0.07,
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) => ApplyLeave(),
-                    ));
+                    context.pushNamed("applyleave");
                   },
                   child: Text(
                     'Apply Leave',

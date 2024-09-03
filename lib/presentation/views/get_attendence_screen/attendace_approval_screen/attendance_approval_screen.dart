@@ -121,7 +121,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                   );
                 },
                 icon: Icon(
-                  Icons.sort,
+                  Icons.tune_outlined,
                   size: Theme.of(context).iconTheme.copyWith(size: 18).size,
                   color: Color(0xfff2F52A2),
                 ),
@@ -154,6 +154,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                       width: width * 25,
                       height: 44,
                       child: DropdownButtonFormField<String>(
+                        borderRadius: BorderRadius.circular(15),
                         value: _selectedAttendanceType != ""
                             ? _selectedAttendanceType
                             : null,
@@ -243,7 +244,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                                             0XFFF2F52A2), // header background color
                                         onPrimary:
                                             Colors.white, // header text color
-                                        onSurface: Color(0xFFF98A6BE),
+                                        onSurface: Color(0xfff2F52A2),
                                       ),
                                       textButtonTheme: TextButtonThemeData(
                                         style: TextButton.styleFrom(),
@@ -348,6 +349,66 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                                   borderSide: BorderSide.none,
                                 ),
                               ),
+                              readOnly: true,
+                              onTap: () async {
+                                TimeOfDay? pickedTime = await showTimePicker(
+                                  context: context,
+                                  initialTime: TimeOfDay.now(),
+                                  builder: (context, child) {
+                                    return Theme(
+                                      data: ThemeData.light().copyWith(
+                                        primaryColor: Color(0xfff2F52A2),
+                                        timePickerTheme: TimePickerThemeData(
+                                          hourMinuteTextStyle: TextStyle(
+                                            fontSize: 24,
+                                            color: Color(0xfff2F52A2),
+                                          ),
+                                          dialHandColor: Color(0xfff2F52A2),
+                                          dialBackgroundColor: Colors
+                                              .white, // Background color of the dial
+                                          backgroundColor: Colors
+                                              .white, // Background color of the picker
+                                          dayPeriodTextColor:
+                                              Color(0xfff2F52A2),
+                                          hourMinuteTextColor:
+                                              Color(0xfff2F52A2),
+                                          helpTextStyle: TextStyle(
+                                            fontSize: 16,
+                                            color: Color(0xfff2F52A2),
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(15),
+                                          ),
+                                        ),
+                                        dialogTheme: DialogTheme(
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                          ),
+                                          backgroundColor: Colors
+                                              .white, // Background color of the dialog
+                                          contentTextStyle: TextStyle(
+                                            fontSize: 16,
+                                            color: Color(0xfff2F52A2),
+                                          ),
+                                        ),
+                                      ),
+                                      child: SizedBox(
+                                        height:
+                                            300, // Adjust the height of the dialog
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                );
+
+                                if (pickedTime != null) {
+                                  final formattedTime =
+                                      pickedTime.format(context);
+                                  _inTimeController.text = formattedTime;
+                                }
+                              },
                             ),
                           ),
                           SizedBox(
@@ -374,6 +435,66 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                                   borderSide: BorderSide.none,
                                 ),
                               ),
+                              readOnly: true,
+                              onTap: () async {
+                                TimeOfDay? pickedTime = await showTimePicker(
+                                  context: context,
+                                  initialTime: TimeOfDay.now(),
+                                  builder: (context, child) {
+                                    return Theme(
+                                      data: ThemeData.light().copyWith(
+                                        primaryColor: Color(0xfff2F52A2),
+                                        timePickerTheme: TimePickerThemeData(
+                                          hourMinuteTextStyle: TextStyle(
+                                            fontSize: 24,
+                                            color: Color(0xfff2F52A2),
+                                          ),
+                                          dialHandColor: Color(0xfff2F52A2),
+                                          dialBackgroundColor: Colors
+                                              .white, // Background color of the dial
+                                          backgroundColor: Colors
+                                              .white, // Background color of the picker
+                                          dayPeriodTextColor:
+                                              Color(0xfff2F52A2),
+                                          hourMinuteTextColor:
+                                              Color(0xfff2F52A2),
+                                          helpTextStyle: TextStyle(
+                                            fontSize: 16,
+                                            color: Color(0xfff2F52A2),
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(15),
+                                          ),
+                                        ),
+                                        dialogTheme: DialogTheme(
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(20),
+                                          ),
+                                          backgroundColor: Colors
+                                              .white, // Background color of the dialog
+                                          contentTextStyle: TextStyle(
+                                            fontSize: 16,
+                                            color: Color(0xfff2F52A2),
+                                          ),
+                                        ),
+                                      ),
+                                      child: SizedBox(
+                                        height:
+                                            300, // Adjust the height of the dialog
+                                        child: child,
+                                      ),
+                                    );
+                                  },
+                                );
+
+                                if (pickedTime != null) {
+                                  final formattedTime =
+                                      pickedTime.format(context);
+                                  _outTimeController.text = formattedTime;
+                                }
+                              },
                             ),
                           ),
                         ],

@@ -11,10 +11,15 @@ class FileUploadProvider extends ChangeNotifier {
     required String fileType,
     required int refId,
     required file,
+    required fileids,
   }) async {
     try {
       final response = await repository.uploadFile(
-          appName: appName, fileType: fileType, refId: refId, file: file);
+          appName: appName,
+          fileType: fileType,
+          refId: refId,
+          file: file,
+          fileids: fileids);
       notifyListeners();
       return response;
     } catch (e) {

@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/constants/contants.dart';
+import '../../../core/constants/contants.dart';
 
 class ProductGalleryList extends StatefulWidget {
   const ProductGalleryList({super.key});

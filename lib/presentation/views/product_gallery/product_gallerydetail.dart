@@ -5,9 +5,8 @@ import 'package:html/parser.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 
-import '../../../../core/constants/contants.dart';
+import '../../../core/constants/contants.dart';
 
 class ProductGalleryDetail extends StatefulWidget {
   final int productid;
@@ -20,7 +19,7 @@ class ProductGalleryDetail extends StatefulWidget {
 
 class _ProductGalleryDetailState extends State<ProductGalleryDetail> {
   WebViewController? webController;
-  YoutubePlayerController? _controller;
+  WebViewController? _videocontroller;
   bool videoExpand = false;
   bool brochureExpand = false;
 
@@ -49,11 +48,11 @@ class _ProductGalleryDetailState extends State<ProductGalleryDetail> {
           productDetail.data != null &&
           productDetail.data!.isNotEmpty) {
         final details = productDetail.data![0];
-        productDesc = details.productDesc ?? "";
+        final productDesc = details.productDesc;
         final videoUrl = details.productVideo!;
-        final videoId = extractVideoId(videoUrl);
+
         webView(productDesc!);
-        videoController(videoId);
+        webvideo(videoUrl);
       }
     } catch (e) {
       print('Error fetching product details: $e');
@@ -70,25 +69,20 @@ class _ProductGalleryDetailState extends State<ProductGalleryDetail> {
       ..loadHtmlString(html);
   }
 
-  void videoController(String videoId) {
-    _controller = YoutubePlayerController(
-      initialVideoId: videoId,
-      flags: YoutubePlayerFlags(
-        autoPlay: true,
-        controlsVisibleAtStart: true,
-        mute: false,
-      ),
-    );
-  }
-
-  String extractVideoId(String url) {
-    final regex = RegExp(r'embed\/([a-zA-Z0-9_-]+)');
-    final match = regex.firstMatch(url);
-    return match?.group(1) ?? '';
+  void webvideo(String videoUrl) {
+    final html =
+        "<html><head> <meta name='viewport' content='width=device-width, initial-scale=1.0'></head><body>" +
+            "<iframe width = '100%' height ='100%' src='" +
+            videoUrl +
+            "'></iframe>"
+                "</body></html>";
+    ;
+    _videocontroller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..loadHtmlString(html);
   }
 
   Future<void> shareOnWhatsApp(String description) async {
-    // Parse the HTML content
     final document = parse(description);
     final plainText = parse(document.body!.text).documentElement!.text;
 
@@ -166,20 +160,20 @@ class _ProductGalleryDetailState extends State<ProductGalleryDetail> {
                                   child: Column(
                                     children: [
                                       SizedBox(
-                                        height: 78,
+                                        height: 55,
                                       ),
                                       Container(
                                           width: MediaQuery.of(context)
                                                   .size
                                                   .width *
-                                              0.75,
+                                              0.80,
                                           height: MediaQuery.of(context)
                                                   .size
                                                   .height *
-                                              0.18,
-                                          child: _controller != null
-                                              ? YoutubePlayer(
-                                                  controller: _controller!,
+                                              0.22,
+                                          child: _videocontroller != null
+                                              ? WebViewWidget(
+                                                  controller: _videocontroller!,
                                                 )
                                               : SizedBox()),
                                     ],

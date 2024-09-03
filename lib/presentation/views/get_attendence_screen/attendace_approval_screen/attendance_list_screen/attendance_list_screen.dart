@@ -1,8 +1,8 @@
 import 'package:animations/animations.dart';
-import 'package:cms/presentation/views/get_attendence_screen/attendace_approval_screen/attendance_list_screen/attendance_list_detailpage.dart';
 import 'package:cms/presentation/views/get_attendence_screen/attendace_approval_screen/attendance_list_screen/info_dialogBox.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +17,7 @@ class AttendanceListPage extends StatefulWidget {
 }
 
 class _AttendanceListPageState extends State<AttendanceListPage> {
+  String? _currentStatusFilter;
   @override
   void initState() {
     super.initState();
@@ -36,6 +37,7 @@ class _AttendanceListPageState extends State<AttendanceListPage> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
+    final attendancelistprovider = Provider.of<AttendanceListProvider>(context);
     Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
@@ -74,9 +76,16 @@ class _AttendanceListPageState extends State<AttendanceListPage> {
                     rootPage: FluidDialogPage(
                       alignment: Alignment.topRight,
                       builder: (context) => SizedBox(
-                        height: 119,
-                        width: 199,
-                        child: AttendanceListDialogbox(),
+                        height: 80,
+                        width: 150,
+                        child: AttendanceListDialogbox(
+                          onFilterSelected: (status) {
+                            setState(() {
+                              _currentStatusFilter = status;
+                              attendancelistprovider.setSelectedStatus(status);
+                            });
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -103,189 +112,263 @@ class _AttendanceListPageState extends State<AttendanceListPage> {
         centerTitle: true,
         elevation: 0,
       ),
-      body: Stack(
+      body: Column(
         children: [
-          Container(
-            height: double.infinity,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(28),
-                topRight: Radius.circular(28),
+          if (_currentStatusFilter != null)
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  _currentStatusFilter = null;
+                  attendancelistprovider.setSelectedStatus(null);
+                });
+              },
+              child: IntrinsicWidth(
+                child: Container(
+                  height: 30,
+                  decoration: BoxDecoration(
+                      color: Color(0xfff2F52A2),
+                      borderRadius: BorderRadius.circular(32)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          ' $_currentStatusFilter',
+                          style: GoogleFonts.raleway(
+                              color: Colors.white, fontSize: 12),
+                        ),
+                        SizedBox(
+                          width: 5,
+                        ),
+                        CircleAvatar(
+                          backgroundColor: Color(0xfff00AFEF),
+                          radius: 7,
+                          child: Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 10,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-            child: Consumer<AttendanceListProvider>(
-                builder: (context, attendancelistprovder, child) {
-              final attendanceLists =
-                  attendancelistprovder.attendanceList?.data;
-              if (attendanceLists != null) {
-                return ListView.builder(
-                  itemCount: attendanceLists.length,
-                  itemBuilder: (context, index) {
-                    final attendancelistdata = attendanceLists[index];
+          SizedBox(
+            height: 10,
+          ),
+          Expanded(
+            child: Stack(
+              children: [
+                Container(
+                  height: double.infinity,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(28),
+                      topRight: Radius.circular(28),
+                    ),
+                  ),
+                  child: Consumer<AttendanceListProvider>(
+                      builder: (context, attendancelistprovder, child) {
+                    final attendanceLists =
+                        attendancelistprovder.filteredAttendancelist;
 
-                    return Padding(
-                      padding: const EdgeInsets.only(left: 23),
-                      child: Column(
-                        children: [
-                          GestureDetector(
-                            onTap: () {},
-                            child: Row(
+                    print("list atte/${attendanceLists}");
+
+                    print("list atte.........../${attendanceLists.length}");
+                    if (attendanceLists.isNotEmpty) {
+                      return ListView.builder(
+                        itemCount: attendanceLists.length,
+                        itemBuilder: (context, index) {
+                          final attendancelistdata = attendanceLists[index];
+
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 23),
+                            child: Column(
                               children: [
-                                Container(
-                                  width: 55,
-                                  height: 55,
-                                  decoration: BoxDecoration(
-                                    color: containerColors[
-                                        index % containerColors.length],
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                  child: Center(
-                                    child: Text.rich(TextSpan(children: [
-                                      TextSpan(
-                                        text: _formatDate(
-                                                attendancelistdata.date!)
-                                            .split('\n')[0],
-                                        // Date part
-                                        style: TextStyle(
-                                          fontSize: 24,
-                                          fontFamily: 'roboto',
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                          height: 1.0,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: '\n',
-                                        style: TextStyle(
-                                            height:
-                                                0.8), // New line between date and day
-                                      ),
-                                      TextSpan(
-                                        text: _formatDate(
-                                                attendancelistdata.date!)
-                                            .split('\n')[1], // Day part
-                                        style: GoogleFonts.raleway(
-                                          fontSize: 12,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ])),
-                                  ),
-                                ),
-                                SizedBox(width: 8),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                GestureDetector(
+                                  onTap: () {},
+                                  child: Row(
                                     children: [
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              attendancelistdata.remark!,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                                right: 15, top: 5),
-                                            child: GestureDetector(
-                                              onTap: () {
-                                                Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                        builder: (context) =>
-                                                            AttendanceListDetailpage(
-                                                              leavedetail:
-                                                                  attendancelistdata,
-                                                            )));
-                                              },
-                                              child: CircleAvatar(
-                                                backgroundColor:
-                                                    Color(0xFFFD1D1D1),
-                                                radius: 12,
-                                                child: Icon(
-                                                  Icons.arrow_forward_ios,
-                                                  color: Theme.of(context)
-                                                      .iconTheme
-                                                      .copyWith(
-                                                          color: Colors.white)
-                                                      .color,
-                                                ),
+                                      Container(
+                                        width: 55,
+                                        height: 55,
+                                        decoration: BoxDecoration(
+                                          color: containerColors[
+                                              index % containerColors.length],
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                        ),
+                                        child: Center(
+                                          child: Text.rich(TextSpan(children: [
+                                            TextSpan(
+                                              text: _formatDate(
+                                                      attendancelistdata.date!)
+                                                  .split('\n')[0],
+                                              // Date part
+                                              style: TextStyle(
+                                                fontSize: 24,
+                                                fontFamily: 'roboto',
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.bold,
+                                                height: 1.0,
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                            TextSpan(
+                                              text: '\n',
+                                              style: TextStyle(
+                                                  height:
+                                                      0.8), // New line between date and day
+                                            ),
+                                            TextSpan(
+                                              text: _formatDate(
+                                                      attendancelistdata.date!)
+                                                  .split('\n')[1], // Day part
+                                              style: GoogleFonts.raleway(
+                                                fontSize: 12,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ])),
+                                        ),
                                       ),
-                                      Text(
-                                        'Attendance Type:${attendancelistdata.requestType}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall,
-                                      ),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            'Status: ',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall,
-                                          ),
-                                          Container(
-                                            height: 18,
-                                            width: 68,
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  statusDisplay.getStatusColor(
-                                                      attendancelistdata
-                                                          .status),
-                                              borderRadius:
-                                                  BorderRadius.circular(9),
-                                              border: Border.all(
-                                                color: statusDisplay
-                                                    .getStatusBorderColor(
-                                                        attendancelistdata
-                                                            .status),
-                                              ),
-                                            ),
-                                            child: Center(
-                                              child: Text(
-                                                '${attendancelistdata.status}',
-                                                style: TextStyle(
-                                                  color: Color(0xFFF7B7B7B),
-                                                  fontSize: 11,
+                                      SizedBox(width: 8),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Flexible(
+                                                  child: Text(
+                                                    attendancelistdata.remark!,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
                                                 ),
-                                              ),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          right: 15, top: 5),
+                                                  child: GestureDetector(
+                                                    onTap: () {
+                                                      context.pushNamed(
+                                                          "attendancelistdetail",
+                                                          extra: {
+                                                            'attendancelistdetail':
+                                                                attendancelistdata
+                                                          });
+                                                    },
+                                                    child: CircleAvatar(
+                                                      backgroundColor:
+                                                          Color(0xFFFD1D1D1),
+                                                      radius: 12,
+                                                      child: Icon(
+                                                        Icons.arrow_forward_ios,
+                                                        color: Theme.of(context)
+                                                            .iconTheme
+                                                            .copyWith(
+                                                                color: Colors
+                                                                    .white)
+                                                            .color,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                          ),
-                                        ],
+                                            Text(
+                                              'Attendance Type:${attendancelistdata.requestType}',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall,
+                                            ),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  'Status: ',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .bodySmall,
+                                                ),
+                                                Container(
+                                                  height: 18,
+                                                  width: 68,
+                                                  decoration: BoxDecoration(
+                                                    color: statusDisplay
+                                                        .getStatusColor(
+                                                            attendancelistdata
+                                                                .status),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            9),
+                                                    border: Border.all(
+                                                      color: statusDisplay
+                                                          .getStatusBorderColor(
+                                                              attendancelistdata
+                                                                  .status),
+                                                    ),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text(
+                                                      '${attendancelistdata.status}',
+                                                      style: TextStyle(
+                                                        color:
+                                                            Color(0xFFF7B7B7B),
+                                                        fontSize: 11,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
+                                Divider(
+                                  indent: 10,
+                                  endIndent: 10,
+                                  color: Color(0xFFFD1D1D1),
+                                ),
                               ],
                             ),
+                          );
+                        },
+                      );
+                    }
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                            height: 150,
+                            width: 150,
+                            child: Image.asset("assets/images/9264822.jpg")),
+                        Text(
+                          'No result found..',
+                          style: GoogleFonts.raleway(
+                            fontSize: 10,
+                            color: Color(0xFF3D3E8A),
                           ),
-                          Divider(
-                            indent: 10,
-                            endIndent: 10,
-                            color: Color(0xFFFD1D1D1),
-                          ),
-                        ],
-                      ),
+                        ),
+                      ],
                     );
-                  },
-                );
-              }
-              return Center(
-                child: CircularProgressIndicator(),
-              );
-            }),
+                  }),
+                ),
+                //        ),
+              ],
+            ),
           ),
-          //        ),
         ],
       ),
     );

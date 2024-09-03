@@ -1,3 +1,4 @@
+import 'package:cms/data/data_sources/response.dart';
 import 'package:cms/domain/repositories/login_repository.dart';
 import 'package:cms/domain/request/login_request.dart';
 import 'package:flutter/material.dart';
@@ -15,13 +16,28 @@ class LoginProvider extends ChangeNotifier {
   Future<bool?> login(LoginRequest loginRequest) async {
     try {
       final response = await repository.login(loginRequest);
-      _serverMsg = response!.message;
+      if (response == null) {
+        _serverMsg = "No response from the server.";
+        notifyListeners();
+        return null;
+      }
+
+      _serverMsg = response.message;
       notifyListeners();
+
       return response.status == 1;
-    } catch (e) {
+    } on NoInternetException catch (e) {
+      _serverMsg = e.message;
+      notifyListeners();
       print("error login user");
+      throw (e);
+    } catch (e) {
+      // Handle any other exceptions
+      _serverMsg = "An unexpected error occurred.";
+      notifyListeners();
+      print("Unexpected error: $e");
+      return null;
     }
-    return null;
   }
 
   Future<bool?> loginWithPin() async {

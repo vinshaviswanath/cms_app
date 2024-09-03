@@ -5,8 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../products_screen.dart/products.dart';
-
 class ProductTypesPage extends StatefulWidget {
   @override
   State<ProductTypesPage> createState() => _ProductTypesPageState();
@@ -80,16 +78,10 @@ class _ProductTypesPageState extends State<ProductTypesPage> {
                           children: [
                             GestureDetector(
                               onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => ProductsPage(
-                                      productTypeId: product.Id!,
-                                      productTypeName:
-                                          product.productType ?? '',
-                                    ),
-                                  ),
-                                );
+                                context.pushNamed("products", extra: {
+                                  'id': product.Id!,
+                                  'name': product.productType ?? ""
+                                });
                               },
                               child: Row(
                                 children: [

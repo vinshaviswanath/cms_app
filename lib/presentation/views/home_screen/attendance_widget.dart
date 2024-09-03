@@ -1,5 +1,5 @@
-import 'package:cms/presentation/views/get_attendence_screen/attendance.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class Attendancewidget extends StatelessWidget {
@@ -46,12 +46,7 @@ class Attendancewidget extends StatelessWidget {
               radius: 15,
               child: IconButton(
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => AttendancePage(),
-                    ),
-                  );
+                  context.pushNamed("attendance");
                 },
                 color: Colors.white,
                 icon: Icon(

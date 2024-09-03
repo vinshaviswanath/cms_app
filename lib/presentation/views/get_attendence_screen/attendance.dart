@@ -1,25 +1,22 @@
 import 'dart:core';
 
-import 'package:animations/animations.dart';
 import 'package:cms/data/models/attendance_list_model.dart';
 import 'package:cms/data/models/holidays_list_model.dart';
-import 'package:cms/presentation/logic/attendance_list_propvider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/views/get_attendence_screen/bottom_container.dart';
 import 'package:cms/presentation/views/get_attendence_screen/colourcontainers.dart';
-import 'package:cms/presentation/views/get_attendence_screen/holidays/holidays_list.dart';
-import 'package:cms/presentation/views/get_attendence_screen/info_dialogbox.dart';
-import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/models/getattendance_model.dart';
 import '../../logic/get_attendance_provider.dart';
-import 'attendance_detail_screen/attendance_detailpage.dart';
 
 class AttendancePage extends StatefulWidget {
+  const AttendancePage({super.key});
   @override
   _AttendancePageState createState() => _AttendancePageState();
 }
@@ -33,12 +30,19 @@ class _AttendancePageState extends State<AttendancePage> {
   String? _error;
 
   DateTime _selectedMonth = DateTime.now();
+  final ScrollController _scrollController = ScrollController();
+  bool _isBottomContainerVisible = true;
 
   @override
   void initState() {
     super.initState();
-
-    Provider.of<GetAttendanceProvider>(context, listen: false);
+    final firstDayOfMonth =
+        DateTime(_selectedMonth.year, _selectedMonth.month, 1);
+    final lastDayOfMonth =
+        DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
+    Provider.of<GetAttendanceProvider>(context, listen: false).fetchAttendance(
+        DateFormat('yyyy-MM-dd').format(firstDayOfMonth),
+        DateFormat('yyyy-MM-dd').format(lastDayOfMonth));
     Provider.of<HolidaysListProvider>(context, listen: false)
         .fetchHolidays()
         .then((publicholidays) {
@@ -47,15 +51,28 @@ class _AttendancePageState extends State<AttendancePage> {
       });
     });
 
-    Provider.of<AttendanceListProvider>(context, listen: false)
-        .attendancelist()
-        .then((saturdayoffs) {
-      setState(() {
-        _attendanceListDtos = saturdayoffs;
-      });
-    });
-
     _fetchAttendance();
+    _scrollController.addListener(() {
+      if (_scrollController.hasClients) {
+        if (_scrollController.position.userScrollDirection ==
+            ScrollDirection.forward) {
+          setState(() {
+            _isBottomContainerVisible = true;
+          });
+        } else if (_scrollController.position.userScrollDirection ==
+            ScrollDirection.reverse) {
+          setState(() {
+            _isBottomContainerVisible = false;
+          });
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   Future<void> _fetchAttendance() async {
@@ -201,61 +218,12 @@ class _AttendancePageState extends State<AttendancePage> {
     }
   }
 
-  bool _isLateCheckIn(String? checkIn) {
-    if (checkIn == null || checkIn == '----------') {
-      return false;
-    }
-    final lateCheckInTime = DateFormat('hh:mma').parse('09:10AM');
-    final checkInTime = DateFormat('hh:mma').parse(checkIn.trim());
-    return checkInTime.isAfter(lateCheckInTime);
-  }
-
-  bool _isSaturday(String date) {
-    DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
-    return dateTime.weekday == DateTime.saturday;
-  }
-
-  bool _isEarlyCheckOut(String? checkOut, String date) {
-    if (checkOut == null || checkOut == '----------') {
-      return false;
-    }
-    final earlyCheckOutTime = _isSaturday(date)
-        ? DateFormat('hh:mma').parse('04:00PM')
-        : DateFormat('hh:mma').parse('05:30PM');
-    final checkOutTime = DateFormat('hh:mma').parse(checkOut.trim());
-    return checkOutTime.isBefore(earlyCheckOutTime);
-  }
-
-  bool _isIncompleteWorkingHours(String? workingHours, String date) {
-    if (workingHours == null || workingHours == '----------') {
-      return false;
-    }
-    try {
-      final timeFormat = DateFormat('hh\'h\' mm\'m\'');
-      final workingHoursTime = timeFormat.parse(workingHours.trim());
-      final minimumWorkingHoursTime = _isSaturday(date)
-          ? timeFormat.parse('07h 00m')
-          : timeFormat.parse('08h 30m');
-      return workingHoursTime.isBefore(minimumWorkingHoursTime);
-    } catch (e) {
-      print('Error checking incomplete working hours: $e');
-      return false;
-    }
-  }
-
-  bool _isToday(String date) {
-    DateTime dateTime = DateFormat('dd-MMM-yyyy').parse(date);
-    DateTime today = DateTime.now();
-    print("today.............${today}");
-    return dateTime.year == today.year &&
-        dateTime.month == today.month &&
-        dateTime.day == today.day;
-  }
-
   @override
   Widget build(BuildContext context) {
     final daysOfMonth = _generateDaysOfMonth();
     final mergedData = _mergeAttendanceData(daysOfMonth);
+    final weekend = Provider.of<GetAttendanceProvider>(context);
+    final absent = Provider.of<GetAttendanceProvider>(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -265,9 +233,6 @@ class _AttendancePageState extends State<AttendancePage> {
           children: [
             Align(
               alignment: Alignment.center,
-            ),
-            SizedBox(
-              width: 20,
             ),
             Text(
               'Attendance',
@@ -287,52 +252,13 @@ class _AttendancePageState extends State<AttendancePage> {
               ),
               child: IconButton(
                   onPressed: () {
-                    Navigator.of(context).push(MaterialPageRoute(
-                      builder: (context) => HolidaysPage(),
-                    ));
+                    context.pushNamed("holidays");
                   },
                   icon: Icon(
                     Icons.tour,
                     size: Theme.of(context).iconTheme.copyWith(size: 18).size,
                     color: Color(0xfff2F52A2),
                   )),
-            ),
-            SizedBox(
-              width: 5,
-            ),
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: Colors.white,
-              ),
-              child: IconButton(
-                onPressed: () {
-                  showModal(
-                    context: context,
-                    builder: (context) => FluidDialog(
-                      defaultDecoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8.0),
-                      ),
-                      rootPage: FluidDialogPage(
-                        alignment: Alignment.topRight,
-                        builder: (context) => SizedBox(
-                          height: 301,
-                          width: 175,
-                          child: AttendanceDialogbox(),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-                icon: Icon(
-                  Icons.sort,
-                  size: Theme.of(context).iconTheme.copyWith(size: 18).size,
-                  color: Color(0xfff2F52A2),
-                ),
-              ),
             ),
           ],
         ),
@@ -363,12 +289,18 @@ class _AttendancePageState extends State<AttendancePage> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             IconButton(
-                              icon: Icon(
-                                Icons.arrow_back_ios_outlined,
-                                color: Color(0xfff2F52A2),
-                              ),
-                              onPressed: () => _changeMonth(-1),
-                            ),
+                                icon: Icon(
+                                  Icons.arrow_back_ios_outlined,
+                                  color: Color(0xfff2F52A2),
+                                ),
+                                onPressed: () {
+                                  _changeMonth(-1);
+
+                                  weekend.countSundaysInMonth(_selectedMonth);
+                                  absent.calculateAbsentDays(_selectedMonth);
+                                  print(
+                                      "-----------------------$_selectedMonth");
+                                }),
                             Spacer(),
                             Icon(
                               Icons.calendar_month_rounded,
@@ -388,12 +320,18 @@ class _AttendancePageState extends State<AttendancePage> {
                             ),
                             Spacer(),
                             IconButton(
-                              icon: Icon(
-                                Icons.arrow_forward_ios_outlined,
-                                color: Color(0xfff2F52A2),
-                              ),
-                              onPressed: () => _changeMonth(1),
-                            ),
+                                icon: Icon(
+                                  Icons.arrow_forward_ios_outlined,
+                                  color: Color(0xfff2F52A2),
+                                ),
+                                onPressed: () {
+                                  _changeMonth(1);
+
+                                  weekend.countSundaysInMonth(_selectedMonth);
+                                  absent.calculateAbsentDays(_selectedMonth);
+                                  print(
+                                      "-----------------------$_selectedMonth");
+                                }),
                           ],
                         ),
                         Padding(
@@ -426,6 +364,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                 : mergedData.isNotEmpty
                                     ? Expanded(
                                         child: ListView.builder(
+                                          controller: _scrollController,
                                           itemCount: mergedData.length,
                                           itemBuilder: (context, index) {
                                             final day = mergedData[index];
@@ -437,50 +376,10 @@ class _AttendancePageState extends State<AttendancePage> {
                                                 _calculateWorkingHours(
                                                     checkIn, checkOut);
 
-                                            bool isLateCheckIn =
-                                                _isLateCheckIn(checkIn);
-
-                                            bool isEarlyCheckOut =
-                                                _isEarlyCheckOut(
-                                                    checkOut, date);
-
-                                            final isIncompleteWorkingHours =
-                                                _isIncompleteWorkingHours(
-                                                    workingHours, date);
                                             final isHoliday =
                                                 day['isHoliday'] == 'Holiday';
                                             final isSunday =
                                                 day['isHoliday'] == 'Sunday';
-                                            final issaturdayoff =
-                                                day['Saturday Off'] ==
-                                                    'Saturday Off';
-                                            if (issaturdayoff) {
-                                              return Padding(
-                                                padding: const EdgeInsets.only(
-                                                    top: 5),
-                                                child: Container(
-                                                  width: double.infinity,
-                                                  height: 44,
-                                                  decoration: BoxDecoration(
-                                                    color: Color.fromARGB(
-                                                        255, 47, 47, 45),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            11),
-                                                  ),
-                                                  // Yellow container
-                                                  child: Center(
-                                                    child: Text(
-                                                      " ${_formatDay(date)} Saturdayoff",
-                                                      style: TextStyle(
-                                                          fontFamily: 'courier',
-                                                          fontWeight:
-                                                              FontWeight.bold),
-                                                    ),
-                                                  ),
-                                                ),
-                                              );
-                                            }
 
                                             if (isSunday) {
                                               return Padding(
@@ -533,22 +432,25 @@ class _AttendancePageState extends State<AttendancePage> {
                                                 ),
                                               );
                                             }
-
                                             return GestureDetector(
                                               onTap: () {
-                                                Navigator.push(
-                                                  context,
-                                                  MaterialPageRoute(
-                                                    builder: (context) =>
-                                                        AttendanceDetailPage(
-                                                      date: date,
-                                                      checkIn: checkIn,
-                                                      checkOut: checkOut,
-                                                      workingHours:
-                                                          workingHours,
-                                                    ),
-                                                  ),
-                                                );
+                                                context.pushNamed(
+                                                    "attendancedetail",
+                                                    extra: {
+                                                      'date': date,
+                                                      'checkin': checkIn,
+                                                      'checkout': checkOut,
+                                                      'wrknghrs': workingHours,
+                                                      'LateIn': _attendanceDtos!
+                                                          .data![index]
+                                                          .LateIn!
+                                                          .isNotEmpty,
+                                                      'earlyout':
+                                                          _attendanceDtos!
+                                                              .data![index]
+                                                              .EarlyOut!
+                                                              .isNotEmpty
+                                                    });
                                               },
                                               child: Padding(
                                                 padding:
@@ -585,26 +487,38 @@ class _AttendancePageState extends State<AttendancePage> {
                                                       Row(
                                                         children: [
                                                           Icon(
-                                                            isLateCheckIn
+                                                            _attendanceDtos!
+                                                                    .data![
+                                                                        index]
+                                                                    .LateIn!
+                                                                    .isNotEmpty
                                                                 ? Icons.error
                                                                 : Icons
                                                                     .subdirectory_arrow_right_rounded,
-                                                            color: isLateCheckIn
+                                                            color: _attendanceDtos!
+                                                                    .data![
+                                                                        index]
+                                                                    .LateIn!
+                                                                    .isNotEmpty
                                                                 ? Color(
                                                                     0XFFFFFB760)
                                                                 : Color(
                                                                     0XFFF00AFEF),
                                                           ),
                                                           Text(
-                                                            '${_formatTime(checkIn)}',
+                                                            '${_formatTime(checkIn)}  ',
                                                             style: TextStyle(
                                                               fontFamily:
                                                                   'roboto',
-                                                              color: isLateCheckIn
+                                                              color: _attendanceDtos!
+                                                                      .data![
+                                                                          index]
+                                                                      .LateIn!
+                                                                      .isNotEmpty
                                                                   ? Color(
-                                                                      0XFFFFF4949)
+                                                                      0xfffFF4949)
                                                                   : Color(
-                                                                      0XFFF73CC73),
+                                                                      0xfff73CC73),
                                                             ),
                                                           ),
                                                         ],
@@ -612,27 +526,38 @@ class _AttendancePageState extends State<AttendancePage> {
                                                       Row(
                                                         children: [
                                                           Icon(
-                                                            isEarlyCheckOut
+                                                            _attendanceDtos!
+                                                                    .data![
+                                                                        index]
+                                                                    .EarlyOut!
+                                                                    .isNotEmpty
                                                                 ? Icons.error
                                                                 : Icons
                                                                     .arrow_outward,
-                                                            color: isEarlyCheckOut
+                                                            color: _attendanceDtos!
+                                                                    .data![
+                                                                        index]
+                                                                    .EarlyOut!
+                                                                    .isNotEmpty
                                                                 ? Color(
                                                                     0XFFFFFB760)
                                                                 : Color(
                                                                     0XFFF00AFEF),
                                                           ),
                                                           Text(
-                                                            '${_formatTime(checkOut)}',
+                                                            '${_formatTime(checkOut)}  ',
                                                             style: TextStyle(
-                                                              fontFamily:
-                                                                  'roboto',
-                                                              color: isEarlyCheckOut
-                                                                  ? Color(
-                                                                      0XFFFFF4949)
-                                                                  : Color(
-                                                                      0XFFF73CC73),
-                                                            ),
+                                                                fontFamily:
+                                                                    'roboto',
+                                                                color: _attendanceDtos!
+                                                                        .data![
+                                                                            index]
+                                                                        .EarlyOut!
+                                                                        .isNotEmpty
+                                                                    ? Color(
+                                                                        0xfffFF4949)
+                                                                    : Color(
+                                                                        0xfff73CC73)),
                                                           ),
                                                         ],
                                                       ),
@@ -643,10 +568,6 @@ class _AttendancePageState extends State<AttendancePage> {
                                                             style: TextStyle(
                                                               fontFamily:
                                                                   'roboto',
-                                                              color: isIncompleteWorkingHours
-                                                                  ? Colors.red
-                                                                  : Color(
-                                                                      0XFFF73CC73),
                                                             ),
                                                           ),
                                                           SizedBox(
@@ -674,7 +595,11 @@ class _AttendancePageState extends State<AttendancePage> {
                     ),
                   ),
                 ),
-                BottomContainer(),
+                if (_isBottomContainerVisible)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: BottomContainer(),
+                  ),
               ],
             ),
           ),

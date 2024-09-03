@@ -14,7 +14,6 @@ import 'package:provider/provider.dart';
 import '../../../data/models/fileupload_model.dart';
 import '../../logic/flile_upload_provider.dart';
 
-// ignore: must_be_immutable
 class CreateLead extends StatefulWidget {
   String productTypeName;
   String productName;
@@ -43,11 +42,6 @@ class _CreateLeadState extends State<CreateLead> {
   bool _isLoading = false;
   List<File> selectedFiles = [];
   List<double> uploadPercentages = [];
-
-  @override
-  void initState() {
-    super.initState();
-  }
 
   Future<void> _pickFile() async {
     try {
@@ -81,7 +75,7 @@ class _CreateLeadState extends State<CreateLead> {
     }
   }
 
-  Future<void> _uploadFile(File file) async {
+  Future<void> _uploadFiles(List<File> files) async {
     final fileUploadProvider =
         Provider.of<FileUploadProvider>(context, listen: false);
     setState(() {
@@ -89,31 +83,38 @@ class _CreateLeadState extends State<CreateLead> {
     });
 
     try {
-      FileuploadDtos? response = await fileUploadProvider.uploadFile(
-        appName: 'CMSApp',
-        fileType: 'Lead',
-        refId: widget.productid,
-        file: file,
-      );
+      List<int> uploadedFileIds = [];
+      for (File file in files) {
+        print("File path: ${file.path}");
+        FileuploadDtos? response = await fileUploadProvider.uploadFile(
+            appName: 'CMS',
+            fileType: 'Lead',
+            refId: widget.productid,
+            file: file,
+            fileids: uploadedFileIds);
 
-      if (response != null) {
-        setState(() {
-          int index = selectedFiles.indexOf(file);
-          uploadPercentages[index] = 1.0;
-        });
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content:
-                Text("Failed to upload file: ${file.path.split('/').last}"),
-          ),
-        );
+        if (response != null && response.id != null) {
+          uploadedFileIds.add(response.id!);
+          print("uploaded fileids..........${uploadedFileIds}");
+          setState(() {
+            int index = selectedFiles.indexOf(file);
+            uploadPercentages[index] = 1.0;
+          });
+          print("Successfully uploaded file with ID: ${response.id}");
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content:
+                  Text("Failed to upload file: ${file.path.split('/').last}"),
+            ),
+          );
+        }
       }
     } catch (e) {
-      print("Error uploading file: $e");
+      print("Error uploading files: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text("Error uploading file: ${file.path.split('/').last}"),
+          content: Text("Error uploading files."),
         ),
       );
     } finally {
@@ -125,6 +126,7 @@ class _CreateLeadState extends State<CreateLead> {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: Color(0xFFF2F5FC),
       appBar: AppBar(
@@ -179,7 +181,7 @@ class _CreateLeadState extends State<CreateLead> {
                     fontSize: 12,
                     color: Color(0Xfff00AFEF),
                   ),
-                )
+                ),
               ],
             ),
           ],
@@ -205,7 +207,7 @@ class _CreateLeadState extends State<CreateLead> {
                 child: Column(
                   children: [
                     SizedBox(
-                      width: 344,
+                      width: width * 25,
                       height: 44,
                       child: TextFormField(
                         controller: _companyNameController,
@@ -225,7 +227,7 @@ class _CreateLeadState extends State<CreateLead> {
                       height: 10,
                     ),
                     SizedBox(
-                      width: 344,
+                      width: width * 25,
                       height: 44,
                       child: TextFormField(
                         controller: _contactPersonController,
@@ -245,7 +247,7 @@ class _CreateLeadState extends State<CreateLead> {
                       height: 10,
                     ),
                     SizedBox(
-                      width: 344,
+                      width: width * 25,
                       height: 44,
                       child: TextFormField(
                         keyboardType: TextInputType.number,
@@ -273,7 +275,7 @@ class _CreateLeadState extends State<CreateLead> {
                       height: 10,
                     ),
                     SizedBox(
-                      width: 344,
+                      width: width * 25,
                       height: 44,
                       child: TextFormField(
                         controller: _emailController,
@@ -293,7 +295,7 @@ class _CreateLeadState extends State<CreateLead> {
                       height: 10,
                     ),
                     Container(
-                      width: 344,
+                      width: width * 25,
                       height: 129,
                       child: TextFormField(
                         controller: _remarksController,
@@ -354,7 +356,6 @@ class _CreateLeadState extends State<CreateLead> {
                             child: GestureDetector(
                               onTap: _pickFile,
                               child: Icon(
-                                //     child: GestureDetector(
                                 Icons.attach_file,
                                 color: Color(0xFFF98A6BE),
                               ),
@@ -480,54 +481,56 @@ class _CreateLeadState extends State<CreateLead> {
                     SizedBox(height: 16),
                     _isLoading
                         ? Center(child: CircularProgressIndicator())
-                        : ElevatedButton(
-                            onPressed: () async {
-                              if (_companyNameController.text.isEmpty ||
-                                  _contactPersonController.text.isEmpty ||
-                                  _contactNumberController.text.isEmpty ||
-                                  _remarksController.text.isEmpty ||
-                                  _emailController.text.isEmpty) {
-                                print("enter values");
-                                return;
-                              }
-                              final createLeadProvider =
-                                  Provider.of<CreateLeadProvider>(context,
-                                      listen: false);
-
-                              CreateLeadDtos? response =
-                                  await createLeadProvider.Createlead(
-                                      CreateLeadRequest(
-                                companyname: _companyNameController.text,
-                                contactperson: _contactPersonController.text,
-                                contactno: _contactNumberController.text,
-                                remarks: _remarksController.text,
-                                productname: widget.productid,
-                                productType: widget.productTypeid,
-                              ));
-                              if (response != null && response.status == 1) {
-                                for (var file in selectedFiles) {
-                                  await _uploadFile(file);
+                        : SizedBox(
+                            width: width * 25,
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                if (_companyNameController.text.isEmpty ||
+                                    _contactPersonController.text.isEmpty ||
+                                    _contactNumberController.text.isEmpty ||
+                                    _remarksController.text.isEmpty ||
+                                    _emailController.text.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("Please enter the fields"),
+                                    ),
+                                  );
+                                  return;
                                 }
-                                context.pushNamed('bottombar');
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      "Lead created successfully",
+                                final createLeadProvider =
+                                    Provider.of<CreateLeadProvider>(context,
+                                        listen: false);
+                                CreateLeadDtos? response =
+                                    await createLeadProvider.Createlead(
+                                        CreateLeadRequest(
+                                  companyname: _companyNameController.text,
+                                  contactperson: _contactPersonController.text,
+                                  contactno: _contactNumberController.text,
+                                  remarks: _remarksController.text,
+                                  productname: widget.productid,
+                                  productType: widget.productTypeid,
+                                ));
+                                if (response != null && response.status == 1) {
+                                  for (var file in selectedFiles) {
+                                    await _uploadFiles(selectedFiles);
+                                  }
+
+                                  context.pushNamed("home");
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(response.message ?? ""),
                                     ),
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      "Failed",
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
-                            child: Text(
-                              'Submit',
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                        content: Text(response?.message ?? "")),
+                                  );
+                                }
+                              },
+                              child: Text(
+                                'Submit',
+                              ),
                             ),
                           ),
                   ],

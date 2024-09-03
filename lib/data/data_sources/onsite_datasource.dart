@@ -1,10 +1,10 @@
 import 'dart:convert';
 
+import 'package:cms/core/constants/contants.dart';
 import 'package:cms/domain/request/checkin_request.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/constants/contants.dart';
 import '../../domain/request/checkout_request.dart';
 import '../models/checkin_model.dart';
 import '../models/checkout_model.dart';

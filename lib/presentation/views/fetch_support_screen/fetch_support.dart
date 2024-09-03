@@ -3,12 +3,14 @@ import 'package:cms/core/constants/contants.dart';
 import 'package:cms/l10n/generated/app_localizations.dart';
 import 'package:cms/presentation/logic/fetch_support_provider.dart';
 import 'package:cms/presentation/views/fetch_support_screen/info_dialog.dart';
-import 'package:cms/presentation/views/fetch_support_screen/support_detailpage.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 class Fetchsupport extends StatefulWidget {
+  const Fetchsupport({super.key});
   @override
   _FetchsupportState createState() => _FetchsupportState();
 }
@@ -22,11 +24,28 @@ class _FetchsupportState extends State<Fetchsupport> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<FetchSupportProvider>(context, listen: false).fetchSupports();
+      _searchController.addListener(() {
+        context
+            .read<FetchSupportProvider>()
+            .updateSearchQuery(_searchController.text);
+      });
     });
   }
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _clearFilters() {
+    context.read<FetchSupportProvider>().setFilter("");
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final fetchSupportProvider = Provider.of<FetchSupportProvider>(context);
+
     final width = MediaQuery.of(context).size.width;
     Status statusDisplay = Status();
     return Scaffold(
@@ -71,7 +90,6 @@ class _FetchsupportState extends State<Fetchsupport> {
                       filled: true,
                       fillColor: Colors.white,
                     ),
-                    onChanged: (value) {},
                   ),
                 ),
                 SizedBox(width: 8),
@@ -96,15 +114,16 @@ class _FetchsupportState extends State<Fetchsupport> {
                             rootPage: FluidDialogPage(
                               alignment: Alignment.topRight,
                               builder: (context) => SizedBox(
-                                  height: 190,
-                                  width: 199,
+                                  height: 160,
+                                  width: 160,
                                   child: SupportDialogbox()),
                             ),
                           ),
                         );
                       },
                       icon: Icon(
-                        Icons.sort,
+                        Icons.tune_outlined,
+                        color: Color(0xfff2F52A2),
                         size:
                             Theme.of(context).iconTheme.copyWith(size: 21).size,
                       ),
@@ -113,6 +132,57 @@ class _FetchsupportState extends State<Fetchsupport> {
                 ),
               ],
             ),
+          ),
+          if (fetchSupportProvider.filter.isNotEmpty)
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                IntrinsicWidth(
+                  child: Container(
+                    height: 30,
+                    decoration: BoxDecoration(
+                      color: Color(0xfff2F52A2),
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 15),
+                      child: Center(
+                        child: Text(
+                          '${fetchSupportProvider.filter}',
+                          style: GoogleFonts.raleway(
+                              color: Colors.white, fontSize: 12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: -10,
+                  top: -7,
+                  child: GestureDetector(
+                    onTap: () {
+                      _clearFilters();
+                    },
+                    child: CircleAvatar(
+                      backgroundColor: Color(0xfff00AFEF),
+                      radius: 10,
+                      child: GestureDetector(
+                        onTap: () {
+                          _clearFilters();
+                        },
+                        child: Icon(
+                          Icons.close,
+                          color: Colors.white,
+                          size: 15,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          SizedBox(
+            height: 5,
           ),
           Expanded(
             child: Stack(
@@ -127,181 +197,196 @@ class _FetchsupportState extends State<Fetchsupport> {
                       topRight: Radius.circular(28),
                     ),
                   ),
-                  // child: NotificationListener<ScrollNotification>(
-                  //   onNotification: (ScrollNotification scrollInfo) {
-                  //     if (!supportProvider.isLoading &&
-                  //         scrollInfo.metrics.pixels ==
-                  //             scrollInfo.metrics.maxScrollExtent) {
-                  //       if (supportProvider.hasMore) {
-                  //         supportProvider.fetchSupports();
-                  //       }
-                  //     }
-                  //     return false;
-                  //   },
                   child: Consumer<FetchSupportProvider>(
                       builder: (context, supportProvider, child) {
-                    final supportdata = supportProvider.support;
+                    final supportdata =
+                        supportProvider.support?.fetchSupportdata;
 
-                    if (supportdata == null ||
-                        supportdata.fetchSupportdata == null ||
-                        supportdata.fetchSupportdata!.isEmpty) {
-                      return Center(
-                        child: Text("no supportdata available...!!"),
-                      );
-                    }
-                    return Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: ListView.builder(
-                        itemCount: supportdata.fetchSupportdata!.length,
-                        //+
-                        //  (supportProvider.hasMore ? 1 : 0),
-                        itemBuilder: (context, index) {
-                          //   if (index == supportdata.length) {
-                          //   return Center(
-                          //     child: CircularProgressIndicator(),
-                          //   );
-                          // }
-                          final support = supportdata.fetchSupportdata![index];
-
-                          return Padding(
-                            padding: const EdgeInsets.only(left: 16),
-                            child: Column(
+                    final filterData = supportProvider.filteredData;
+                    if (supportdata != null &&
+                        filterData.isEmpty &&
+                        supportProvider.searchQuery.isEmpty) {}
+                    return FutureBuilder(
+                        future: Future.delayed(Duration(milliseconds: 200)),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return Center(
+                              child: CircularProgressIndicator(),
+                            );
+                          }
+                          if (supportdata == null || filterData.isEmpty) {
+                            return Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => SupportDetailPage(
-                                          support: support,
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 55,
-                                        height: 55,
-                                        decoration: BoxDecoration(
-                                          color: containerColors[
-                                              index % containerColors.length],
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            support.companyName!.isNotEmpty
-                                                ? support.companyName!
-                                                    .substring(0, 1)
-                                                : '!',
-                                            style: TextStyle(
-                                              fontSize: 20,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(width: 8),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text(
-                                                  support.companyName!,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          right: 15, top: 5),
-                                                  child: CircleAvatar(
-                                                    backgroundColor:
-                                                        Color(0xFFFD1D1D1),
-                                                    radius: 12,
-                                                    child: Icon(
-                                                      Icons.arrow_forward_ios,
-                                                      color: Theme.of(context)
-                                                          .iconTheme
-                                                          .copyWith(
-                                                              color:
-                                                                  Colors.white)
-                                                          .color,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            Text(
-                                              'Contact:${support.contactPerson}',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall,
-                                            ),
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Status: ',
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodySmall,
-                                                ),
-                                                IntrinsicWidth(
-                                                  child: Container(
-                                                    height: 18,
-                                                    decoration: BoxDecoration(
-                                                      color: statusDisplay
-                                                          .getStatusColor(support
-                                                              .supportStatus),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              9),
-                                                      border: Border.all(
-                                                        color: statusDisplay
-                                                            .getStatusBorderColor(
-                                                                support
-                                                                    .supportStatus),
-                                                      ),
-                                                    ),
-                                                    child: Center(
-                                                      child: Text(
-                                                        '   ${support.supportStatus}   ',
-                                                        style: TextStyle(
-                                                          color: Color(
-                                                              0xFFF7B7B7B),
-                                                          fontSize: 11,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
+                                Container(
+                                    height: 150,
+                                    width: 150,
+                                    child: Image.asset(
+                                        "assets/images/9264822.jpg")),
+                                Text(
+                                  'No result found..',
+                                  style: GoogleFonts.raleway(
+                                    fontSize: 10,
+                                    color: Color(0xFF3D3E8A),
                                   ),
                                 ),
-                                Divider(
-                                  color: Color(0xFFFD1D1D1),
-                                ),
                               ],
-                            ),
-                          );
-                        },
-                      ),
-                    );
+                            );
+                          }
+
+                          return Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: ListView.builder(
+                                itemCount: filterData.length,
+                                itemBuilder: (context, index) {
+                                  final support = filterData[index];
+
+                                  return Padding(
+                                    padding: const EdgeInsets.only(left: 10),
+                                    child: Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {
+                                            context.pushNamed('supportdetail',
+                                                extra: {'supports': support});
+                                          },
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 55,
+                                                height: 55,
+                                                decoration: BoxDecoration(
+                                                  color: containerColors[index %
+                                                      containerColors.length],
+                                                  borderRadius:
+                                                      BorderRadius.circular(15),
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    support.companyName!
+                                                            .isNotEmpty
+                                                        ? support.companyName!
+                                                            .substring(0, 1)
+                                                        : '!',
+                                                    style: TextStyle(
+                                                      fontSize: 20,
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                              SizedBox(width: 8),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        Text(
+                                                          support.companyName!,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                        ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  right: 15,
+                                                                  top: 5),
+                                                          child: CircleAvatar(
+                                                            backgroundColor:
+                                                                Color(
+                                                                    0xFFFD1D1D1),
+                                                            radius: 12,
+                                                            child: Icon(
+                                                              Icons
+                                                                  .arrow_forward_ios,
+                                                              color: Theme.of(
+                                                                      context)
+                                                                  .iconTheme
+                                                                  .copyWith(
+                                                                      color: Colors
+                                                                          .white)
+                                                                  .color,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    Text(
+                                                      'Contact:${support.contactPerson}',
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .bodySmall,
+                                                    ),
+                                                    Row(
+                                                      children: [
+                                                        Text(
+                                                          'Status: ',
+                                                          style:
+                                                              Theme.of(context)
+                                                                  .textTheme
+                                                                  .bodySmall,
+                                                        ),
+                                                        IntrinsicWidth(
+                                                          child: Container(
+                                                            height: 18,
+                                                            decoration:
+                                                                BoxDecoration(
+                                                              color: statusDisplay
+                                                                  .getStatusColor(
+                                                                      support
+                                                                          .supportStatus),
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          9),
+                                                              border:
+                                                                  Border.all(
+                                                                color: statusDisplay
+                                                                    .getStatusBorderColor(
+                                                                        support
+                                                                            .supportStatus),
+                                                              ),
+                                                            ),
+                                                            child: Center(
+                                                              child: Text(
+                                                                '   ${support.supportStatus}   ',
+                                                                style:
+                                                                    TextStyle(
+                                                                  color: Color(
+                                                                      0xFFF7B7B7B),
+                                                                  fontSize: 11,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Divider(
+                                          color: Color(0xFFFD1D1D1),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ));
+                        });
                   }),
+                  //        ),
                 ),
-                //        ),
               ],
             ),
           ),

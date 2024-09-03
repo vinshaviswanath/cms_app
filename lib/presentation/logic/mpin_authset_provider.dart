@@ -8,10 +8,18 @@ class MpinAuthSetProvider extends ChangeNotifier {
   String? get userName => _userName;
   String? _company;
   String? get company => _company;
+  String? _email;
+  String? get email => _email;
+  String? _mobile;
+  String? get mobile => _mobile;
   bool _isMpinSet = false;
   bool get isMpinSet => _isMpinSet;
   bool _isAuthenticated = false;
   bool get isAuthenticated => _isAuthenticated;
+
+  bool _showUsernamePassword = false;
+  bool get showUsernamePassword => _showUsernamePassword;
+
   final LocalAuthentication _localAuthentication = LocalAuthentication();
 
   Future<void> saveUserName() async {
@@ -23,6 +31,18 @@ class MpinAuthSetProvider extends ChangeNotifier {
   Future<void> saveCompanyName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     _company = prefs.getString("company") ?? "";
+    notifyListeners();
+  }
+
+  Future<void> saveEmail() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _email = prefs.getString("email") ?? "";
+    notifyListeners();
+  }
+
+  Future<void> saveMobile() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _mobile = prefs.getString("mobile") ?? "";
     notifyListeners();
   }
 
@@ -43,6 +63,16 @@ class MpinAuthSetProvider extends ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.remove('pin');
     _isMpinSet = false;
+    notifyListeners();
+  }
+
+  Future<void> viewUsernameandPassword() async {
+    _showUsernamePassword = true;
+    notifyListeners();
+  }
+
+  Future<void> removeUsernameandPassword() async {
+    _showUsernamePassword = false;
     notifyListeners();
   }
 

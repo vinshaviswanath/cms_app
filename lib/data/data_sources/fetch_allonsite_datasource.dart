@@ -16,10 +16,8 @@ class FetchAllOnsiteDatasourceimpl implements FetchAllOnsiteDatasource {
   final http.Client client;
   FetchAllOnsiteDatasourceimpl({required this.client});
 
-  Future<FetchALLOnsiteDtos?> fetchallonsite(
-    int page,
-    int pageSize,
-  ) async {
+  Future<FetchALLOnsiteDtos?> fetchallonsite(int page, int pageSize,
+      {String filter = ''}) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
@@ -36,6 +34,7 @@ class FetchAllOnsiteDatasourceimpl implements FetchAllOnsiteDatasource {
         {'Key': 'UserID', 'Value': userId},
         {'Key': 'Page', 'Value': page.toString()},
         {'Key': 'PageSize', 'Value': pageSize.toString()},
+        {"Key": "StatusFilter", "Value": filter}
       ],
     });
     try {
@@ -43,7 +42,8 @@ class FetchAllOnsiteDatasourceimpl implements FetchAllOnsiteDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("allonsites.........>${jsonResponse}");
+        print("onsite response........${jsonResponse}");
+        print("onsite req............${body}");
 
         final FetchALLOnsiteDtos fetchALLOnsiteDtos =
             FetchALLOnsiteDtos.fromJson(jsonResponse['d']);

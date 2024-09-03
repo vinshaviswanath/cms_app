@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../../../../core/constants/contants.dart';
-import '../../../../data/models/data/product_typelist_data.dart';
+import '../../../core/constants/contants.dart';
+import '../../../data/models/data/product_typelist_data.dart';
 
 class ProductGalleryType extends StatefulWidget {
   final int productid;
