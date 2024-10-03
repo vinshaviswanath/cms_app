@@ -41,6 +41,7 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
     Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back),
           style: Theme.of(context).iconButtonTheme.style?.copyWith(

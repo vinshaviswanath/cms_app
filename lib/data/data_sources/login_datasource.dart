@@ -58,14 +58,14 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
     return null;
   }
 
-//LoginWithBio
-
   Future<LoginBioPinDtos?> loginWithBio() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
     final access_token = await prefs.getString('access_token');
     final userId = await prefs.getInt('userId');
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
+    print("Access Token: $access_token");
+    print("User ID: $userId");
 
     final headers = {
       'Content-Type': 'application/json',
@@ -85,6 +85,8 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
 
     try {
       final response = await client.post(url, headers: headers, body: body);
+      print("Response Status Code: ${response.statusCode}");
+      print("Response Body: ${response.body}");
 
       final jsonResponse = json.decode(response.body);
 
@@ -107,14 +109,11 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
         print("Request failed with status: ${response.statusCode}");
         return null;
       }
-    } on SocketException catch (_) {
-      throw NoInternetException();
     } catch (e) {
-      throw GenericException();
+      print("Error during http req");
+      return null;
     }
   }
-
-//LoginWithPin
 
   Future<LoginBioPinDtos?> loginWithPin() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -163,10 +162,9 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
         print("Request failed with status: ${response.statusCode}");
         return null;
       }
-    } on SocketException catch (_) {
-      throw NoInternetException();
     } catch (e) {
-      throw GenericException();
+      print("Error during http req");
+      return null;
     }
   }
 }

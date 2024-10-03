@@ -23,6 +23,7 @@ import 'package:cms/presentation/logic/supportproduct_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:cms/presentation/router/router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -31,6 +32,12 @@ import 'presentation/logic/fetch_support_provider.dart';
 
 void main() {
   injection.prepareSL();
+  WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
+      overlays: SystemUiOverlay.values);
   runApp(MyApp());
 }
 

@@ -1,4 +1,3 @@
-import 'package:cms/data/data_sources/response.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/views/loginscreen/login_field.dart';
 import 'package:flutter/material.dart';
@@ -56,10 +55,6 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _checkPinInFeild(String value) async {
-    SharedPreferences prefs2 = await SharedPreferences.getInstance();
-    final token2 = prefs2.getString("token2");
-    print("old token token2......${token2}");
-
     final loginprovider = Provider.of<LoginProvider>(context, listen: false);
     final check = await loginprovider.loginWithPin();
 
@@ -84,10 +79,11 @@ class _LoginPageState extends State<LoginPage> {
             )),
       );
 
-      if (check!) {
+      if (check == true) {
         context.goNamed("home");
       } else {
-        _showErrorDialog(loginprovider.serverMessage ?? "");
+        _showErrorDialog(
+            loginprovider.serverMessage ?? "Login failed. Please try again");
       }
     } else {
       setState(() {
@@ -125,15 +121,8 @@ class _LoginPageState extends State<LoginPage> {
         }
       }
       return authenticate;
-    } on NoInternetException catch (e) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
-      return false;
-    } catch (e) {
-      print(e);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("An unexpected error occurred")),
-      );
+    } on PlatformException catch (e) {
+      print("error.........${e.message}");
       return false;
     }
   }

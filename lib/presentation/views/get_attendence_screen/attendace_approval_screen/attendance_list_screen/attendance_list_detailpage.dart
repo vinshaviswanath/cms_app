@@ -14,6 +14,7 @@ class AttendanceListDetailpage extends StatelessWidget {
     Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         backgroundColor: Color(0xFFF2F5FC),
         leading: IconButton(
           icon: Icon(Icons.arrow_back),

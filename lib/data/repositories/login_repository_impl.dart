@@ -14,8 +14,13 @@ class LoginRepositoryImpl implements LoginRepository {
   }
 
   @override
-  Future<LoginBioPinDtos?> loginWithBio() {
-    return logindatasource.loginWithBio();
+  Future<LoginBioPinDtos?> loginWithBio() async {
+    try {
+      return await logindatasource.loginWithBio();
+    } catch (e) {
+      print(" error bio login user");
+      throw (e);
+    }
   }
 
   @override

@@ -50,6 +50,7 @@ class _FetchsupportState extends State<Fetchsupport> {
     Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
         title: Row(
           children: [
@@ -181,9 +182,6 @@ class _FetchsupportState extends State<Fetchsupport> {
                 ),
               ],
             ),
-          SizedBox(
-            height: 5,
-          ),
           Expanded(
             child: Stack(
               children: [

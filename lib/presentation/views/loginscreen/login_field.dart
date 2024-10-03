@@ -114,9 +114,13 @@ class _LoginFieldsState extends State<LoginFields> {
                     },
                     icon: visibility
                         ? Icon(
+                            color: Color(0xFFF98A6BE),
                             Icons.visibility_outlined,
                           )
-                        : Icon(Icons.visibility_off_outlined)),
+                        : Icon(
+                            Icons.visibility_off_outlined,
+                            color: Color(0xFFF98A6BE),
+                          )),
                 hintText: "Password",
                 hintStyle: GoogleFonts.raleway(
                     fontSize: 14, color: Color(0xFFF98A6BE)),

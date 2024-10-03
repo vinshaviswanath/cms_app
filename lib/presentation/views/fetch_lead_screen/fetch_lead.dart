@@ -50,6 +50,7 @@ class _FetchLeadState extends State<FetchLead> {
 
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
         title: Row(
           children: [
@@ -184,9 +185,6 @@ class _FetchLeadState extends State<FetchLead> {
                 ),
               ],
             ),
-          SizedBox(
-            height: 5,
-          ),
           Expanded(
             child: Stack(
               children: [

@@ -55,13 +55,20 @@ class LoginProvider extends ChangeNotifier {
   Future<bool?> loginWithBio() async {
     try {
       final response = await repository.loginWithBio();
-      _serverMsg = response!.message;
-      notifyListeners();
-      return response.status == 1;
+      print("Response: $response");
+
+      if (response != null) {
+        _serverMsg = response.message;
+        notifyListeners();
+        return response.status == 1;
+      } else {
+        print("No response from server");
+        return false;
+      }
     } catch (e) {
       print("error login user");
+      throw (e);
     }
-    return null;
   }
 
   Future<void> saveUsername() async {

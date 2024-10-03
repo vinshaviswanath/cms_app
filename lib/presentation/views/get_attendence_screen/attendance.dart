@@ -1,7 +1,9 @@
 import 'dart:core';
 
+import 'package:cms/data/models/applied_leaves_model.dart';
 import 'package:cms/data/models/attendance_list_model.dart';
 import 'package:cms/data/models/holidays_list_model.dart';
+import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/views/get_attendence_screen/bottom_container.dart';
 import 'package:cms/presentation/views/get_attendence_screen/colourcontainers.dart';
@@ -13,6 +15,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/models/getattendance_model.dart';
+import '../../logic/attendance_list_propvider.dart';
 import '../../logic/get_attendance_provider.dart';
 
 class AttendancePage extends StatefulWidget {
@@ -25,6 +28,7 @@ class _AttendancePageState extends State<AttendancePage> {
   GetAttendanceDtos? _attendanceDtos;
   HolidaysDtos? _publicholidaysDtos;
   AttendanceListDtos? _attendanceListDtos;
+  AppliedLeavesDtos? _appliedLeavesDtos;
 
   bool _isLoading = false;
   String? _error;
@@ -43,6 +47,55 @@ class _AttendancePageState extends State<AttendancePage> {
     Provider.of<GetAttendanceProvider>(context, listen: false).fetchAttendance(
         DateFormat('yyyy-MM-dd').format(firstDayOfMonth),
         DateFormat('yyyy-MM-dd').format(lastDayOfMonth));
+
+    Provider.of<AttendanceListProvider>(context, listen: false)
+        .attendancelist()
+        .then((satoff) {
+      setState(() {
+        _attendanceListDtos = satoff;
+      });
+    });
+
+    Provider.of<AttendanceListProvider>(context, listen: false)
+        .attendancelist()
+        .then((wfh) {
+      setState(() {
+        _attendanceListDtos = wfh;
+      });
+    });
+
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .appliedleaves()
+        .then((casual) {
+      setState(() {
+        _appliedLeavesDtos = casual;
+      });
+    });
+
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .appliedleaves()
+        .then((sick) {
+      setState(() {
+        _appliedLeavesDtos = sick;
+      });
+    });
+
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .appliedleaves()
+        .then((privilage) {
+      setState(() {
+        _appliedLeavesDtos = privilage;
+      });
+    });
+
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .appliedleaves()
+        .then((medical) {
+      setState(() {
+        _appliedLeavesDtos = medical;
+      });
+    });
+
     Provider.of<HolidaysListProvider>(context, listen: false)
         .fetchHolidays()
         .then((publicholidays) {
@@ -121,16 +174,92 @@ class _AttendancePageState extends State<AttendancePage> {
         DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0).day;
     final List<Map<String, String?>> daysOfMonth = [];
     final publicholidays = _publicholidaysDtos?.data ?? [];
-    final saturdayOff = _attendanceListDtos?.data ?? [];
+    final saturdayOff = _attendanceListDtos?.data
+            ?.where((satoff) => satoff.requestType == "Saturday Off") ??
+        [];
 
+    final workfromhome = _attendanceListDtos?.data
+            ?.where((wfh) => wfh.requestType == "Work From Home") ??
+        [];
+
+    final casual = _appliedLeavesDtos?.data
+            ?.where((casualLeave) => casualLeave.leavetype == "Casual Leave") ??
+        [];
+
+    final sick = _appliedLeavesDtos?.data
+            ?.where((sickLeave) => sickLeave.leavetype == "Sick Leave") ??
+        [];
+
+    final medical = _appliedLeavesDtos?.data
+            ?.where((medLeave) => medLeave.leavetype == "Medical Leave") ??
+        [];
+
+    final privilage = _appliedLeavesDtos?.data
+            ?.where((medLeave) => medLeave.leavetype == "Privilege Leave") ??
+        [];
     for (int i = 1; i <= daysInMonth; i++) {
       final date = DateTime(_selectedMonth.year, _selectedMonth.month, i);
       final isSunday = date.weekday == DateTime.sunday;
+
       final isHoliday = publicholidays.any(
           (holiday) => DateFormat('dd-MMM-yyyy').format(date) == holiday.date);
-      final isSaturDayOff = saturdayOff.any((satoff) =>
-          DateFormat('dd-MMM-yyyy').format(date) == satoff.date &&
-          satoff.requestType == "SaturdayOff");
+      final isSaturdayOff = saturdayOff.any(
+          (satoff) => DateFormat('dd-MMM-yyyy').format(date) == satoff.date);
+
+      final iswfh = workfromhome
+          .any((wfh) => DateFormat('dd-MMM-yyyy').format(date) == wfh.date);
+
+      final iscasualLeave = casual.any((casualLeave) {
+        final casualLeavestartDate =
+            DateFormat('dd-MMM-yyyy').parse(casualLeave.leaveStartDate!);
+        final casualLeaveEndDate =
+            DateFormat('dd-MMM-yyyy').parse(casualLeave.leaveEndDate!);
+
+        return date.isAfter(casualLeavestartDate.subtract(Duration(days: 1))) &&
+            date.isBefore(casualLeaveEndDate.add(Duration(days: 1)));
+      });
+
+      final isSickLeave = sick.any((sickLeave) {
+        final sickLeavestartDate =
+            DateFormat('dd-MMM-yyyy').parse(sickLeave.leaveStartDate!);
+        final sickLeaveendDate =
+            DateFormat('dd-MMM-yyyy').parse(sickLeave.leaveEndDate!);
+
+        return date.isAfter(sickLeavestartDate.subtract(Duration(days: 1))) &&
+            date.isBefore(sickLeaveendDate.add(Duration(days: 1)));
+      });
+
+      final isMedLeave = medical.any((medLeave) {
+        final medicalLeaveStartDate =
+            DateFormat('dd-MMM-yyyy').parse(medLeave.leaveStartDate!);
+        final medicalLeaveEndDate =
+            DateFormat('dd-MMM-yyyy').parse(medLeave.leaveEndDate!);
+
+        return date
+                .isAfter(medicalLeaveStartDate.subtract(Duration(days: 1))) &&
+            date.isBefore(medicalLeaveEndDate.add(Duration(days: 1)));
+      });
+
+      final isPrivilageLeave = privilage.any((privLeave) {
+        final privilageLeaveStartDate =
+            DateFormat('dd-MMM-yyyy').parse(privLeave.leaveStartDate!);
+        final privilageLeaveEndDate =
+            DateFormat('dd-MMM-yyyy').parse(privLeave.leaveEndDate!);
+        return date
+                .isAfter(privilageLeaveStartDate.subtract(Duration(days: 1))) &&
+            date.isBefore(privilageLeaveEndDate.add(Duration(days: 1)));
+      });
+
+      String? leaveType;
+      if (iscasualLeave) {
+        leaveType = 'Casual Leave';
+      } else if (isSickLeave) {
+        leaveType = 'Sick Leave';
+      } else if (isMedLeave) {
+        leaveType = 'Medical Leave';
+      } else if (isPrivilageLeave) {
+        leaveType = 'Privilege Leave';
+      }
 
       daysOfMonth.add({
         'date': DateFormat('dd-MMM-yyyy').format(date),
@@ -138,7 +267,11 @@ class _AttendancePageState extends State<AttendancePage> {
         'outtime': null,
         'isHoliday': isSunday
             ? 'Sunday'
-            : (isHoliday ? 'Holiday' : (isSaturDayOff ? 'Saturday Off' : null)),
+            : (isHoliday
+                ? 'Holiday'
+                : (isSaturdayOff
+                    ? 'Saturday Off'
+                    : (iswfh ? 'Work From Home' : (leaveType ?? '')))),
       });
     }
     return daysOfMonth;
@@ -227,6 +360,7 @@ class _AttendancePageState extends State<AttendancePage> {
 
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         backgroundColor: Color(0xFFF2F5FC),
         automaticallyImplyLeading: false,
         title: Row(
@@ -298,8 +432,6 @@ class _AttendancePageState extends State<AttendancePage> {
 
                                   weekend.countSundaysInMonth(_selectedMonth);
                                   absent.calculateAbsentDays(_selectedMonth);
-                                  print(
-                                      "-----------------------$_selectedMonth");
                                 }),
                             Spacer(),
                             Icon(
@@ -329,8 +461,6 @@ class _AttendancePageState extends State<AttendancePage> {
 
                                   weekend.countSundaysInMonth(_selectedMonth);
                                   absent.calculateAbsentDays(_selectedMonth);
-                                  print(
-                                      "-----------------------$_selectedMonth");
                                 }),
                           ],
                         ),
@@ -357,9 +487,17 @@ class _AttendancePageState extends State<AttendancePage> {
                         _isLoading
                             ? CircularProgressIndicator()
                             : _error != null
-                                ? Text(
-                                    'Error: $_error',
-                                    style: TextStyle(color: Colors.red),
+                                ? Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: 100),
+                                      child: Text(
+                                        'Check your internet connection..!',
+                                        style: GoogleFonts.raleway(
+                                          fontSize: 14,
+                                          color: Color(0xFF3D3E8A),
+                                        ),
+                                      ),
+                                    ),
                                   )
                                 : mergedData.isNotEmpty
                                     ? Expanded(
@@ -380,6 +518,138 @@ class _AttendancePageState extends State<AttendancePage> {
                                                 day['isHoliday'] == 'Holiday';
                                             final isSunday =
                                                 day['isHoliday'] == 'Sunday';
+                                            final isSaturdayOff =
+                                                day['isHoliday'] ==
+                                                    'Saturday Off';
+
+                                            final iswfh = day['isHoliday'] ==
+                                                'Work From Home';
+
+                                            final iscasual = day['isHoliday'] ==
+                                                'Casual Leave';
+
+                                            final isSick = day['isHoliday'] ==
+                                                'Sick Leave';
+
+                                            final isPrivilage =
+                                                day['isHoliday'] ==
+                                                    'Privilege Leave';
+
+                                            final isMedical =
+                                                day['isHoliday'] ==
+                                                    'Medical Leave';
+
+                                            if (isSick) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: Color.fromARGB(
+                                                        255, 199, 202, 245),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  // Yellow container
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} Sick Leave",
+                                                      style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          fontWeight:
+                                                              FontWeight.bold),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+
+                                            if (isMedical) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: Color.fromARGB(
+                                                        255, 171, 247, 224),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  // Yellow container
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} Medical Leave",
+                                                      style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          fontWeight:
+                                                              FontWeight.bold),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+
+                                            if (isPrivilage) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: Color.fromARGB(
+                                                        255, 245, 172, 88),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  // Yellow container
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} Privilege Leave",
+                                                      style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          fontWeight:
+                                                              FontWeight.bold),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+
+                                            if (iscasual) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: Color.fromARGB(
+                                                        255, 245, 177, 177),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  // Yellow container
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} Casual Leave",
+                                                      style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          fontWeight:
+                                                              FontWeight.bold),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
 
                                             if (isSunday) {
                                               return Padding(
@@ -389,7 +659,8 @@ class _AttendancePageState extends State<AttendancePage> {
                                                   width: double.infinity,
                                                   height: 44,
                                                   decoration: BoxDecoration(
-                                                    color: Color(0xffffFFFAC9),
+                                                    color: Color.fromARGB(
+                                                        255, 247, 240, 172),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             11),
@@ -407,6 +678,62 @@ class _AttendancePageState extends State<AttendancePage> {
                                                 ),
                                               );
                                             }
+                                            if (isSaturdayOff) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: Color.fromARGB(
+                                                        255, 169, 227, 246),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  // Yellow container for Saturday Off
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} Saturday Off",
+                                                      style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          fontWeight:
+                                                              FontWeight.bold),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+
+                                            if (iswfh) {
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    top: 5),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: Color.fromARGB(
+                                                        255, 167, 244, 169),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  // Yellow container for Saturday Off
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} Work From Home",
+                                                      style: TextStyle(
+                                                          fontFamily: 'courier',
+                                                          fontWeight:
+                                                              FontWeight.bold),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+
                                             if (isHoliday) {
                                               return Padding(
                                                 padding: const EdgeInsets.only(
@@ -415,7 +742,8 @@ class _AttendancePageState extends State<AttendancePage> {
                                                   width: double.infinity,
                                                   height: 44,
                                                   decoration: BoxDecoration(
-                                                    color: Color(0xffffEF96FF),
+                                                    color: Color.fromARGB(
+                                                        255, 236, 180, 246),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             11),

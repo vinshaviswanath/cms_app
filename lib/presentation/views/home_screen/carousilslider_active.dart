@@ -8,7 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/data_sources/profil_allonsite_datasource.dart';
+import '../../../data/data_sources/profilepic_allonsite.dart';
 
 class CarouselActiveWidget extends StatefulWidget {
   const CarouselActiveWidget({super.key});

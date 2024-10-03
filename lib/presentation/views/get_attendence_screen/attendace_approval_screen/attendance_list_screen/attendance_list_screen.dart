@@ -41,10 +41,11 @@ class _AttendanceListPageState extends State<AttendanceListPage> {
     Status statusDisplay = Status();
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back),
           style: Theme.of(context).iconButtonTheme.style?.copyWith(
-                  iconColor: MaterialStatePropertyAll(
+                  iconColor: WidgetStatePropertyAll(
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {

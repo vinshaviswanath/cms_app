@@ -580,6 +580,15 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                               style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.orange),
                               onPressed: () async {
+                                if (_remarkController.text.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("Please enter the fields"),
+                                    ),
+                                  );
+                                  return;
+                                }
+
                                 final attendanceApprovalProvider =
                                     Provider.of<AttendanceApprovalProvider>(
                                         context,

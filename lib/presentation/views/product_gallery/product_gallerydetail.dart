@@ -70,13 +70,32 @@ class _ProductGalleryDetailState extends State<ProductGalleryDetail> {
   }
 
   void webvideo(String videoUrl) {
-    final html =
-        "<html><head> <meta name='viewport' content='width=device-width, initial-scale=1.0'></head><body>" +
-            "<iframe width = '100%' height ='100%' src='" +
-            videoUrl +
-            "'></iframe>"
-                "</body></html>";
-    ;
+    final html = """
+  <html>
+    <head>
+      <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+      <style>
+        html, body { margin: 0; padding: 0; height: 100%; width: 100%; }
+        iframe { border: none; width: 100%; height: 100%; }
+      </style>
+    </head>
+    <body>
+      <iframe 
+        src='$videoUrl' 
+        allowfullscreen 
+        allow='autoplay; fullscreen'>
+      </iframe>
+      <script>
+        document.querySelector('iframe').addEventListener('webkitfullscreenchange', function() {
+          document.body.style.overflow = 'hidden';
+        });
+        document.querySelector('iframe').addEventListener('fullscreenchange', function() {
+          document.body.style.overflow = 'hidden';
+        });
+      </script>
+    </body>
+  </html>
+  """;
     _videocontroller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..loadHtmlString(html);

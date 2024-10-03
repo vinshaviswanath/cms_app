@@ -291,7 +291,7 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                                 ),
                               ),
                               Text(
-                                widget.latein! ? "Late " : "On-time!",
+                                widget.latein! ? "Late! " : "On-time!",
                                 style: GoogleFonts.raleway(
                                   color: widget.latein!
                                       ? Color(0xfffFF4949)
@@ -299,14 +299,6 @@ class _AttendanceDetailPageState extends State<AttendanceDetailPage> {
                                   fontSize: 14,
                                 ),
                               ),
-                              if (widget.latein!)
-                                Text(
-                                  "today!",
-                                  style: GoogleFonts.raleway(
-                                    color: Color(0xfff2F52A2),
-                                    fontSize: 14,
-                                  ),
-                                ),
                             ],
                           ),
                         ] else

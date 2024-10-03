@@ -19,6 +19,8 @@ class TokenRefreshDatasourceImpl extends TokenRefreshDatasource {
     final Userid = prefs.getInt('userId') ?? 0;
     final token1 = prefs.getString('access_token');
     final tokenExpiry = prefs.getString('tokenExpiry');
+    print("Current token: $token1");
+    print("Token expiry: $tokenExpiry");
 
     if (token1 != null && !isTokenExpired(tokenExpiry)) {
       print("Token exists and not expired. No need to refresh.");
@@ -41,29 +43,33 @@ class TokenRefreshDatasourceImpl extends TokenRefreshDatasource {
 
     try {
       final response = await client.post(url, headers: headers, body: body);
+      print("Response status: ${response.statusCode}");
+      // print("Response body: ${response.body}");
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("Response data:$jsonResponse");
+        print("Response body:$jsonResponse");
         if (jsonResponse.containsKey('d')) {
           TokenRefreshDtos refreshTokenDtos =
               TokenRefreshDtos.fromJson(jsonResponse['d']);
 
           if (refreshTokenDtos.data != null &&
               refreshTokenDtos.data!.isNotEmpty &&
-              refreshTokenDtos.data![0].isNotEmpty) {
-            String? newToken = refreshTokenDtos.data![0][0].token;
+              refreshTokenDtos.data!.isNotEmpty) {
+            String? newToken = refreshTokenDtos.data![0].token;
 
-            String? tokenExpiryDate = refreshTokenDtos.data![0][0].tokenExpiry;
+            String? tokenExpiryDate = refreshTokenDtos.data![0].tokenExpiry;
 
             if (newToken != null && tokenExpiryDate != null) {
               await prefs.setString('access_token', newToken);
               await prefs.setString('tokenExpiry', tokenExpiryDate);
+              print("Token date.................: $tokenExpiryDate");
               print("Token Refreshed Successfully: $newToken");
               return refreshTokenDtos;
             }
+          } else {
+            print("Token refresh failed: New token data is missing or empty.");
           }
-          print("Token refresh failed: New token not found in response.");
         } else {
           print("Token refresh failed: Response does not contain 'd'.");
         }
@@ -85,6 +91,7 @@ class TokenRefreshDatasourceImpl extends TokenRefreshDatasource {
 
     try {
       tokenExpiry = tokenExpiry.replaceAll(RegExp(r'\s+'), ' ');
+      print("token ExpiryDate:$tokenExpiry");
       DateTime expiryDate = DateFormat("MMM dd yyyy h:mma").parse(tokenExpiry);
       return expiryDate.isBefore(DateTime.now());
     } catch (e) {

@@ -25,6 +25,7 @@ class _MyScoreDetailPageState extends State<MyScoreDetailPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           style: Theme.of(context).iconButtonTheme.style?.copyWith(
@@ -107,16 +108,31 @@ class _MyScoreDetailPageState extends State<MyScoreDetailPage> {
                                             width: 1,
                                           ),
                                         ),
-                                        child: CircleAvatar(
-                                          radius: 24,
-                                          backgroundColor:
-                                              const Color(0xffFFEBE9),
-                                          child: Text(
-                                            '${mydata.perc}%',
-                                            style: const TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.black,
+                                        child: Tooltip(
+                                          message: mydata.info,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(width: .05),
+                                            color: Colors
+                                                .white, // Background color of the tooltip
+                                            borderRadius: BorderRadius.circular(
+                                                4), // Optional: rounded corners
+                                          ),
+                                          textStyle: GoogleFonts.raleway(
+                                            color: Color(0xfff3D3E8A),
+                                            fontSize:
+                                                10, // Optional: customize font size
+                                          ),
+                                          child: CircleAvatar(
+                                            radius: 24,
+                                            backgroundColor:
+                                                const Color(0xffFFEBE9),
+                                            child: Text(
+                                              '${mydata.perc}%',
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.black,
+                                              ),
                                             ),
                                           ),
                                         ),
@@ -295,21 +311,47 @@ class _MyScoreDetailPageState extends State<MyScoreDetailPage> {
                                                                     ),
                                                                   ),
                                                                   child:
-                                                                      CircleAvatar(
-                                                                    radius: 24,
-                                                                    backgroundColor:
-                                                                        const Color(
-                                                                            0xfffFFEBE9),
-                                                                    child: Text(
-                                                                      '${score.perc}%',
-                                                                      style:
-                                                                          const TextStyle(
-                                                                        fontSize:
-                                                                            16,
-                                                                        fontWeight:
-                                                                            FontWeight.bold,
-                                                                        color: Colors
-                                                                            .black,
+                                                                      Tooltip(
+                                                                    message: score
+                                                                        .info,
+                                                                    decoration:
+                                                                        BoxDecoration(
+                                                                      border: Border.all(
+                                                                          width:
+                                                                              .05),
+                                                                      color: Colors
+                                                                          .white, // Background color of the tooltip
+                                                                      borderRadius:
+                                                                          BorderRadius.circular(
+                                                                              4), // Optional: rounded corners
+                                                                    ),
+                                                                    textStyle:
+                                                                        GoogleFonts
+                                                                            .raleway(
+                                                                      color: Color(
+                                                                          0xfff3D3E8A),
+                                                                      fontSize:
+                                                                          10, // Optional: customize font size
+                                                                    ),
+                                                                    child:
+                                                                        CircleAvatar(
+                                                                      radius:
+                                                                          24,
+                                                                      backgroundColor:
+                                                                          const Color(
+                                                                              0xfffFFEBE9),
+                                                                      child:
+                                                                          Text(
+                                                                        '${score.perc}%',
+                                                                        style:
+                                                                            const TextStyle(
+                                                                          fontSize:
+                                                                              16,
+                                                                          fontWeight:
+                                                                              FontWeight.bold,
+                                                                          color:
+                                                                              Colors.black,
+                                                                        ),
                                                                       ),
                                                                     ),
                                                                   ),
