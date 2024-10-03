@@ -187,7 +187,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                         },
                         validator: (value) {
                           if (value == null || value.isEmpty) {
-                            return 'Please select a leave type';
+                            return 'Please select a Leave type';
                           }
                           return null;
                         },
