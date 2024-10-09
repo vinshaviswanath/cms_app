@@ -48,7 +48,7 @@ class _CheckInPageState extends State<CheckInPage> {
   List<File> selectedFiles = [];
   List<double> uploadPercentages = [];
   List<Employee> employees = [];
-  List<int> _checkedEmployeeIds = [];
+  List<String> _checkedEmployeeIds = [];
   List<bool> _isCheckedList = [];
 
   final TextEditingController remarkController = TextEditingController();
@@ -303,8 +303,9 @@ class _CheckInPageState extends State<CheckInPage> {
                                   _isCheckedList[index] = value ?? false;
                                   if (_isCheckedList[index]) {
                                     if (!_checkedEmployeeIds
-                                        .contains(employee.empID)) {
-                                      _checkedEmployeeIds.add(employee.empID);
+                                        .contains(employee.empID.toString())) {
+                                      _checkedEmployeeIds
+                                          .add(employee.empID.toString());
                                     }
                                   } else {
                                     _checkedEmployeeIds.remove(employee.empID);
@@ -393,8 +394,11 @@ class _CheckInPageState extends State<CheckInPage> {
       );
       return;
     }
+    final List<String> checkedEmployeeIds =
+        _checkedEmployeeIds.map((id) => id.toString()).toList();
+
     final checkinRequest = CheckinRequest(
-        empid: _checkedEmployeeIds.join(','),
+        empIds: checkedEmployeeIds,
         date: checkInDate!,
         time: checkInTime!,
         siteId: widget.onsite.id!);
@@ -405,7 +409,7 @@ class _CheckInPageState extends State<CheckInPage> {
 
     print("response messeage...............${response?.message}");
     if (response != null && response.status == 1) {
-      _startTimer();
+      // _startTimer();
       setState(() {
         isCheckedIn = true;
         widget.onsite.status = "Check In";
@@ -426,8 +430,27 @@ class _CheckInPageState extends State<CheckInPage> {
       return;
     }
 
+    if (_checkedEmployeeIds.isEmpty) {
+      final allocatedExe = widget.onsite.allocatedExe;
+      if (allocatedExe != null && allocatedExe.isNotEmpty) {
+        try {
+          List<dynamic> allocatedList = jsonDecode(allocatedExe);
+          List<String> empIds =
+              allocatedList.map((exe) => exe['EmpID'].toString()).toList();
+          _checkedEmployeeIds.addAll(empIds);
+
+          print("Added allocatedExe EmpIDs to _checkedEmployeeIds: $empIds");
+        } catch (e) {
+          print("Error parsing allocatedExe: $e");
+        }
+      } else {
+        print(
+            "allocatedExe is null or empty, cannot add to _checkedEmployeeIds");
+      }
+    }
+
     final checkOutRequest = CheckOutRequest(
-        empid: "",
+        empIds: _checkedEmployeeIds,
         date: checkOutDate!,
         time: checkOutTime!,
         remarks: remarkController.text,

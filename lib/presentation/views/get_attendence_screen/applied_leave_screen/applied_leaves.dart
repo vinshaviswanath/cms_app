@@ -1,5 +1,5 @@
 import 'package:animations/animations.dart';
-import 'package:cms/data/models/applied_leaves_model.dart';
+
 import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/views/get_attendence_screen/applied_leave_screen/info_dialogbox.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
@@ -18,7 +18,7 @@ class AppliedLeavesPage extends StatefulWidget {
 
 class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
   String? _currentStatusFilter;
-  AppliedLeavesDtos? _appliedLeavesDtos;
+
   @override
   void initState() {
     super.initState();

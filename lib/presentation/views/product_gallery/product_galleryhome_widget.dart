@@ -40,7 +40,7 @@ class _ProductGalleryWidgetState extends State<ProductGalleryWidget> {
                 "Product Gallery",
                 style: GoogleFonts.raleway(
                     color: Color(0xFFF3D3E8A),
-                    fontSize: 20,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold),
               ),
               TextButton(
@@ -52,7 +52,7 @@ class _ProductGalleryWidgetState extends State<ProductGalleryWidget> {
                   style: GoogleFonts.raleway(
                     color: Color(0XFFF2F52A2),
                     fontWeight: FontWeight.bold,
-                    fontSize: 13,
+                    fontSize: 12,
                   ),
                 ),
               ),

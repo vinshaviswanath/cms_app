@@ -28,6 +28,7 @@ class _AttendancePageState extends State<AttendancePage> {
   GetAttendanceDtos? _attendanceDtos;
   HolidaysDtos? _publicholidaysDtos;
   AttendanceListDtos? _attendanceListDtos;
+
   AppliedLeavesDtos? _appliedLeavesDtos;
 
   bool _isLoading = false;
@@ -36,7 +37,7 @@ class _AttendancePageState extends State<AttendancePage> {
   DateTime _selectedMonth = DateTime.now();
   final ScrollController _scrollController = ScrollController();
   bool _isBottomContainerVisible = true;
-
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
   @override
   void initState() {
     super.initState();

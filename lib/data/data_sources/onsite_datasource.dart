@@ -31,6 +31,7 @@ class OnsiteDatasourceImpl implements OnsiteDatasource {
       'Authorization': 'Bearer $token',
     };
     final body = jsonEncode(checkinRequest.toJson(userId));
+    print('checkin request body:$body');
 
     try {
       final response = await http.post(url, headers: headers, body: body);

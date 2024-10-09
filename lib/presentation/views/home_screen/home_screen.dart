@@ -442,6 +442,9 @@ class _HomescreenState extends State<Homescreen> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
+                  SizedBox(
+                    height: 5,
+                  ),
                   Consumer<FetchaAllOnsiteProvider>(
                       builder: (context, allonsiteprovider, child) {
                     final allonsitedata = allonsiteprovider.allonsites;
@@ -468,7 +471,7 @@ class _HomescreenState extends State<Homescreen> {
                               Text(
                                 "Upcoming Onsite Visits",
                                 style: GoogleFonts.raleway(
-                                    fontSize: 20,
+                                    fontSize: 18,
                                     color: Color(0xFFF3D3E8A),
                                     fontWeight: FontWeight.bold),
                               ),
@@ -481,7 +484,7 @@ class _HomescreenState extends State<Homescreen> {
                                   style: GoogleFonts.raleway(
                                       color: Color(0XFFF2F52A2),
                                       fontWeight: FontWeight.bold,
-                                      fontSize: 13),
+                                      fontSize: 12),
                                 ),
                               ),
                             ],
@@ -507,7 +510,7 @@ class _HomescreenState extends State<Homescreen> {
                                 Text(
                                   "My Score Card",
                                   style: GoogleFonts.raleway(
-                                      fontSize: 20,
+                                      fontSize: 18,
                                       color: Color(0xFFF3D3E8A),
                                       fontWeight: FontWeight.bold),
                                 ),
@@ -520,7 +523,7 @@ class _HomescreenState extends State<Homescreen> {
                                     style: GoogleFonts.raleway(
                                         color: Color(0XFFF2F52A2),
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 13),
+                                        fontSize: 12),
                                   ),
                                 ),
                               ],
