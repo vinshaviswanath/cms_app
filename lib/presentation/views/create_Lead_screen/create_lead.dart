@@ -100,7 +100,7 @@ class _CreateLeadState extends State<CreateLead> {
             int index = selectedFiles.indexOf(file);
             uploadPercentages[index] = 1.0;
           });
-          print("Successfully uploaded file with ID: ${response.id}");
+          print("Successfully uploaded file ID: ${response.id}");
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
