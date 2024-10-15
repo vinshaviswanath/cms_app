@@ -46,17 +46,20 @@ class SupportDetailPage extends StatelessWidget {
                     topLeft: Radius.circular(28),
                     topRight: Radius.circular(28)),
               ),
-              height: MediaQuery.of(context).size.height * 0.790,
+              height: MediaQuery.of(context).size.height * 0.730,
               width: double.infinity,
               child: Column(
                 children: [
                   SizedBox(height: MediaQuery.of(context).size.height * 0.065),
-                  Text(
-                    support.companyName ?? "",
-                    style: GoogleFonts.raleway(
-                        color: Color(0XFFF3D3E8A),
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 25),
+                    child: Text(
+                      support.companyName ?? "",
+                      style: GoogleFonts.raleway(
+                          color: Color(0XFFF3D3E8A),
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold),
+                    ),
                   ),
                   SizedBox(
                     height: 5,
@@ -159,7 +162,7 @@ class SupportDetailPage extends StatelessWidget {
                     color: Color(0xFFFD1D1D1),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 25),
+                    padding: const EdgeInsets.only(left: 25, right: 15),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.start,
@@ -181,6 +184,29 @@ class SupportDetailPage extends StatelessWidget {
                               support.problem!,
                               style: GoogleFonts.raleway(
                                   fontSize: 12, color: Color(0XFFF98A6BE)),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: 10,
+                        ),
+                        Text("Product"),
+                        SizedBox(
+                          height: 10,
+                        ),
+                        IntrinsicWidth(
+                          child: Container(
+                            height: 30,
+                            child: Center(
+                              child: Text(
+                                '     ${support.product}     ',
+                                style: TextStyle(
+                                    fontSize: 12, color: Color(0xfff919191)),
+                              ),
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(32),
+                              color: Color(0xffffEEEEEE),
                             ),
                           ),
                         ),

@@ -1,4 +1,4 @@
-import 'package:cms/presentation/views/get_attendence_screen/attendnace.dart';
+import 'package:cms/presentation/views/get_attendence_screen/attendance.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -150,8 +150,13 @@ class _LeaveBalancePageState extends State<LeaveBalancePage> {
                                       Padding(
                                         padding: const EdgeInsets.all(8.0),
                                         child: Text(
-                                            leaveBalance.leaveBalance!
-                                                .toStringAsFixed(0),
+                                            (leaveBalance.leaveBalance! % 1 ==
+                                                    0)
+                                                ? leaveBalance.leaveBalance!
+                                                    .toInt()
+                                                    .toString()
+                                                : leaveBalance.leaveBalance
+                                                    .toString(),
                                             style: GoogleFonts.raleway(
                                                 fontSize: 12,
                                                 color: Color(0xfff919191)),

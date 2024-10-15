@@ -13,7 +13,7 @@ class LeaveBalanceData {
       LeaveBalanceData(
         id: json["ID"],
         leaveType: json["LeaveType"],
-        leaveBalance: json["LeaveBalance"]?.toDouble(),
+        leaveBalance: json["LeaveBalance"],
       );
 
   Map<String, dynamic> toJson() => {

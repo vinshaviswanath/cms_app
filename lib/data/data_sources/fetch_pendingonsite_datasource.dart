@@ -39,18 +39,11 @@ class FetchPendingOnsiteDatasourceImpl implements FetchPendingOnsiteDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
+        print("pendingonsites..........${jsonResponse}");
 
         final FetchPendingOnsiteDtos fetchPendingOnsiteDtos =
             FetchPendingOnsiteDtos.fromJson(jsonResponse['d']);
-
-        if (fetchPendingOnsiteDtos.fetchPendingonsitedata != null &&
-            fetchPendingOnsiteDtos.fetchPendingonsitedata!.isNotEmpty &&
-            fetchPendingOnsiteDtos.fetchPendingonsitedata![0].id != null) {
-          int siteId = fetchPendingOnsiteDtos.fetchPendingonsitedata![0].id!;
-          SharedPreferences prefs = await SharedPreferences.getInstance();
-          await prefs.setInt('site_id', siteId);
-          return fetchPendingOnsiteDtos;
-        }
+        return fetchPendingOnsiteDtos;
       }
     } catch (e) {
       return null;

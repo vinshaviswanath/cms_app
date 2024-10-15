@@ -1,5 +1,5 @@
-import 'package:cms/presentation/views/create_support_screen/create_support.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class Supportwidget extends StatelessWidget {
@@ -7,9 +7,11 @@ class Supportwidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
     return Container(
-      width: 158,
-      height: 208,
+      width: width * 0.44,
+      height: height * 0.26,
       decoration: BoxDecoration(
         color: Color(0XFFFCCE8C1),
         borderRadius: BorderRadius.circular(10),
@@ -55,12 +57,7 @@ class Supportwidget extends StatelessWidget {
               radius: 15,
               child: IconButton(
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => CreateSupport(),
-                    ),
-                  );
+                  context.pushNamed("createsupport");
                 },
                 color: Colors.white,
                 icon: Icon(

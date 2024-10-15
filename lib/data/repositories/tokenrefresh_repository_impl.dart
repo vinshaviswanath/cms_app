@@ -6,7 +6,17 @@ class TokenRefreshRepositoryImpl implements TokenRefreshRepository {
   TokenRefreshDatasource tokenRefreshDatasource;
   TokenRefreshRepositoryImpl(this.tokenRefreshDatasource);
   @override
-  Future<TokenRefreshDtos?> refreshToken() {
-    return tokenRefreshDatasource.refreshToken();
+  Future<TokenRefreshDtos?> refreshToken() async {
+    try {
+      return await tokenRefreshDatasource.refreshToken();
+    } catch (e) {
+      print("eror token refresh..............:$e");
+      throw (e);
+    }
+  }
+
+  @override
+  bool isTokenExpired(String? tokenExpiry) {
+    return tokenRefreshDatasource.isTokenExpired(tokenExpiry);
   }
 }

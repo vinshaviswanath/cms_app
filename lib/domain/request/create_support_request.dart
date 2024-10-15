@@ -4,6 +4,7 @@ class CreateSupportRequest {
   final String contactno;
   final String place;
   final String problem;
+  final String productType;
 
   CreateSupportRequest({
     required this.companyname,
@@ -11,6 +12,7 @@ class CreateSupportRequest {
     required this.contactno,
     required this.place,
     required this.problem,
+    required this.productType,
   });
 
   Map<String, dynamic> toJson(int userId) {
@@ -24,6 +26,7 @@ class CreateSupportRequest {
         {'Key': 'ContactNumber', 'Value': contactno},
         {'Key': 'Place', 'Value': place},
         {'Key': 'Problem', 'Value': problem},
+        {"Key": "Product", "Value": productType}
       ],
     };
   }

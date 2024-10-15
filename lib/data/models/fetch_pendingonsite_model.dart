@@ -1,16 +1,16 @@
 // To parse this JSON data, do
 //
-//     final allOnsiteResponse = allOnsiteResponseFromJson(jsonString);
+//     final fetchpendingOnsiteResponse = fetchpendingOnsiteResponseFromJson(jsonString);
 
 import 'dart:convert';
 
-import '../../domain/entities/fetch_pendingonsite_entities.dart';
-import 'data/fetch_pendingonsite_data.dart';
+import 'package:cms/data/models/data/fetch_allonsite_data.dart';
+import 'package:cms/domain/entities/fetch_pendingonsite_entities.dart';
 
-FetchPendingOnsiteDtos allOnsiteResponseFromJson(String str) =>
+FetchPendingOnsiteDtos fetchpendingOnsiteResponseFromJson(String str) =>
     FetchPendingOnsiteDtos.fromJson(json.decode(str));
 
-String allOnsiteResponseToJson(FetchPendingOnsiteDtos data) =>
+String fetchpendingOnsiteResponseToJson(FetchPendingOnsiteDtos data) =>
     json.encode(data.toJson());
 
 class FetchPendingOnsiteDtos extends FetchPendingOnsiteEntities {
@@ -19,14 +19,8 @@ class FetchPendingOnsiteDtos extends FetchPendingOnsiteEntities {
     int? status,
     int? id,
     String? message,
-    List<FetchPendingOnsiteData>? fetchpendingonsitedata,
-  }) : super(
-          type: type,
-          status: status,
-          id: id,
-          message: message,
-          fetchPendingonsitedata: fetchpendingonsitedata,
-        );
+    List<FetchAllOnsiteData>? data,
+  }) : super(type: type, status: status, id: id, message: message, data: data);
 
   factory FetchPendingOnsiteDtos.fromJson(Map<String, dynamic> json) =>
       FetchPendingOnsiteDtos(
@@ -34,10 +28,10 @@ class FetchPendingOnsiteDtos extends FetchPendingOnsiteEntities {
         status: json["Status"],
         id: json["ID"],
         message: json["Message"],
-        fetchpendingonsitedata: json["DATA"] == null
+        data: json["DATA"] == null
             ? []
-            : List<FetchPendingOnsiteData>.from(json["DATA"][0]!
-                .map((x) => FetchPendingOnsiteData.fromJson(x))),
+            : List<FetchAllOnsiteData>.from(
+                json["DATA"][0]!.map((x) => FetchAllOnsiteData.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -45,9 +39,8 @@ class FetchPendingOnsiteDtos extends FetchPendingOnsiteEntities {
         "Status": status,
         "ID": id,
         "Message": message,
-        "DATA": fetchPendingonsitedata == null
+        "DATA": data == null
             ? []
-            : List<FetchPendingOnsiteData>.from(
-                fetchPendingonsitedata!.map((x) => x.toJson())),
+            : List<FetchAllOnsiteData>.from(data!.map((x) => x.toJson())),
       };
 }

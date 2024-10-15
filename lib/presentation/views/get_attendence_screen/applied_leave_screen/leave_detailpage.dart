@@ -46,20 +46,23 @@ class LeaveDetailpage extends StatelessWidget {
                     topLeft: Radius.circular(28),
                     topRight: Radius.circular(28)),
               ),
-              height: MediaQuery.of(context).size.height * 0.790,
+              height: MediaQuery.of(context).size.height * 0.730,
               width: double.infinity,
               child: Column(
                 children: [
                   SizedBox(height: MediaQuery.of(context).size.height * 0.065),
-                  Text(
-                    leavedetail.reason ?? "",
-                    style: GoogleFonts.raleway(
-                        color: Color(0XFFF3D3E8A),
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 25),
+                    child: Text(
+                      leavedetail.reason ?? "",
+                      style: GoogleFonts.raleway(
+                          color: Color(0XFFF3D3E8A),
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold),
+                    ),
                   ),
                   SizedBox(
-                    height: 5,
+                    height: 10,
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 25),
@@ -73,7 +76,7 @@ class LeaveDetailpage extends StatelessWidget {
                         SizedBox(
                           width: 5,
                         ),
-                        Text('${leavedetail.leavetype},',
+                        Text('${leavedetail.leavetype}',
                             style: GoogleFonts.raleway(
                                 color: Color(0xfff98A6BE),
                                 fontSize: 11,
@@ -96,12 +99,12 @@ class LeaveDetailpage extends StatelessWidget {
                         SizedBox(
                           width: 5,
                         ),
-                        Text('${leavedetail.createdOn},',
+                        Text('${leavedetail.createdOn}',
                             style: TextStyle(
-                                fontFamily: 'courier',
-                                color: Color.fromARGB(255, 127, 136, 151),
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold)),
+                              fontFamily: 'roboto',
+                              color: Color(0XFFF3D3E8A),
+                              fontSize: 13,
+                            )),
                       ],
                     ),
                   ),
@@ -152,79 +155,81 @@ class LeaveDetailpage extends StatelessWidget {
                     endIndent: 20,
                     color: Color(0xFFFD1D1D1),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 25),
-                    child: Row(
-                      children: [
-                        Text("Approved On : ",
-                            style: GoogleFonts.raleway(
-                              color: Color(0xfff98A6BE),
-                              fontSize: 11,
-                            )),
-                        SizedBox(
-                          width: 5,
-                        ),
-                        Text('${leavedetail.actionOn},',
-                            style: TextStyle(
-                                fontFamily: 'courier',
-                                color: Color.fromARGB(255, 127, 136, 151),
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    height: 5,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 25),
-                    child: Row(
-                      children: [
-                        Text("Approved By : ",
-                            style: GoogleFonts.raleway(
-                              color: Color(0xfff98A6BE),
-                              fontSize: 11,
-                            )),
-                        SizedBox(
-                          width: 5,
-                        ),
-                        Text('${leavedetail.actionBy},',
-                            style: GoogleFonts.raleway(
-                              color: Color(0xfff98A6BE),
-                              fontSize: 10,
-                            )),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    height: 10,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 25),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Align(
-                            alignment: Alignment.centerLeft,
-                            child: Text("Details :",
-                                style: GoogleFonts.raleway(
-                                    color: Color(0XFFF2F52A2),
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold))),
-                        IntrinsicHeight(
-                          child: Container(
-                            width: double.infinity,
-                            child: Text(
-                              leavedetail.appRemark!,
+                  if (leavedetail.status == 'Approved') ...[
+                    Padding(
+                      padding: const EdgeInsets.only(left: 25),
+                      child: Row(
+                        children: [
+                          Text("Approved On : ",
                               style: GoogleFonts.raleway(
-                                  fontSize: 12, color: Color(0XFFF98A6BE)),
+                                color: Color(0xfff98A6BE),
+                                fontSize: 11,
+                              )),
+                          SizedBox(
+                            width: 5,
+                          ),
+                          Text('${leavedetail.actionOn ?? ""}',
+                              style: TextStyle(
+                                fontFamily: 'roboto',
+                                color: Color(0XFFF3D3E8A),
+                                fontSize: 13,
+                              )),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 5,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 25),
+                      child: Row(
+                        children: [
+                          Text("Approved By : ",
+                              style: GoogleFonts.raleway(
+                                color: Color(0xfff98A6BE),
+                                fontSize: 11,
+                              )),
+                          SizedBox(
+                            width: 5,
+                          ),
+                          Text('${leavedetail.actionBy ?? ""}',
+                              style: GoogleFonts.raleway(
+                                color: Color(0xfff98A6BE),
+                                fontSize: 10,
+                              )),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 25),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text("Details :",
+                                  style: GoogleFonts.raleway(
+                                      color: Color(0XFFF2F52A2),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold))),
+                          IntrinsicHeight(
+                            child: Container(
+                              width: double.infinity,
+                              child: Text(
+                                leavedetail.appRemark!,
+                                style: GoogleFonts.raleway(
+                                    fontSize: 12, color: Color(0XFFF98A6BE)),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  )
+                        ],
+                      ),
+                    )
+                  ],
                 ],
               ),
             ),

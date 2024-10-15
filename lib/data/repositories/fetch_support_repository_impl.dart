@@ -8,10 +8,8 @@ class FetchSupportRepositoryImpl implements FetchSupportRepository {
   FetchSupportRepositoryImpl(this.datasource);
 
   @override
-  Future<FetchSupportDtos?> fetchSupports(
-    int page,
-    int pageSize,
-  ) async {
+  Future<FetchSupportDtos?> fetchSupports(int page, int pageSize,
+      {String? filter}) async {
     try {
       return datasource.fetchSupports(
         page,

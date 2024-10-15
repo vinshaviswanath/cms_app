@@ -18,15 +18,15 @@ class ApplyLeave extends StatefulWidget {
 }
 
 class _ApplyLeaveState extends State<ApplyLeave> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
-  TextEditingController _nameController = TextEditingController();
   TextEditingController _startDateController = TextEditingController();
   TextEditingController _endDateController = TextEditingController();
   TextEditingController _reasonController = TextEditingController();
   String? _selectedLeaveType;
+
+  bool mng = false;
+  bool evng = false;
   bool _startHalfDay = false;
   bool _endHalfDay = false;
-
   @override
   void initState() {
     super.initState();
@@ -36,6 +36,8 @@ class _ApplyLeaveState extends State<ApplyLeave> {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -45,7 +47,7 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            context.pop();
+            context.pop(context);
           },
         ),
         backgroundColor: Color(0xFFF2F5FC),
@@ -88,7 +90,7 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                   );
                 },
                 icon: Icon(
-                  Icons.sort,
+                  Icons.tune_outlined,
                   size: Theme.of(context).iconTheme.copyWith(size: 18).size,
                   color: Color(0xfff2F52A2),
                 ),
@@ -99,198 +101,330 @@ class _ApplyLeaveState extends State<ApplyLeave> {
         centerTitle: true,
         elevation: 0,
       ),
-      body: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: Form(
-          child: ListView(
-            children: [
-              TextFormField(
-                controller: _nameController,
-                decoration: InputDecoration(
-                  labelText: 'Name',
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your name';
-                  }
-                  return null;
-                },
+      body: Stack(
+        children: [
+          Container(
+            height: double.infinity,
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(28),
+                topRight: Radius.circular(28),
               ),
-              Consumer<LeaveBalanceProvider>(
-                builder: (context, provider, child) {
-                  final leavedata = provider.leaveBalance?.data;
-                  if (leavedata == null) {
-                    return Center(child: CircularProgressIndicator());
-                  }
-                  return DropdownButtonFormField<String>(
-                    value: _selectedLeaveType,
-                    decoration: InputDecoration(
-                      labelText: 'Leave Type',
-                      hintText: 'Select Leave Type',
+            ),
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Consumer<LeaveBalanceProvider>(
+                      builder: (context, provider, child) {
+                        final leavedata = provider.leaveBalance?.data;
+                        if (leavedata == null) {
+                          return Center(child: SizedBox());
+                        }
+                        return SizedBox(
+                          width: width * 25,
+                          height: 44,
+                          child: DropdownButtonFormField<String>(
+                            dropdownColor: Colors.white,
+                            borderRadius: BorderRadius.circular(15),
+                            value: _selectedLeaveType,
+                            decoration: InputDecoration(
+                                hintText: 'Leave Type',
+                                hintStyle: GoogleFonts.raleway(
+                                    color: Color(0xFFF98A6BE), fontSize: 14),
+                                fillColor: Color(0xFFFF4F5F7),
+                                filled: true,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide.none,
+                                ),
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8)),
+                            icon: Icon(
+                              Icons.arrow_drop_down,
+                              color: Color(0xfff2F52A2),
+                            ),
+                            items: leavedata
+                                .map((leaveType) => DropdownMenuItem<String>(
+                                      child: Text(
+                                        leaveType.leaveType ?? "",
+                                        style: TextStyle(fontSize: 14),
+                                      ),
+                                      value: leaveType.id.toString(),
+                                    ))
+                                .toList(),
+                            onChanged: (value) {
+                              setState(() {
+                                _selectedLeaveType = value;
+                              });
+                            },
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Please select a leave type';
+                              }
+                              return null;
+                            },
+                          ),
+                        );
+                      },
                     ),
-                    items: leavedata
-                        .map((leaveType) => DropdownMenuItem<String>(
-                              child: Text(leaveType.leaveType ?? ""),
-                              value: leaveType.id.toString(),
-                            ))
-                        .toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        _selectedLeaveType = value;
-                      });
-                    },
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please select a leave type';
-                      }
-                      return null;
-                    },
-                  );
-                },
-              ),
-              TextFormField(
-                controller: _startDateController,
-                readOnly: true,
-                decoration: InputDecoration(
-                  labelText: 'Leave From',
-                  hintText: 'Select Start Date',
-                  suffixIcon: Icon(Icons.calendar_today),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please select start date';
-                  }
-                  return null;
-                },
-                onTap: () async {
-                  DateTime? pickedDate = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime.now(),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2101),
-                  );
-                  if (pickedDate != null) {
-                    _startDateController.text =
-                        DateFormat('dd-MMM-yyyy').format(pickedDate);
-                  }
-                },
-              ),
-              TextFormField(
-                controller: _endDateController,
-                readOnly: true,
-                decoration: InputDecoration(
-                  labelText: 'Leave To',
-                  hintText: 'Select End Date',
-                  suffixIcon: Icon(Icons.calendar_today),
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please select end date';
-                  }
-                  return null;
-                },
-                onTap: () async {
-                  DateTime? pickedDate = await showDatePicker(
-                    context: context,
-                    initialDate: DateTime.now(),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2101),
-                  );
-                  if (pickedDate != null) {
-                    _endDateController.text =
-                        DateFormat('dd-MMM-yyyy').format(pickedDate);
-                  }
-                },
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Morning Half Day'),
-                  Switch(
-                    value: _startHalfDay,
-                    onChanged: (value) {
-                      setState(() {
-                        _startHalfDay = value;
-                      });
-                    },
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Evening Half Day'),
-                  Switch(
-                    value: _endHalfDay,
-                    onChanged: (value) {
-                      setState(() {
-                        _endHalfDay = value;
-                      });
-                    },
-                  ),
-                ],
-              ),
-              TextFormField(
-                controller: _reasonController,
-                decoration: InputDecoration(
-                  labelText: 'Reason',
-                  hintText: 'Enter Reason',
-                ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a reason';
-                  }
-                  return null;
-                },
-                maxLines: 3,
-              ),
-              SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () async {
-                  if (_nameController.text.isEmpty ||
-                      _startDateController.text.isEmpty ||
-                      _endDateController.text.isEmpty ||
-                      _reasonController.text.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Please enter the fields"),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    SizedBox(
+                      width: width * 25,
+                      height: 44,
+                      child: TextFormField(
+                        controller: _startDateController,
+                        readOnly: true,
+                        decoration: InputDecoration(
+                          hintText: 'Leave From',
+                          hintStyle: GoogleFonts.raleway(
+                              color: Color(0xFFF98A6BE), fontSize: 14),
+                          fillColor: Color(0xFFFF4F5F7),
+                          filled: true,
+                          suffixIcon: Icon(
+                            Icons.calendar_month_outlined,
+                            color: Color(0XFFF2F52A2),
+                            size: 14,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please select start date';
+                          }
+                          return null;
+                        },
+                        onTap: () async {
+                          DateTime? pickedDate = await showDatePicker(
+                            context: context,
+                            initialDate: DateTime.now(),
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2101),
+                            builder: (context, child) {
+                              return Theme(
+                                data: ThemeData.light().copyWith(
+                                    colorScheme: ColorScheme.light(
+                                      primary: Color(
+                                          0XFFF2F52A2), // header background color
+                                      onPrimary:
+                                          Colors.white, // header text color
+                                      onSurface: Color(0xFFF98A6BE),
+                                    ),
+                                    textButtonTheme: TextButtonThemeData(
+                                      style: TextButton.styleFrom(),
+                                    )),
+                                child: child!,
+                              );
+                            },
+                          );
+                          if (pickedDate != null) {
+                            _startDateController.text =
+                                DateFormat('dd-MMM-yyyy').format(pickedDate);
+                          }
+                        },
                       ),
-                    );
-                    return;
-                  }
-                  final applyleaveprovider =
-                      Provider.of<ApplyLeaveProvider>(context, listen: false);
-                  final leaveprovider =
-                      Provider.of<LeaveBalanceProvider>(context, listen: false);
-
-                  ApplyLeaveDtos? response =
-                      await applyleaveprovider.leaveapply(ApplyLeaveRequest(
-                          leavetype: int.parse(_selectedLeaveType ?? ""),
-                          startDate: _startDateController.text,
-                          endDate: _endDateController.text,
-                          startHalf: _startHalfDay,
-                          endHalf: _endHalfDay,
-                          reason: _reasonController.text));
-
-                  if (response != null && response.status == 1) {
-                    context.pop();
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(response.message ?? ""),
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    SizedBox(
+                      width: width * 25,
+                      height: 44,
+                      child: TextFormField(
+                        controller: _endDateController,
+                        readOnly: true,
+                        decoration: InputDecoration(
+                          hintText: 'Leave To',
+                          hintStyle: GoogleFonts.raleway(
+                              color: Color(0xFFF98A6BE), fontSize: 14),
+                          fillColor: Color(0xFFFF4F5F7),
+                          filled: true,
+                          suffixIcon: Icon(
+                            Icons.calendar_month_outlined,
+                            color: Color(0XFFF2F52A2),
+                            size: 14,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(15),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please select start date';
+                          }
+                          return null;
+                        },
+                        onTap: () async {
+                          DateTime? pickedDate = await showDatePicker(
+                            context: context,
+                            initialDate: DateTime.now(),
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2101),
+                            builder: (context, child) {
+                              return Theme(
+                                data: ThemeData.light().copyWith(
+                                    colorScheme: ColorScheme.light(
+                                      primary: Color(
+                                          0XFFF2F52A2), // header background color
+                                      onPrimary:
+                                          Colors.white, // header text color
+                                      onSurface: Color(0xFFF98A6BE),
+                                    ),
+                                    textButtonTheme: TextButtonThemeData(
+                                      style: TextButton.styleFrom(),
+                                    )),
+                                child: child!,
+                              );
+                            },
+                          );
+                          if (pickedDate != null) {
+                            _endDateController.text =
+                                DateFormat('dd-MMM-yyyy').format(pickedDate);
+                          }
+                        },
                       ),
-                    );
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(response?.message ?? "")),
-                    );
-                  }
-                },
-                child: Text('Apply'),
+                    ),
+                    Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Morning Half Day',
+                              style: GoogleFonts.raleway(
+                                  color: Color(0xFFF98A6BE), fontSize: 14),
+                            ),
+                            Transform.scale(
+                              scale: 0.5,
+                              child: Switch(
+                                activeColor: Color(0xFFF00AFEF),
+                                inactiveThumbColor: Colors.grey,
+                                value: _startHalfDay,
+                                onChanged: (value) {
+                                  setState(() {
+                                    _startHalfDay = value;
+                                    if (value) {
+                                      _endHalfDay = false;
+                                    }
+                                  });
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Evening Half Day',
+                              style: GoogleFonts.raleway(
+                                  color: Color(0xFFF98A6BE), fontSize: 14),
+                            ),
+                            Transform.scale(
+                              scale: 0.5,
+                              child: Switch(
+                                  activeColor: Color(0xFFF00AFEF),
+                                  inactiveThumbColor: Colors.grey,
+                                  value: _endHalfDay,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _endHalfDay = value;
+                                      if (value) {
+                                        _startHalfDay = false;
+                                      }
+                                    });
+                                  }),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    Container(
+                      width: width * 25,
+                      height: 129,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: TextFormField(
+                        controller: _reasonController,
+                        maxLines: 5,
+                        decoration: InputDecoration(
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide.none,
+                          ),
+                          hintText: 'Reason',
+                          hintStyle: GoogleFonts.raleway(
+                              color: Color(0xFFF98A6BE), fontSize: 14),
+                          fillColor: Color(0xFFFF4F5F7),
+                          filled: true,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 20),
+                    SizedBox(
+                      width: width * 25,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          if (_startDateController.text.isEmpty ||
+                              _endDateController.text.isEmpty ||
+                              _reasonController.text.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text("Please enter the fields"),
+                              ),
+                            );
+                            return;
+                          }
+                          final applyleaveprovider =
+                              Provider.of<ApplyLeaveProvider>(context,
+                                  listen: false);
+
+                          ApplyLeaveDtos? response = await applyleaveprovider
+                              .leaveapply(ApplyLeaveRequest(
+                                  leavetype:
+                                      int.parse(_selectedLeaveType ?? ""),
+                                  startDate: _startDateController.text,
+                                  endDate: _endDateController.text,
+                                  startHalf: _startHalfDay,
+                                  endHalf: _endHalfDay,
+                                  reason: _reasonController.text));
+
+                          if (response != null && response.status == 1) {
+                            context.pop();
+
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(response.message ?? ""),
+                              ),
+                            );
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(response?.message ?? "")),
+                            );
+                          }
+                        },
+                        child: Text('Apply'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

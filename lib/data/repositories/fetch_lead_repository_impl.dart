@@ -7,7 +7,8 @@ class FetchLeadRepositoryImpl implements FetchLeadRepository {
   FetchLeadRepositoryImpl(this.fetchLeadDatasource);
 
   @override
-  Future<FetchLeadDtos?> fetchLeads(int page, int pageSize) async {
+  Future<FetchLeadDtos?> fetchLeads(int page, int pageSize,
+      {String? filter}) async {
     try {
       return fetchLeadDatasource.fetchLeads(page, pageSize);
     } catch (e) {

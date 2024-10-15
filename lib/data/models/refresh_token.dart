@@ -4,6 +4,8 @@
 
 import 'dart:convert';
 
+import 'data/token_refresh_data.dart';
+
 TokenRefreshDtos refreshTokenesponseFromJson(String str) =>
     TokenRefreshDtos.fromJson(json.decode(str));
 
@@ -15,7 +17,7 @@ class TokenRefreshDtos {
   int? status;
   int? id;
   String? message;
-  List<List<Datum>>? data;
+  List<TokenRefreshData>? data;
 
   TokenRefreshDtos({
     this.type,
@@ -33,8 +35,8 @@ class TokenRefreshDtos {
         message: json["Message"],
         data: json["DATA"] == null
             ? []
-            : List<List<Datum>>.from(json["DATA"]!
-                .map((x) => List<Datum>.from(x.map((x) => Datum.fromJson(x))))),
+            : List<TokenRefreshData>.from(
+                json["DATA"][0]!.map((x) => TokenRefreshData.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -44,27 +46,6 @@ class TokenRefreshDtos {
         "Message": message,
         "DATA": data == null
             ? []
-            : List<dynamic>.from(
-                data!.map((x) => List<dynamic>.from(x.map((x) => x.toJson())))),
-      };
-}
-
-class Datum {
-  String? token;
-  String? tokenExpiry;
-
-  Datum({
-    this.token,
-    this.tokenExpiry,
-  });
-
-  factory Datum.fromJson(Map<String, dynamic> json) => Datum(
-        token: json["Token"],
-        tokenExpiry: json["TokenExpiry"],
-      );
-
-  Map<String, dynamic> toJson() => {
-        "Token": token,
-        "TokenExpiry": tokenExpiry,
+            : List<TokenRefreshData>.from(data!.map((x) => x.toJson())),
       };
 }

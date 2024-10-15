@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-import '../fetch_allonsite.dart/fetch_allonsite.dart';
 
 class Onsitewidget extends StatelessWidget {
   const Onsitewidget({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
     return Container(
-      width: 158,
-      height: 208,
+      width: width * 0.44,
+      height: height * 0.26,
       decoration: BoxDecoration(
         color: Color(0xFFFE2D3F9),
         borderRadius: BorderRadius.circular(10),
@@ -45,12 +46,7 @@ class Onsitewidget extends StatelessWidget {
               radius: 15,
               child: IconButton(
                 onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => FetchAllOnsite(),
-                    ),
-                  );
+                  context.pushNamed("fetchonsite");
                 },
                 color: Colors.white,
                 icon: Icon(

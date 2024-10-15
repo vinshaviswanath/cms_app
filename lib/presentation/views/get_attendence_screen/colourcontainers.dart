@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../logic/get_attendance_provider.dart';
 
 class ColourContainers extends StatefulWidget {
   const ColourContainers({super.key});
@@ -9,9 +12,40 @@ class ColourContainers extends StatefulWidget {
 
 class _ColourContainersState extends State<ColourContainers> {
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    final attendanceProvider =
+        Provider.of<GetAttendanceProvider>(context, listen: false);
+    attendanceProvider.fetchHolidayCount();
+    attendanceProvider.fetchLateCount();
+    attendanceProvider.fetchearlyOutCount();
+    attendanceProvider.fetcPresentCount();
+    attendanceProvider.countOnsiteRequest();
+    attendanceProvider.countSaturdayOff();
+    attendanceProvider.workFromHomeCount();
+    attendanceProvider.fetchLeaveCount();
+    attendanceProvider.sunday;
+    attendanceProvider.absent;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
+    final attendanceProvider =
+        Provider.of<GetAttendanceProvider>(context, listen: false);
+    final holidayCount = attendanceProvider.fetchHolidayCount();
+    final latecount = attendanceProvider.fetchLateCount();
+    final earlyOutcount = attendanceProvider.fetchearlyOutCount();
+    final presentcount = attendanceProvider.fetcPresentCount();
+    final onsiteCount = attendanceProvider.countOnsiteRequest();
+    final satofCount = attendanceProvider.countSaturdayOff();
+    final wfhCount = attendanceProvider.workFromHomeCount();
+    final leaveCount = attendanceProvider.fetchLeaveCount();
+    final sundayCount = attendanceProvider.sunday;
+    final absentCount = attendanceProvider.absent;
+
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Row(
@@ -22,30 +56,30 @@ class _ColourContainersState extends State<ColourContainers> {
             width: width * 0.18,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
-              color: Color(0xfff28A745),
+              color: Color(0xfffDC3545),
             ),
             child: Padding(
               padding: const EdgeInsets.all(8.0),
               child: Column(
                 children: [
                   Icon(
-                    Icons.front_hand,
+                    Icons.move_to_inbox,
                     size: 14,
                   ),
                   Text(
-                    "7",
+                    "${leaveCount}",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                   Text(
-                    "Present",
+                    "Leave",
                     style: TextStyle(fontSize: 6, color: Colors.white),
                   ),
                   Text(
-                    "1",
+                    "${satofCount}",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                   Text(
-                    "Absent",
+                    "Saturday off",
                     style: TextStyle(fontSize: 6, color: Colors.white),
                   )
                 ],
@@ -68,7 +102,7 @@ class _ColourContainersState extends State<ColourContainers> {
                     size: 14,
                   ),
                   Text(
-                    "7",
+                    "$latecount",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                   Text(
@@ -76,7 +110,7 @@ class _ColourContainersState extends State<ColourContainers> {
                     style: TextStyle(fontSize: 6, color: Colors.white),
                   ),
                   Text(
-                    "1",
+                    "${earlyOutcount}",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                   Text(
@@ -90,7 +124,7 @@ class _ColourContainersState extends State<ColourContainers> {
           Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
-              color: Color(0xfffDC3545),
+              color: Color(0xfff28A745),
             ),
             height: height * 0.13,
             width: width * 0.18,
@@ -99,25 +133,17 @@ class _ColourContainersState extends State<ColourContainers> {
               child: Column(
                 children: [
                   Icon(
-                    Icons.move_to_inbox,
+                    Icons.front_hand,
                     size: 14,
                   ),
                   Text(
-                    "7",
+                    "${presentcount}",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                   Text(
-                    "Leave",
+                    "Present",
                     style: TextStyle(fontSize: 6, color: Colors.white),
                   ),
-                  Text(
-                    "1",
-                    style: TextStyle(fontSize: 16, color: Colors.white),
-                  ),
-                  Text(
-                    "Saturday off",
-                    style: TextStyle(fontSize: 6, color: Colors.white),
-                  )
                 ],
               ),
             ),
@@ -138,7 +164,7 @@ class _ColourContainersState extends State<ColourContainers> {
                     size: 14,
                   ),
                   Text(
-                    "7",
+                    "${onsiteCount}",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                   Text(
@@ -146,7 +172,7 @@ class _ColourContainersState extends State<ColourContainers> {
                     style: TextStyle(fontSize: 6, color: Colors.white),
                   ),
                   Text(
-                    "1",
+                    "${wfhCount}",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                   Text(
@@ -173,7 +199,7 @@ class _ColourContainersState extends State<ColourContainers> {
                     size: 14,
                   ),
                   Text(
-                    "7",
+                    "${sundayCount}",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                   Text(
@@ -181,7 +207,7 @@ class _ColourContainersState extends State<ColourContainers> {
                     style: TextStyle(fontSize: 6, color: Colors.white),
                   ),
                   Text(
-                    "1",
+                    "$holidayCount",
                     style: TextStyle(fontSize: 16, color: Colors.white),
                   ),
                   Text(

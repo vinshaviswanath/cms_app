@@ -46,7 +46,7 @@ class LeadDetailPage extends StatelessWidget {
                     topLeft: Radius.circular(28),
                     topRight: Radius.circular(28)),
               ),
-              height: MediaQuery.of(context).size.height * 0.790,
+              height: MediaQuery.of(context).size.height * 0.730,
               width: double.infinity,
               child: Column(
                 children: [
@@ -159,7 +159,7 @@ class LeadDetailPage extends StatelessWidget {
                     color: Color(0xFFFD1D1D1),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: 25),
+                    padding: const EdgeInsets.only(left: 25, right: 15),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.start,

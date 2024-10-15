@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/data_sources/network_access.dart';
+import 'package:cms/data/data_sources/response.dart';
 import 'package:cms/data/models/login_BioPin_model.dart';
 import 'package:cms/data/models/login_model.dart';
 import 'package:http/http.dart' as http;
@@ -29,6 +31,7 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
       final response = await client.post(url, headers: headers, body: body);
 
       final jsonResponse = json.decode(response.body);
+      print("login response.................${jsonResponse}");
 
       LoginDtos loginDtos = LoginDtos.fromJson(jsonResponse['d']);
       if (loginDtos.data != null &&
@@ -47,11 +50,13 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
 
         return loginDtos;
       }
-    } catch (e) {}
+    } on SocketException catch (_) {
+      throw NoInternetException();
+    } catch (e) {
+      throw GenericException();
+    }
     return null;
   }
-
-//LoginWithBio
 
   Future<LoginBioPinDtos?> loginWithBio() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -59,6 +64,8 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
     final access_token = await prefs.getString('access_token');
     final userId = await prefs.getInt('userId');
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
+    print("Access Token: $access_token");
+    print("User ID: $userId");
 
     final headers = {
       'Content-Type': 'application/json',
@@ -78,6 +85,8 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
 
     try {
       final response = await client.post(url, headers: headers, body: body);
+      print("Response Status Code: ${response.statusCode}");
+      print("Response Body: ${response.body}");
 
       final jsonResponse = json.decode(response.body);
 
@@ -101,12 +110,10 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
         return null;
       }
     } catch (e) {
-      print("Error during HTTP request: $e");
+      print("Error during http req");
       return null;
     }
   }
-
-//LoginWithPin
 
   Future<LoginBioPinDtos?> loginWithPin() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -156,7 +163,7 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
         return null;
       }
     } catch (e) {
-      print("Error during HTTP request: $e");
+      print("Error during http req");
       return null;
     }
   }

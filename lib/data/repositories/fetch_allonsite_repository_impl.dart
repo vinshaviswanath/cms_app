@@ -7,10 +7,8 @@ class FetchAllOnsiteRepositoryImpl implements FetchAllOnsiteRepository {
   final FetchAllOnsiteDatasource datasource;
   FetchAllOnsiteRepositoryImpl(this.datasource);
 
-  Future<FetchALLOnsiteDtos?> fetchallonsite(
-    int page,
-    int pageSize,
-  ) async {
+  Future<FetchALLOnsiteDtos?> fetchallonsite(int page, int pageSize,
+      {required String filter}) async {
     try {
       return datasource.fetchallonsite(page, pageSize);
     } catch (e) {
