@@ -87,7 +87,7 @@ class _ProductsPageState extends State<ProductsPage> {
                           children: [
                             GestureDetector(
                               onTap: () {
-                                context.pushNamed("createlead", extra: {
+                                context.pushNamed("createEnquiry", extra: {
                                   'typename': widget.productTypeName,
                                   'name': product.productName!,
                                   'typeid': product.productTypeId!,

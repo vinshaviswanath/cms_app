@@ -1,23 +1,22 @@
 import 'dart:convert';
 
+import 'package:cms/core/constants/contants.dart';
+import 'package:cms/data/models/create_enquiry_model.dart';
 import 'package:cms/domain/request/create_enquiry_request.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/constants/contants.dart';
-import '../models/create_lead_model.dart';
-
-abstract class CreateLeadDatasource {
-  Future<CreateLeadDtos?> CreateEnquiry(
+abstract class CreateEnquiryDatasource {
+  Future<CreateEnquiryDtos?> CreateEnquiry(
       CreateEnquiryRequest createEnquiryRequest);
 }
 
-class CreateLeadDatasourceImpl implements CreateLeadDatasource {
+class CreateEnquiryDatasourceImpl implements CreateEnquiryDatasource {
   final http.Client client;
 
-  CreateLeadDatasourceImpl({required this.client});
+  CreateEnquiryDatasourceImpl({required this.client});
 
-  Future<CreateLeadDtos?> CreateEnquiry(
+  Future<CreateEnquiryDtos?> CreateEnquiry(
       CreateEnquiryRequest createEnquiryRequest) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -47,10 +46,10 @@ class CreateLeadDatasourceImpl implements CreateLeadDatasource {
 
         if (response.statusCode == 200) {
           final jsonResponse = json.decode(response.body);
-          CreateLeadDtos createLeadDtos =
-              CreateLeadDtos.fromJson(jsonResponse['d']);
-          print('create lead response:${jsonResponse}');
-          return createLeadDtos;
+          CreateEnquiryDtos createEnquiryDtos =
+              CreateEnquiryDtos.fromJson(jsonResponse['d']);
+          print('create Enquiry response:${jsonResponse}');
+          return createEnquiryDtos;
         } else {}
       } catch (e) {
       } finally {}

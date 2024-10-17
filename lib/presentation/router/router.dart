@@ -1,8 +1,9 @@
-import 'package:cms/presentation/views/create_Lead_screen/create_lead.dart';
+import 'package:cms/presentation/views/create_enquiry_screen/create_enquiry.dart';
+import 'package:cms/presentation/views/create_lead_screen/create_lead.dart';
 import 'package:cms/presentation/views/create_support_screen/create_support.dart';
+import 'package:cms/presentation/views/fetch_Lead_Enquiry_screen/EnquiryLead_detailpage.dart';
+import 'package:cms/presentation/views/fetch_Lead_Enquiry_screen/fetch_EnquiryLead.dart';
 import 'package:cms/presentation/views/fetch_allonsite.dart/check_in_screen/check_in.dart';
-import 'package:cms/presentation/views/fetch_lead_screen/fetch_lead.dart';
-import 'package:cms/presentation/views/fetch_lead_screen/lead_detailpage.dart';
 import 'package:cms/presentation/views/fetch_support_screen/fetch_support.dart';
 import 'package:cms/presentation/views/fetch_support_screen/support_detailpage.dart';
 import 'package:cms/presentation/views/get_attendence_screen/applied_leave_screen/applied_leaves.dart';
@@ -84,8 +85,8 @@ class AppRouter {
                         },
                       ),
                       GoRoute(
-                        name: "createlead",
-                        path: "createlead",
+                        name: "createEnquiry",
+                        path: "createEnquiry",
                         pageBuilder: (context, state) {
                           final productTypeName =
                               state.extra as Map<String, dynamic>;
@@ -95,12 +96,19 @@ class AppRouter {
                               state.extra as Map<String, dynamic>;
                           final productid = state.extra as Map<String, dynamic>;
                           return CustomTransitionPage(
-                            child: CreateLead(
+                            child: CreateEnquiry(
                                 productTypeName: productTypeName['typename'],
                                 productName: productName['name'],
                                 productTypeid: productTypeid['typeid'],
                                 productid: productid['id']),
                           );
+                        },
+                      ),
+                      GoRoute(
+                        name: "createLead",
+                        path: "createLeads",
+                        pageBuilder: (context, state) {
+                          return CustomTransitionPage(child: CreateLead());
                         },
                       ),
                       GoRoute(
@@ -169,21 +177,22 @@ class AppRouter {
                   navigatorKey: _rootNavigatorleadlist,
                   routes: [
                     GoRoute(
-                        path: "/fetchlead",
-                        name: "fetchlead",
+                        path: "/fetchEnquiry",
+                        name: "fetchEnquiry",
                         builder: (context, state) {
-                          return FetchLead(
+                          return FetchEnquiryLead(
                             key: state.pageKey,
                           );
                         },
                         routes: [
                           GoRoute(
-                            name: "leadDetail",
-                            path: "leadDetailpage",
+                            name: "EnquiryDetail",
+                            path: "EnquiryDetailpage",
                             pageBuilder: (context, state) {
                               final lead = state.extra as Map<String, dynamic>;
                               return CustomTransitionPage(
-                                  child: LeadDetailPage(lead: lead['leads']));
+                                  child: EnquiryDetailPage(
+                                      Enquiry: lead['leads']));
                             },
                           ),
                         ]),

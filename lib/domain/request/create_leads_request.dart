@@ -25,8 +25,8 @@ class CreateLeadRequest {
         {'Key': 'ContactPerson', 'Value': contactperson},
         {'Key': 'ContactNumber', 'Value': contactno},
         {'key': 'Remarks', 'Value': remarks},
-        {'Key': 'ProductType', 'Value': productType},
-        {'Key': 'Product', 'Value': productname},
+        {'Key': 'ProductType', 'Value': 0},
+        {'Key': 'Product', 'Value': 0},
       ],
     };
   }

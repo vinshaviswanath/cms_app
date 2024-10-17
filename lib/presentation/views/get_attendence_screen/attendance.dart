@@ -37,7 +37,7 @@ class _AttendancePageState extends State<AttendancePage> {
   DateTime _selectedMonth = DateTime.now();
   final ScrollController _scrollController = ScrollController();
   bool _isBottomContainerVisible = true;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+
   @override
   void initState() {
     super.initState();
@@ -49,6 +49,7 @@ class _AttendancePageState extends State<AttendancePage> {
         DateFormat('yyyy-MM-dd').format(firstDayOfMonth),
         DateFormat('yyyy-MM-dd').format(lastDayOfMonth));
 
+    Provider.of<HolidaysListProvider>(context, listen: false).fetchHolidays();
     Provider.of<AttendanceListProvider>(context, listen: false)
         .attendancelist()
         .then((satoff) {

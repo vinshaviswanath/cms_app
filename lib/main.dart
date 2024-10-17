@@ -4,8 +4,10 @@ import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/logic/apply_leave_provider.dart';
 import 'package:cms/presentation/logic/attendance_approval_provider.dart';
 import 'package:cms/presentation/logic/attendance_list_propvider.dart';
+import 'package:cms/presentation/logic/create_enquiry_provider.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
+import 'package:cms/presentation/logic/fetch_Enquiry_provider.dart';
 import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
@@ -52,12 +54,13 @@ class _MyAppState extends State<MyApp> {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => sl<LoginProvider>()),
-        ChangeNotifierProvider(create: (context) => sl<FetchLeadProvider>()),
+        ChangeNotifierProvider(create: (context) => sl<FetchEnquiryProvider>()),
         ChangeNotifierProvider(
           create: (context) => sl<CreateSupportProvider>(),
         ),
         ChangeNotifierProvider(create: (context) => sl<TokenRefreshProvider>()),
-        ChangeNotifierProvider(create: (context) => sl<CreateLeadProvider>()),
+        ChangeNotifierProvider(
+            create: (context) => sl<CreateEnquiryProvider>()),
         ChangeNotifierProvider(create: (context) => sl<FetchSupportProvider>()),
         ChangeNotifierProvider(
             create: (context) => sl<FetchaAllOnsiteProvider>()),
@@ -82,6 +85,8 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => sl<FileUploadProvider>()),
         ChangeNotifierProvider(create: (context) => MpinAuthSetProvider()),
         ChangeNotifierProvider(create: (contex) => sl<ScoreProvider>()),
+        ChangeNotifierProvider(create: (context) => sl<FetchLeadProvider>()),
+        ChangeNotifierProvider(create: (context) => sl<CreateLeadProvider>())
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,

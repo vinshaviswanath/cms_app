@@ -1,11 +1,13 @@
-class CreateLeadEntities {
+import 'package:cms/data/models/data/fetch_lead_data.dart';
+
+class FetchEnquiryEntities {
   String? type;
   int? status;
   int? id;
   String? message;
-  dynamic data;
+  List<FetchEnquiryData>? data;
 
-  CreateLeadEntities({
+  FetchEnquiryEntities({
     this.type,
     this.status,
     this.id,

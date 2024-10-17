@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class Leadwidget extends StatelessWidget {
-  const Leadwidget({super.key});
+class LeadEnqwidget extends StatelessWidget {
+  const LeadEnqwidget({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class Leadwidget extends StatelessWidget {
             Column(
               children: [
                 Text(
-                  'Lead',
+                  'Lead/Enq',
                   style: GoogleFonts.raleway(
                     color: Color(0xFFF5FA9BC),
                     fontSize: 19,
@@ -57,7 +57,37 @@ class Leadwidget extends StatelessWidget {
               radius: 15,
               child: IconButton(
                 onPressed: () {
-                  context.pushNamed("productypes");
+                  showModalBottomSheet(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return Container(
+                        padding: EdgeInsets.all(4.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            ElevatedButton(
+                              onPressed: () {
+                                context.pushNamed("createLead");
+                                context.pop();
+                              },
+                              child: Text('Lead'),
+                              style: ElevatedButton.styleFrom(
+                                  minimumSize: Size(150, 40)),
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                context.pushNamed("productypes");
+                                context.pop();
+                              },
+                              child: Text('Enquiry'),
+                              style: ElevatedButton.styleFrom(
+                                  minimumSize: Size(150, 40)),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
                 },
                 color: Colors.white,
                 icon: Icon(

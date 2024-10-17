@@ -8,7 +8,7 @@ import 'package:cms/presentation/views/home_screen/attendance_widget.dart';
 import 'package:cms/presentation/views/home_screen/carousilslider_active.dart';
 import 'package:cms/presentation/views/home_screen/carousilslider_pending.dart';
 import 'package:cms/presentation/views/home_screen/info_dialog.dart';
-import 'package:cms/presentation/views/home_screen/lead_widget.dart';
+import 'package:cms/presentation/views/home_screen/lead_enq_widget.dart';
 import 'package:cms/presentation/views/home_screen/myscore_widget.dart';
 import 'package:cms/presentation/views/home_screen/onsite_widget.dart';
 import 'package:cms/presentation/views/home_screen/support_widget.dart';
@@ -423,7 +423,7 @@ class _HomescreenState extends State<Homescreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Leadwidget(),
+                      LeadEnqwidget(),
                       SizedBox(width: 10),
                       Supportwidget(),
                       SizedBox(width: 10),
