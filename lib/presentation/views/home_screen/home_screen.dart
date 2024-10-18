@@ -60,7 +60,7 @@ class _HomescreenState extends State<Homescreen> {
     await mpinSetProvider.checkMpinStatus();
     await mpinSetProvider.checkAuthStatus();
     await mpinSetProvider.saveUserName();
-    await mpinSetProvider.saveCompanyName();
+    //  await mpinSetProvider.saveCompanyName();
 
     if (!mpinSetProvider.isMpinSet && !mpinSetProvider.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

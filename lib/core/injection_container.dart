@@ -84,6 +84,7 @@ import 'package:cms/presentation/logic/flile_upload_provider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/logic/leave_balance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
+import 'package:cms/presentation/logic/mpin_authset_provider.dart';
 import 'package:cms/presentation/logic/onsite_provider.dart';
 import 'package:cms/presentation/logic/product_gallery_provider.dart';
 import 'package:cms/presentation/logic/product_provider.dart';
@@ -355,4 +356,6 @@ void prepareSL() {
       () => CreateLeadeRepositoryImpl(sl()));
   sl.registerLazySingleton<CreateLeadProvider>(
       () => CreateLeadProvider(repository: sl()));
+
+  sl.registerLazySingleton<MpinAuthSetProvider>(() => MpinAuthSetProvider());
 }

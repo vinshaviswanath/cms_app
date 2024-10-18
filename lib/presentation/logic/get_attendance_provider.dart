@@ -30,6 +30,23 @@ class GetAttendanceProvider with ChangeNotifier {
     try {
       final fetchattendance =
           await repository.fetchAttendance(fromDate, toDate);
+      print("from date... $fromDate");
+      print("todate........$toDate");
+      print("fetch attendance.......................${fetchattendance}");
+      _getAttendance = fetchattendance;
+      notifyListeners();
+      return fetchattendance;
+    } catch (e) {
+      throw (e);
+    }
+  }
+
+  Future<GetAttendanceDtos?> fetchAttendances(
+      String fromDate, String toDate) async {
+    try {
+      final fetchattendance =
+          await repository.fetchAttendance(fromDate, toDate);
+      print("fetch attendance.......................${fetchattendance}");
       _getAttendance = fetchattendance;
       notifyListeners();
       return fetchattendance;

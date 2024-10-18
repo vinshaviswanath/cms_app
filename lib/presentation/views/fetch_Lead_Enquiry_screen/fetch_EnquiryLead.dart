@@ -25,9 +25,9 @@ class _FetchEnquiryLeadState extends State<FetchEnquiryLead> {
   @override
   void initState() {
     super.initState();
+    _pageController = PageController(
+        initialPage: context.read<FetchLeadProvider>().currentIndex);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _pageController = PageController(
-          initialPage: context.read<FetchLeadProvider>().currentIndex);
       context.read<FetchLeadProvider>().fetchLeads();
       context.read<FetchEnquiryProvider>().fetchEnq();
       _searchController.addListener(() {

@@ -172,11 +172,6 @@ class _LoginFieldsState extends State<LoginFields> {
                   ScaffoldMessenger.of(context)
                       .showSnackBar(SnackBar(content: Text(e.message)));
                 }
-                // catch (e) {
-                //   ScaffoldMessenger.of(context).showSnackBar(
-                //     SnackBar(content: Text("An unexpected error occurred")),
-                //   );
-                // }
               }
             },
             child: Text(

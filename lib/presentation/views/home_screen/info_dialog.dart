@@ -14,7 +14,7 @@ class _InfoDialogState extends State<InfoDialog> {
   Future<void> logout(BuildContext context) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.setBool('isLoggedIn', false);
-    prefs.remove('username');
+    await prefs.remove('userName');
 
     await prefs.remove('pin');
     await prefs.remove('isAuthenticated');
@@ -65,7 +65,7 @@ class _InfoDialogState extends State<InfoDialog> {
                           },
                           child: Container(
                             width: 100,
-                            height: 55,
+                            height: 50,
                             child: Center(
                               child: Text(
                                 "Cancel",

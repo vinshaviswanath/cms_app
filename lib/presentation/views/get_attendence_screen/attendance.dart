@@ -49,7 +49,6 @@ class _AttendancePageState extends State<AttendancePage> {
         DateFormat('yyyy-MM-dd').format(firstDayOfMonth),
         DateFormat('yyyy-MM-dd').format(lastDayOfMonth));
 
-    Provider.of<HolidaysListProvider>(context, listen: false).fetchHolidays();
     Provider.of<AttendanceListProvider>(context, listen: false)
         .attendancelist()
         .then((satoff) {
