@@ -24,9 +24,14 @@ class GetAttendanceProvider with ChangeNotifier {
 
   int _absent = 0;
   int get absent => _absent;
+  // bool _isLoading = false;
+  // bool get isLoading => _isLoading;
 
   Future<GetAttendanceDtos?> fetchAttendance(
       String fromDate, String toDate) async {
+    // if (_isLoading) return null;
+    // _isLoading = true;
+    // notifyListeners();
     try {
       final fetchattendance =
           await repository.fetchAttendance(fromDate, toDate);
@@ -37,20 +42,8 @@ class GetAttendanceProvider with ChangeNotifier {
       notifyListeners();
       return fetchattendance;
     } catch (e) {
-      throw (e);
-    }
-  }
-
-  Future<GetAttendanceDtos?> fetchAttendances(
-      String fromDate, String toDate) async {
-    try {
-      final fetchattendance =
-          await repository.fetchAttendance(fromDate, toDate);
-      print("fetch attendance.......................${fetchattendance}");
-      _getAttendance = fetchattendance;
-      notifyListeners();
-      return fetchattendance;
-    } catch (e) {
+      // _isLoading = false;
+      // notifyListeners();
       throw (e);
     }
   }

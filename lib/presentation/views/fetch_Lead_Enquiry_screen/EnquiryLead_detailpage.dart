@@ -17,7 +17,7 @@ class EnquiryDetailPage extends StatelessWidget {
         leading: IconButton(
           icon: Icon(Icons.arrow_back),
           style: Theme.of(context).iconButtonTheme.style?.copyWith(
-                  iconColor: MaterialStatePropertyAll(
+                  iconColor: WidgetStatePropertyAll(
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {

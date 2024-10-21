@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/models/data/logindata.dart';
 import '../../logic/mpin_authset_provider.dart';
@@ -61,11 +62,16 @@ class _HomescreenState extends State<Homescreen> {
     await mpinSetProvider.checkAuthStatus();
     await mpinSetProvider.saveUserName();
     //  await mpinSetProvider.saveCompanyName();
+    final SharedPreferences prf = await SharedPreferences.getInstance();
+    bool bottomsheetshown = prf.getBool('bottomsheet') ?? false;
 
-    if (!mpinSetProvider.isMpinSet && !mpinSetProvider.isAuthenticated) {
+    if (!bottomsheetshown &&
+        !mpinSetProvider.isMpinSet &&
+        !mpinSetProvider.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _AddMpinBioBottomSheet(context);
       });
+      await prf.setBool('bottomsheet', true);
     }
   }
 
@@ -277,7 +283,14 @@ class _HomescreenState extends State<Homescreen> {
                 height: 280,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                    color: Color(0xFFF3D3E8A),
+                    gradient: LinearGradient(
+                      colors: [
+                        Color.fromARGB(255, 29, 30, 91),
+                        Color.fromARGB(255, 134, 134, 181),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                     borderRadius:
                         BorderRadius.only(bottomLeft: Radius.circular(100))),
               ),
@@ -510,7 +523,7 @@ class _HomescreenState extends State<Homescreen> {
                                 Text(
                                   "My Score Card",
                                   style: GoogleFonts.raleway(
-                                      fontSize: 18,
+                                      fontSize: 16,
                                       color: Color(0xFFF3D3E8A),
                                       fontWeight: FontWeight.bold),
                                 ),

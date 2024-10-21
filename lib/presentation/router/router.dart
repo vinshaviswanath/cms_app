@@ -229,10 +229,12 @@ class AppRouter {
                     GoRoute(
                         path: "/fetchonsite",
                         name: "fetchonsite",
-                        builder: (BuildContext context, GoRouterState state) {
-                          return FetchAllOnsite(
-                            key: state.pageKey,
-                            profileImages: [],
+                        pageBuilder: (context, state) {
+                          return CustomTransitionPage(
+                            child: FetchAllOnsite(
+                              key: state.pageKey,
+                              profileImages: [],
+                            ),
                           );
                         },
                         routes: [
@@ -256,9 +258,11 @@ class AppRouter {
                     GoRoute(
                       path: "/attendance",
                       name: "attendance",
-                      builder: (BuildContext context, GoRouterState state) {
-                        return AttendancePage(
-                          key: state.pageKey,
+                      pageBuilder: (context, state) {
+                        return CustomTransitionPage(
+                          child: AttendancePage(
+                            key: state.pageKey,
+                          ),
                         );
                       },
                       routes: [

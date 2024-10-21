@@ -126,7 +126,7 @@ class _MyAppState extends State<MyApp> {
           ),
           iconButtonTheme: IconButtonThemeData(
             style: ButtonStyle(
-              iconColor: MaterialStatePropertyAll(
+              iconColor: WidgetStatePropertyAll(
                 Color(0XFFFF707070),
               ),
             ),

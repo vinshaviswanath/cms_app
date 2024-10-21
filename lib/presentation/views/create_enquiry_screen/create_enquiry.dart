@@ -32,6 +32,7 @@ class CreateEnquiry extends StatefulWidget {
 
 class _CreateEnquiryState extends State<CreateEnquiry> {
   final TextEditingController _companyNameController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
   final TextEditingController _contactPersonController =
       TextEditingController();
   final TextEditingController _contactNumberController =
@@ -43,6 +44,7 @@ class _CreateEnquiryState extends State<CreateEnquiry> {
   bool _isLoading = false;
   List<File> selectedFiles = [];
   List<double> uploadPercentages = [];
+  bool _isSubmitting = false;
 
   Future<void> _pickFile() async {
     try {
@@ -123,6 +125,16 @@ class _CreateEnquiryState extends State<CreateEnquiry> {
         _isLoading = false;
       });
     }
+  }
+
+  void _clearfields() {
+    _companyNameController.clear();
+    _contactPersonController.clear();
+    _addressController.clear();
+    _contactNumberController.clear();
+    _remarksController.clear();
+    _emailController.clear();
+    _serialnocontroller.clear();
   }
 
   @override
@@ -302,6 +314,26 @@ class _CreateEnquiryState extends State<CreateEnquiry> {
                         controller: _serialnocontroller,
                         decoration: InputDecoration(
                             hintText: 'Serial No',
+                            hintStyle: GoogleFonts.raleway(
+                                color: Color(0xFFF98A6BE), fontSize: 14),
+                            fillColor: Color(0xFFFF4F5F7),
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: BorderSide.none,
+                            )),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    SizedBox(
+                      width: width * 25,
+                      height: 44,
+                      child: TextFormField(
+                        controller: _addressController,
+                        decoration: InputDecoration(
+                            hintText: 'Address',
                             hintStyle: GoogleFonts.raleway(
                                 color: Color(0xFFF98A6BE), fontSize: 14),
                             fillColor: Color(0xFFFF4F5F7),
@@ -505,59 +537,103 @@ class _CreateEnquiryState extends State<CreateEnquiry> {
                         : SizedBox(
                             width: width * 25,
                             child: ElevatedButton(
-                              onPressed: () async {
-                                if (_companyNameController.text.isEmpty ||
-                                    _contactPersonController.text.isEmpty ||
-                                    _contactNumberController.text.isEmpty ||
-                                    _remarksController.text.isEmpty ||
-                                    _emailController.text.isEmpty ||
-                                    _serialnocontroller.text.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text("Please enter the fields"),
-                                    ),
-                                  );
-                                  return;
-                                }
-                                final createEnquiryProvider =
-                                    Provider.of<CreateEnquiryProvider>(context,
-                                        listen: false);
-                                CreateEnquiryDtos? response =
-                                    await createEnquiryProvider.CreateEnquiry(
-                                        CreateEnquiryRequest(
-                                            companyname:
-                                                _companyNameController.text,
-                                            contactperson:
-                                                _contactPersonController.text,
-                                            contactno:
-                                                _contactNumberController.text,
-                                            remarks: _remarksController.text,
-                                            productname: widget.productid,
-                                            productType: widget.productTypeid,
-                                            email: _emailController.text,
-                                            serialno:
-                                                _serialnocontroller.text));
-                                if (response != null && response.status == 1) {
-                                  for (var file in selectedFiles) {
-                                    await _uploadFiles(selectedFiles);
-                                  }
+                              onPressed: _isSubmitting
+                                  ? null
+                                  : () async {
+                                      if (_companyNameController.text.isEmpty ||
+                                          _addressController.text.isEmpty ||
+                                          _contactPersonController
+                                              .text.isEmpty ||
+                                          _contactNumberController
+                                              .text.isEmpty ||
+                                          _remarksController.text.isEmpty ||
+                                          _emailController.text.isEmpty ||
+                                          _serialnocontroller.text.isEmpty) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content:
+                                                Text("Please enter the fields"),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      setState(() {
+                                        _isSubmitting = true;
+                                      });
+                                      try {
+                                        final createEnquiryProvider =
+                                            Provider.of<CreateEnquiryProvider>(
+                                                context,
+                                                listen: false);
+                                        CreateEnquiryDtos?
+                                            response =
+                                            await createEnquiryProvider
+                                                .CreateEnquiry(CreateEnquiryRequest(
+                                                    place: _addressController
+                                                        .text,
+                                                    companyname:
+                                                        _companyNameController
+                                                            .text,
+                                                    contactperson:
+                                                        _contactPersonController
+                                                            .text,
+                                                    contactno:
+                                                        _contactNumberController
+                                                            .text,
+                                                    remarks:
+                                                        _remarksController.text,
+                                                    productname:
+                                                        widget.productid,
+                                                    productType:
+                                                        widget.productTypeid,
+                                                    email:
+                                                        _emailController.text,
+                                                    serialno:
+                                                        _serialnocontroller
+                                                            .text));
+                                        if (response != null &&
+                                            response.status == 1) {
+                                          for (var file in selectedFiles) {
+                                            await _uploadFiles(selectedFiles);
+                                          }
 
-                                  context.pushNamed("home");
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(response.message ?? ""),
+                                          context.pushNamed("home");
+                                          _clearfields();
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content:
+                                                  Text(response.message ?? ""),
+                                            ),
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                                content: Text(
+                                                    response?.message ?? "")),
+                                          );
+                                        }
+                                      } catch (e) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                          content:
+                                              Text("Error: ${e.toString()}"),
+                                        ));
+                                      } finally {
+                                        setState(() {
+                                          _isSubmitting = false;
+                                        });
+                                      }
+                                    },
+                              child: _isSubmitting
+                                  ? CircularProgressIndicator(
+                                      color: Colors.white,
+                                    )
+                                  : Text(
+                                      'Submit',
                                     ),
-                                  );
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                        content: Text(response?.message ?? "")),
-                                  );
-                                }
-                              },
-                              child: Text(
-                                'Submit',
-                              ),
                             ),
                           ),
                   ],

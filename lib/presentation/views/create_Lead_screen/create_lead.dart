@@ -16,13 +16,25 @@ class CreateLead extends StatefulWidget {
 
 class _CreateLeadState extends State<CreateLead> {
   final TextEditingController _companyNameController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
   final TextEditingController _contactPersonController =
       TextEditingController();
   final TextEditingController _contactNumberController =
       TextEditingController();
   final TextEditingController _remarksController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
+
   bool _isLoading = false;
+  bool _isSubmitting = false;
+  void _clearfields() {
+    _companyNameController.clear();
+    _contactPersonController.clear();
+    _addressController.clear();
+    _contactNumberController.clear();
+    _remarksController.clear();
+    _emailController.clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
@@ -166,6 +178,26 @@ class _CreateLeadState extends State<CreateLead> {
                     SizedBox(
                       height: 10,
                     ),
+                    SizedBox(
+                      width: width * 25,
+                      height: 44,
+                      child: TextFormField(
+                        controller: _addressController,
+                        decoration: InputDecoration(
+                            hintText: 'Address',
+                            hintStyle: GoogleFonts.raleway(
+                                color: Color(0xFFF98A6BE), fontSize: 14),
+                            fillColor: Color(0xFFFF4F5F7),
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(15),
+                              borderSide: BorderSide.none,
+                            )),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 10,
+                    ),
                     Container(
                       width: width * 25,
                       height: 129,
@@ -195,51 +227,89 @@ class _CreateLeadState extends State<CreateLead> {
                         : SizedBox(
                             width: width * 25,
                             child: ElevatedButton(
-                              onPressed: () async {
-                                if (_companyNameController.text.isEmpty ||
-                                    _contactPersonController.text.isEmpty ||
-                                    _contactNumberController.text.isEmpty ||
-                                    _remarksController.text.isEmpty ||
-                                    _emailController.text.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text("Please enter the fields"),
+                              onPressed: _isSubmitting
+                                  ? null
+                                  : () async {
+                                      if (_companyNameController.text.isEmpty ||
+                                          _contactPersonController
+                                              .text.isEmpty ||
+                                          _contactNumberController
+                                              .text.isEmpty ||
+                                          _remarksController.text.isEmpty ||
+                                          _emailController.text.isEmpty) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content:
+                                                Text("Please enter the fields"),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      setState(() {
+                                        _isSubmitting = true;
+                                      });
+                                      try {
+                                        final createLeadProvider =
+                                            Provider.of<CreateLeadProvider>(
+                                                context,
+                                                listen: false);
+                                        CreateEnquiryDtos? response =
+                                            await createLeadProvider
+                                                .Createleads(CreateLeadRequest(
+                                                    place:
+                                                        _addressController.text,
+                                                    companyname:
+                                                        _companyNameController
+                                                            .text,
+                                                    contactperson:
+                                                        _contactPersonController
+                                                            .text,
+                                                    contactno:
+                                                        _contactNumberController
+                                                            .text,
+                                                    remarks:
+                                                        _remarksController.text,
+                                                    productType: 0,
+                                                    productname: 0));
+                                        if (response != null &&
+                                            response.status == 1) {
+                                          context.pop();
+                                          _clearfields();
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content:
+                                                  Text(response.message ?? ""),
+                                            ),
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                                content: Text(
+                                                    response?.message ?? "")),
+                                          );
+                                        }
+                                      } catch (e) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                          content:
+                                              Text("Error: ${e.toString()}"),
+                                        ));
+                                      } finally {
+                                        setState(() {
+                                          _isSubmitting = false;
+                                        });
+                                      }
+                                    },
+                              child: _isSubmitting
+                                  ? CircularProgressIndicator(
+                                      color: Colors.white,
+                                    )
+                                  : Text(
+                                      'Submit',
                                     ),
-                                  );
-                                  return;
-                                }
-                                final createLeadProvider =
-                                    Provider.of<CreateLeadProvider>(context,
-                                        listen: false);
-                                CreateEnquiryDtos? response =
-                                    await createLeadProvider.Createleads(
-                                        CreateLeadRequest(
-                                            companyname:
-                                                _companyNameController.text,
-                                            contactperson:
-                                                _contactPersonController.text,
-                                            contactno:
-                                                _contactNumberController.text,
-                                            remarks: _remarksController.text,
-                                            productType: 0,
-                                            productname: 0));
-                                if (response != null && response.status == 1) {
-                                  context.pushNamed("home");
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(response.message ?? ""),
-                                    ),
-                                  );
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                        content: Text(response?.message ?? "")),
-                                  );
-                                }
-                              },
-                              child: Text(
-                                'Submit',
-                              ),
                             ),
                           ),
                   ],

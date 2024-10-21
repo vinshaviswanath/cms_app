@@ -20,6 +20,14 @@ class _CreateSupportState extends State<CreateSupport> {
   final TextEditingController problemController = TextEditingController();
   bool _isLoading = false;
   String? _selectedproduct;
+  bool _isSubmitting = false;
+  void _clearfields() {
+    companyNameController.clear();
+    contactPersonController.clear();
+    contactNumberController.clear();
+    placeController.clear();
+    problemController.clear();
+  }
 
   @override
   void initState() {
@@ -204,7 +212,7 @@ class _CreateSupportState extends State<CreateSupport> {
                       child: TextFormField(
                         controller: placeController,
                         decoration: InputDecoration(
-                            hintText: 'Place',
+                            hintText: 'Address',
                             hintStyle: GoogleFonts.raleway(
                                 color: Color(0xFFF98A6BE), fontSize: 14),
                             fillColor: Color(0xFFFF4F5F7),
@@ -249,55 +257,94 @@ class _CreateSupportState extends State<CreateSupport> {
                         : SizedBox(
                             width: width * 25,
                             child: ElevatedButton(
-                              onPressed: () async {
-                                if (companyNameController.text.isEmpty ||
-                                    contactPersonController.text.isEmpty ||
-                                    contactNumberController.text.isEmpty ||
-                                    placeController.text.isEmpty ||
-                                    problemController.text.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text("Please enter the fields"),
-                                    ),
-                                  );
-                                  return;
-                                }
-                                final createsupportProvider =
-                                    Provider.of<CreateSupportProvider>(context,
-                                        listen: false);
+                              onPressed: _isSubmitting
+                                  ? null
+                                  : () async {
+                                      if (companyNameController.text.isEmpty ||
+                                          contactPersonController
+                                              .text.isEmpty ||
+                                          contactNumberController
+                                              .text.isEmpty ||
+                                          placeController.text.isEmpty ||
+                                          problemController.text.isEmpty) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content:
+                                                Text("Please enter the fields"),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      setState(() {
+                                        setState(() {
+                                          _isSubmitting = true;
+                                        });
+                                      });
+                                      try {
+                                        final createsupportProvider =
+                                            Provider.of<CreateSupportProvider>(
+                                                context,
+                                                listen: false);
 
-                                CreateSupportDtos? response =
-                                    await createsupportProvider.createSupport(
-                                        CreateSupportRequest(
-                                            companyname:
-                                                companyNameController.text,
-                                            contactperson:
-                                                contactPersonController.text,
-                                            contactno:
-                                                contactNumberController.text,
-                                            place: placeController.text,
-                                            problem: problemController.text,
-                                            productType:
-                                                _selectedproduct ?? ""));
+                                        CreateSupportDtos? response =
+                                            await createsupportProvider.createSupport(
+                                                CreateSupportRequest(
+                                                    companyname:
+                                                        companyNameController
+                                                            .text,
+                                                    contactperson:
+                                                        contactPersonController
+                                                            .text,
+                                                    contactno:
+                                                        contactNumberController
+                                                            .text,
+                                                    place: placeController.text,
+                                                    problem:
+                                                        problemController.text,
+                                                    productType:
+                                                        _selectedproduct ??
+                                                            ""));
 
-                                if (response != null && response.status == 1) {
-                                  context.pop();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(response.message ?? ""),
+                                        if (response != null &&
+                                            response.status == 1) {
+                                          context.pop();
+                                          _clearfields();
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content:
+                                                  Text(response.message ?? ""),
+                                            ),
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content:
+                                                  Text(response?.message ?? ""),
+                                            ),
+                                          );
+                                        }
+                                      } catch (e) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                          content:
+                                              Text("Error: ${e.toString()}"),
+                                        ));
+                                      } finally {
+                                        setState(() {
+                                          _isSubmitting = false;
+                                        });
+                                      }
+                                    },
+                              child: _isSubmitting
+                                  ? CircularProgressIndicator(
+                                      color: Colors.white,
+                                    )
+                                  : Text(
+                                      'Submit',
                                     ),
-                                  );
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(response?.message ?? ""),
-                                    ),
-                                  );
-                                }
-                              },
-                              child: Text(
-                                'Submit',
-                              ),
                             ),
                           ),
                   ],
