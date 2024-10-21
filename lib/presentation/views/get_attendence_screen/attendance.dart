@@ -28,75 +28,65 @@ class _AttendancePageState extends State<AttendancePage> {
   GetAttendanceDtos? _attendanceDtos;
   HolidaysDtos? _publicholidaysDtos;
   AttendanceListDtos? _attendanceListDtos;
-
   AppliedLeavesDtos? _appliedLeavesDtos;
-
   bool _isLoading = false;
   String? _error;
 
   DateTime _selectedMonth = DateTime.now();
   final ScrollController _scrollController = ScrollController();
   bool _isBottomContainerVisible = true;
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+
   @override
   void initState() {
     super.initState();
-    final firstDayOfMonth =
-        DateTime(_selectedMonth.year, _selectedMonth.month, 1);
-    final lastDayOfMonth =
-        DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
-    Provider.of<GetAttendanceProvider>(context, listen: false).fetchAttendance(
-        DateFormat('yyyy-MM-dd').format(firstDayOfMonth),
-        DateFormat('yyyy-MM-dd').format(lastDayOfMonth));
 
-    Provider.of<AttendanceListProvider>(context, listen: false)
-        .attendancelist()
-        .then((satoff) {
-      setState(() {
-        _attendanceListDtos = satoff;
-      });
-    });
+    Provider.of<GetAttendanceProvider>(context, listen: false).holidayCount;
+    Provider.of<GetAttendanceProvider>(context, listen: false)
+        .countSundaysInMonth(_selectedMonth);
+    _initializeData();
+    _initializeScrollListener();
+  }
 
-    Provider.of<AttendanceListProvider>(context, listen: false)
-        .attendancelist()
-        .then((wfh) {
-      setState(() {
-        _attendanceListDtos = wfh;
-      });
-    });
+  void _initializeData() {
+    _fetchAppliedLeaves();
+    _fetchHolidays();
+    _fetchAttendance();
 
-    Provider.of<AppliedLeaveProvider>(context, listen: false)
-        .appliedleaves()
-        .then((casual) {
+    _fetchAttendanceList();
+    _generateDaysOfMonth();
+    _changeMonth(0);
+  }
+
+  void _fetchAppliedLeaves() {
+    final appliedLeaveProvider =
+        Provider.of<AppliedLeaveProvider>(context, listen: false);
+
+    appliedLeaveProvider.appliedleaves().then((casual) {
       setState(() {
         _appliedLeavesDtos = casual;
       });
     });
 
-    Provider.of<AppliedLeaveProvider>(context, listen: false)
-        .appliedleaves()
-        .then((sick) {
+    appliedLeaveProvider.appliedleaves().then((sick) {
       setState(() {
         _appliedLeavesDtos = sick;
       });
     });
 
-    Provider.of<AppliedLeaveProvider>(context, listen: false)
-        .appliedleaves()
-        .then((privilage) {
+    appliedLeaveProvider.appliedleaves().then((privilage) {
       setState(() {
         _appliedLeavesDtos = privilage;
       });
     });
 
-    Provider.of<AppliedLeaveProvider>(context, listen: false)
-        .appliedleaves()
-        .then((medical) {
+    appliedLeaveProvider.appliedleaves().then((medical) {
       setState(() {
         _appliedLeavesDtos = medical;
       });
     });
+  }
 
+  void _fetchHolidays() {
     Provider.of<HolidaysListProvider>(context, listen: false)
         .fetchHolidays()
         .then((publicholidays) {
@@ -104,8 +94,25 @@ class _AttendancePageState extends State<AttendancePage> {
         _publicholidaysDtos = publicholidays;
       });
     });
+  }
 
-    _fetchAttendance();
+  void _fetchAttendanceList() {
+    final attendanceListProvider =
+        Provider.of<AttendanceListProvider>(context, listen: false);
+    attendanceListProvider.attendancelist().then((satoff) {
+      setState(() {
+        _attendanceListDtos = satoff;
+      });
+    });
+
+    attendanceListProvider.attendancelist().then((wfh) {
+      setState(() {
+        _attendanceListDtos = wfh;
+      });
+    });
+  }
+
+  void _initializeScrollListener() {
     _scrollController.addListener(() {
       if (_scrollController.hasClients) {
         if (_scrollController.position.userScrollDirection ==
@@ -142,6 +149,8 @@ class _AttendancePageState extends State<AttendancePage> {
           DateTime(_selectedMonth.year, _selectedMonth.month, 1);
       final lastDayOfMonth =
           DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
+      print(
+          "Fetching attendance for: ${DateFormat('yyyy-MM-dd').format(firstDayOfMonth)} to ${DateFormat('yyyy-MM-dd').format(lastDayOfMonth)}");
 
       final response = await attendanceprovider.fetchAttendance(
         DateFormat('yyyy-MM-dd').format(firstDayOfMonth),
@@ -150,10 +159,12 @@ class _AttendancePageState extends State<AttendancePage> {
 
       setState(() {
         _attendanceDtos = response;
+        print("Attendance fetched: $_attendanceDtos");
       });
     } catch (e) {
       setState(() {
         _error = e.toString();
+        print("Error fetching attendance: $_error");
       });
     } finally {
       setState(() {
@@ -166,8 +177,9 @@ class _AttendancePageState extends State<AttendancePage> {
     setState(() {
       _selectedMonth =
           DateTime(_selectedMonth.year, _selectedMonth.month + monthsToAdd, 1);
-      _fetchAttendance();
     });
+    _fetchAttendance();
+    print("Changing month to: $_selectedMonth");
   }
 
   List<Map<String, String?>> _generateDaysOfMonth() {
@@ -275,6 +287,7 @@ class _AttendancePageState extends State<AttendancePage> {
                     : (iswfh ? 'Work From Home' : (leaveType ?? '')))),
       });
     }
+    _mergeAttendanceData(daysOfMonth);
     return daysOfMonth;
   }
 
@@ -549,7 +562,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                   height: 44,
                                                   decoration: BoxDecoration(
                                                     color: Color.fromARGB(
-                                                        255, 199, 202, 245),
+                                                        255, 210, 212, 246),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             11),
@@ -559,7 +572,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                     child: Text(
                                                       " ${_formatDay(date)} Sick Leave",
                                                       style: TextStyle(
-                                                          fontFamily: 'courier',
+                                                          fontFamily: 'roboto',
                                                           fontWeight:
                                                               FontWeight.bold),
                                                     ),
@@ -577,7 +590,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                   height: 44,
                                                   decoration: BoxDecoration(
                                                     color: Color.fromARGB(
-                                                        255, 171, 247, 224),
+                                                        255, 188, 246, 203),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             11),
@@ -587,7 +600,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                     child: Text(
                                                       " ${_formatDay(date)} Medical Leave",
                                                       style: TextStyle(
-                                                          fontFamily: 'courier',
+                                                          fontFamily: 'roboto',
                                                           fontWeight:
                                                               FontWeight.bold),
                                                     ),
@@ -615,7 +628,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                     child: Text(
                                                       " ${_formatDay(date)} Privilege Leave",
                                                       style: TextStyle(
-                                                          fontFamily: 'courier',
+                                                          fontFamily: 'roboto',
                                                           fontWeight:
                                                               FontWeight.bold),
                                                     ),
@@ -633,7 +646,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                   height: 44,
                                                   decoration: BoxDecoration(
                                                     color: Color.fromARGB(
-                                                        255, 245, 177, 177),
+                                                        255, 247, 194, 194),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             11),
@@ -643,7 +656,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                     child: Text(
                                                       " ${_formatDay(date)} Casual Leave",
                                                       style: TextStyle(
-                                                          fontFamily: 'courier',
+                                                          fontFamily: 'roboto',
                                                           fontWeight:
                                                               FontWeight.bold),
                                                     ),
@@ -671,7 +684,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                     child: Text(
                                                       " ${_formatDay(date)} Sunday Holiday",
                                                       style: TextStyle(
-                                                          fontFamily: 'courier',
+                                                          fontFamily: 'roboto',
                                                           fontWeight:
                                                               FontWeight.bold),
                                                     ),
@@ -698,7 +711,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                     child: Text(
                                                       " ${_formatDay(date)} Saturday Off",
                                                       style: TextStyle(
-                                                          fontFamily: 'courier',
+                                                          fontFamily: 'roboto',
                                                           fontWeight:
                                                               FontWeight.bold),
                                                     ),
@@ -716,17 +729,16 @@ class _AttendancePageState extends State<AttendancePage> {
                                                   height: 44,
                                                   decoration: BoxDecoration(
                                                     color: Color.fromARGB(
-                                                        255, 167, 244, 169),
+                                                        255, 171, 247, 224),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             11),
                                                   ),
-                                                  // Yellow container for Saturday Off
                                                   child: Center(
                                                     child: Text(
                                                       " ${_formatDay(date)} Work From Home",
                                                       style: TextStyle(
-                                                          fontFamily: 'courier',
+                                                          fontFamily: 'roboto',
                                                           fontWeight:
                                                               FontWeight.bold),
                                                     ),
@@ -744,7 +756,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                   height: 44,
                                                   decoration: BoxDecoration(
                                                     color: Color.fromARGB(
-                                                        255, 236, 180, 246),
+                                                        255, 240, 197, 248),
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             11),
@@ -753,7 +765,7 @@ class _AttendancePageState extends State<AttendancePage> {
                                                     child: Text(
                                                       " ${_formatDay(date)} Public Holiday",
                                                       style: TextStyle(
-                                                          fontFamily: 'courier',
+                                                          fontFamily: 'roboto',
                                                           fontWeight:
                                                               FontWeight.bold),
                                                     ),
@@ -816,22 +828,32 @@ class _AttendancePageState extends State<AttendancePage> {
                                                       Row(
                                                         children: [
                                                           Icon(
-                                                            _attendanceDtos!
-                                                                    .data![
-                                                                        index]
-                                                                    .LateIn!
-                                                                    .isNotEmpty
+                                                            _attendanceDtos
+                                                                            ?.data?[
+                                                                                index]
+                                                                            .LateIn !=
+                                                                        null &&
+                                                                    _attendanceDtos!
+                                                                        .data![
+                                                                            index]
+                                                                        .LateIn!
+                                                                        .isNotEmpty
                                                                 ? Icons.error
                                                                 : Icons
                                                                     .subdirectory_arrow_right_rounded,
-                                                            color: _attendanceDtos!
-                                                                    .data![
-                                                                        index]
-                                                                    .LateIn!
-                                                                    .isNotEmpty
-                                                                ? Color(
+                                                            color: _attendanceDtos
+                                                                            ?.data?[
+                                                                                index]
+                                                                            .LateIn !=
+                                                                        null &&
+                                                                    _attendanceDtos!
+                                                                        .data![
+                                                                            index]
+                                                                        .LateIn!
+                                                                        .isNotEmpty
+                                                                ? const Color(
                                                                     0XFFFFFB760)
-                                                                : Color(
+                                                                : const Color(
                                                                     0XFFF00AFEF),
                                                           ),
                                                           Text(
@@ -839,14 +861,19 @@ class _AttendancePageState extends State<AttendancePage> {
                                                             style: TextStyle(
                                                               fontFamily:
                                                                   'roboto',
-                                                              color: _attendanceDtos!
-                                                                      .data![
-                                                                          index]
-                                                                      .LateIn!
-                                                                      .isNotEmpty
-                                                                  ? Color(
+                                                              color: _attendanceDtos
+                                                                              ?.data?[
+                                                                                  index]
+                                                                              .LateIn !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .LateIn!
+                                                                          .isNotEmpty
+                                                                  ? const Color(
                                                                       0xfffFF4949)
-                                                                  : Color(
+                                                                  : const Color(
                                                                       0xfff73CC73),
                                                             ),
                                                           ),
@@ -855,38 +882,54 @@ class _AttendancePageState extends State<AttendancePage> {
                                                       Row(
                                                         children: [
                                                           Icon(
-                                                            _attendanceDtos!
-                                                                    .data![
-                                                                        index]
-                                                                    .EarlyOut!
-                                                                    .isNotEmpty
+                                                            _attendanceDtos
+                                                                            ?.data?[
+                                                                                index]
+                                                                            .EarlyOut !=
+                                                                        null &&
+                                                                    _attendanceDtos!
+                                                                        .data![
+                                                                            index]
+                                                                        .EarlyOut!
+                                                                        .isNotEmpty
                                                                 ? Icons.error
                                                                 : Icons
                                                                     .arrow_outward,
-                                                            color: _attendanceDtos!
-                                                                    .data![
-                                                                        index]
-                                                                    .EarlyOut!
-                                                                    .isNotEmpty
-                                                                ? Color(
+                                                            color: _attendanceDtos
+                                                                            ?.data?[
+                                                                                index]
+                                                                            .EarlyOut !=
+                                                                        null &&
+                                                                    _attendanceDtos!
+                                                                        .data![
+                                                                            index]
+                                                                        .EarlyOut!
+                                                                        .isNotEmpty
+                                                                ? const Color(
                                                                     0XFFFFFB760)
-                                                                : Color(
+                                                                : const Color(
                                                                     0XFFF00AFEF),
                                                           ),
                                                           Text(
                                                             '${_formatTime(checkOut)}  ',
                                                             style: TextStyle(
-                                                                fontFamily:
-                                                                    'roboto',
-                                                                color: _attendanceDtos!
-                                                                        .data![
-                                                                            index]
-                                                                        .EarlyOut!
-                                                                        .isNotEmpty
-                                                                    ? Color(
-                                                                        0xfffFF4949)
-                                                                    : Color(
-                                                                        0xfff73CC73)),
+                                                              fontFamily:
+                                                                  'roboto',
+                                                              color: _attendanceDtos
+                                                                              ?.data?[
+                                                                                  index]
+                                                                              .EarlyOut !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .EarlyOut!
+                                                                          .isNotEmpty
+                                                                  ? const Color(
+                                                                      0xfffFF4949)
+                                                                  : const Color(
+                                                                      0xfff73CC73),
+                                                            ),
                                                           ),
                                                         ],
                                                       ),

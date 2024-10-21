@@ -32,7 +32,6 @@ class LoginProvider extends ChangeNotifier {
       print("error login user");
       throw (e);
     } catch (e) {
-      // Handle any other exceptions
       _serverMsg = "An unexpected error occurred.";
       notifyListeners();
       print("Unexpected error: $e");

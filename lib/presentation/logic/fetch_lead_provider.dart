@@ -1,8 +1,8 @@
-import 'package:cms/data/models/data/fetch_lead_data.dart';
-import 'package:cms/data/models/fetch_lead_model.dart';
+import 'package:cms/domain/repositories/fetch_lead_repository.dart';
 import 'package:flutter/material.dart';
 
-import '../../domain/repositories/fetch_lead_repositories.dart';
+import '../../data/models/data/fetch_lead_data.dart';
+import '../../data/models/fetch_Enquiry_model.dart';
 
 class FetchLeadProvider with ChangeNotifier {
   final FetchLeadRepository repository;
@@ -14,12 +14,14 @@ class FetchLeadProvider with ChangeNotifier {
   bool get isloading => _isLoading;
   String _SearchQuery = "";
   String get searchQuery => _SearchQuery;
-  FetchLeadDtos? _leads;
-  FetchLeadDtos? get leads => _leads;
+  FetchEnquiryDtos? _leads;
+  FetchEnquiryDtos? get leads => _leads;
   String _filter = '';
   String get filter => _filter;
+  int _currentIndex = 0;
+  int get currentIndex => _currentIndex;
 
-  List<FetchLeadData> get filterdData {
+  List<FetchEnquiryData> get filterdData {
     final viewData = _leads?.data ?? [];
     if (_SearchQuery.isEmpty && _filter.isEmpty) {
       return viewData;
@@ -29,8 +31,6 @@ class FetchLeadProvider with ChangeNotifier {
       final matchesQuery =
           (data.companyName?.toLowerCase().contains(query) ?? false) ||
               (data.leadStatus?.toLowerCase().contains(query) ?? false) ||
-              (data.productName?.toLowerCase().contains(query) ?? false) ||
-              (data.productType?.toLowerCase().contains(query) ?? false) ||
               (data.contactPerson?.toLowerCase().contains(query) ?? false) ||
               (data.createdOn?.toLowerCase().contains(query) ?? false);
       final matchesFilter = _filter.isEmpty ||
@@ -40,17 +40,17 @@ class FetchLeadProvider with ChangeNotifier {
     }).toList();
   }
 
-  Future<FetchLeadDtos?> fetchLeads() async {
+  Future<FetchEnquiryDtos?> fetchLeads() async {
     _isLoading = true;
     notifyListeners();
     try {
-      final fetchedLeads =
-          await repository.fetchLeads(page, 300, filter: _filter);
-      _leads = fetchedLeads;
+      final fetchedlead =
+          await repository.fetchlead(page, 300, filter: _filter);
+      _leads = fetchedlead;
       notifyListeners();
-      return fetchedLeads;
+      return fetchedlead;
     } catch (e) {
-      statusMessage = 'Error fetching leads: $e';
+      statusMessage = 'Error fetching lead: $e';
 
       throw (e);
     } finally {
@@ -68,5 +68,10 @@ class FetchLeadProvider with ChangeNotifier {
     _filter = filter;
     notifyListeners();
     fetchLeads();
+  }
+
+  void updateIndex(int index) {
+    _currentIndex = index;
+    notifyListeners();
   }
 }

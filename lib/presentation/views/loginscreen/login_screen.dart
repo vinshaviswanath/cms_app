@@ -1,3 +1,4 @@
+import 'package:cms/data/data_sources/response.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/views/loginscreen/login_field.dart';
 import 'package:flutter/material.dart';
@@ -19,9 +20,6 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  TextEditingController _usernameController = TextEditingController();
-  TextEditingController _passwordController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
   bool visibility = false;
   final LocalAuthentication _localAuthentication = LocalAuthentication();
   bool isAuthComplete = false;
@@ -56,47 +54,54 @@ class _LoginPageState extends State<LoginPage> {
 
   void _checkPinInFeild(String value) async {
     final loginprovider = Provider.of<LoginProvider>(context, listen: false);
-    final check = await loginprovider.loginWithPin();
 
-    if (pinController.text == storedPin) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            duration: Duration(seconds: 2),
-            elevation: 3,
-            width: MediaQuery.of(context).size.width * 0.6,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: Colors.white,
-            content: Row(
-              children: [
-                Text(
-                  "${loginprovider.serverMessage}!",
-                  style: GoogleFonts.raleway(
-                      fontSize: 13, color: Color(0xFF3B3434)),
-                ),
-              ],
-            )),
-      );
+    try {
+      final check = await loginprovider.loginWithPin();
 
-      if (check == true) {
-        context.goNamed("home");
+      if (pinController.text == storedPin) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+              duration: Duration(seconds: 2),
+              elevation: 3,
+              width: MediaQuery.of(context).size.width * 0.6,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15)),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.white,
+              content: Row(
+                children: [
+                  Text(
+                    "${loginprovider.serverMessage}!",
+                    style: GoogleFonts.raleway(
+                        fontSize: 13, color: Color(0xFF3B3434)),
+                  ),
+                ],
+              )),
+        );
+
+        if (check == true) {
+          context.goNamed("home");
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(loginprovider.serverMessage ??
+                  "Login failed. Please try again")));
+        }
       } else {
-        _showErrorDialog(
-            loginprovider.serverMessage ?? "Login failed. Please try again");
-      }
-    } else {
-      setState(() {
-        pinError = true;
-        pinErrorMessage = "Invalid MPIN. Try again!";
-      });
-
-      Future.delayed(Duration(seconds: 2), () {
         setState(() {
-          pinError = false;
-          pinErrorMessage = "";
+          pinError = true;
+          pinErrorMessage = "Invalid MPIN. Try again!";
         });
-      });
+
+        Future.delayed(Duration(seconds: 2), () {
+          setState(() {
+            pinError = false;
+            pinErrorMessage = "";
+          });
+        });
+      }
+    } on NoInternetException catch (e) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     }
   }
 
@@ -114,10 +119,14 @@ class _LoginPageState extends State<LoginPage> {
       if (authenticate) {
         final loginprovider =
             Provider.of<LoginProvider>(context, listen: false);
-
-        final check = await loginprovider.loginWithBio();
-        if (check!) {
-          context.goNamed("home");
+        try {
+          final check = await loginprovider.loginWithBio();
+          if (check!) {
+            context.goNamed("home");
+          }
+        } on NoInternetException catch (e) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(e.message)));
         }
       }
       return authenticate;
@@ -155,26 +164,6 @@ class _LoginPageState extends State<LoginPage> {
     } else {
       return normalHeight;
     }
-  }
-
-  void _showErrorDialog(String message) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text('Error'),
-          content: Text(message),
-          actions: <Widget>[
-            TextButton(
-              child: Text('OK'),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
-    );
   }
 
   @override

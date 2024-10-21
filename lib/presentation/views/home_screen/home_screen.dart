@@ -8,7 +8,7 @@ import 'package:cms/presentation/views/home_screen/attendance_widget.dart';
 import 'package:cms/presentation/views/home_screen/carousilslider_active.dart';
 import 'package:cms/presentation/views/home_screen/carousilslider_pending.dart';
 import 'package:cms/presentation/views/home_screen/info_dialog.dart';
-import 'package:cms/presentation/views/home_screen/lead_widget.dart';
+import 'package:cms/presentation/views/home_screen/lead_enq_widget.dart';
 import 'package:cms/presentation/views/home_screen/myscore_widget.dart';
 import 'package:cms/presentation/views/home_screen/onsite_widget.dart';
 import 'package:cms/presentation/views/home_screen/support_widget.dart';
@@ -19,6 +19,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/models/data/logindata.dart';
 import '../../logic/mpin_authset_provider.dart';
@@ -60,12 +61,17 @@ class _HomescreenState extends State<Homescreen> {
     await mpinSetProvider.checkMpinStatus();
     await mpinSetProvider.checkAuthStatus();
     await mpinSetProvider.saveUserName();
-    await mpinSetProvider.saveCompanyName();
+    //  await mpinSetProvider.saveCompanyName();
+    final SharedPreferences prf = await SharedPreferences.getInstance();
+    bool bottomsheetshown = prf.getBool('bottomsheet') ?? false;
 
-    if (!mpinSetProvider.isMpinSet && !mpinSetProvider.isAuthenticated) {
+    if (!bottomsheetshown &&
+        !mpinSetProvider.isMpinSet &&
+        !mpinSetProvider.isAuthenticated) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _AddMpinBioBottomSheet(context);
       });
+      await prf.setBool('bottomsheet', true);
     }
   }
 
@@ -277,7 +283,14 @@ class _HomescreenState extends State<Homescreen> {
                 height: 280,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                    color: Color(0xFFF3D3E8A),
+                    gradient: LinearGradient(
+                      colors: [
+                        Color.fromARGB(255, 29, 30, 91),
+                        Color.fromARGB(255, 134, 134, 181),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
                     borderRadius:
                         BorderRadius.only(bottomLeft: Radius.circular(100))),
               ),
@@ -423,7 +436,7 @@ class _HomescreenState extends State<Homescreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Leadwidget(),
+                      LeadEnqwidget(),
                       SizedBox(width: 10),
                       Supportwidget(),
                       SizedBox(width: 10),
@@ -510,7 +523,7 @@ class _HomescreenState extends State<Homescreen> {
                                 Text(
                                   "My Score Card",
                                   style: GoogleFonts.raleway(
-                                      fontSize: 18,
+                                      fontSize: 16,
                                       color: Color(0xFFF3D3E8A),
                                       fontWeight: FontWeight.bold),
                                 ),

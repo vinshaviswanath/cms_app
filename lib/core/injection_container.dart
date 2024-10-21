@@ -3,8 +3,10 @@ import 'package:cms/data/data_sources/applied_leaves_datasource.dart';
 import 'package:cms/data/data_sources/apply_leave_datasource.dart';
 import 'package:cms/data/data_sources/attendance_approval_datasource.dart';
 import 'package:cms/data/data_sources/attendance_list_datasource.dart';
+import 'package:cms/data/data_sources/create_enquiry_datasource.dart';
 import 'package:cms/data/data_sources/create_lead_datasource.dart';
 import 'package:cms/data/data_sources/create_support_datasource.dart';
+import 'package:cms/data/data_sources/fetch_Enquiry_datasource.dart';
 import 'package:cms/data/data_sources/fetch_allonsite_datasource.dart';
 import 'package:cms/data/data_sources/fetch_lead_datasource.dart';
 import 'package:cms/data/data_sources/fetch_pendingonsite_datasource.dart';
@@ -25,8 +27,10 @@ import 'package:cms/data/repositories/applied_leave_repository_impl.dart';
 import 'package:cms/data/repositories/apply_leave_repository_impl.dart';
 import 'package:cms/data/repositories/attendance_approval_repository_impl.dart';
 import 'package:cms/data/repositories/attendance_list_repository_impl.dart';
-import 'package:cms/data/repositories/create_lead_repository_impl.dart';
+import 'package:cms/data/repositories/create_enquiry_repository_impl.dart';
+import 'package:cms/data/repositories/create_leade_repository_impl.dart';
 import 'package:cms/data/repositories/create_support_repository_impl.dart';
+import 'package:cms/data/repositories/fetch_Enquiry_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_allonsite_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_lead_repository_impl.dart';
 import 'package:cms/data/repositories/fetch_pendingonsite_repository_impl.dart';
@@ -44,10 +48,12 @@ import 'package:cms/domain/repositories/applied_leaves_repository.dart';
 import 'package:cms/domain/repositories/apply_leave_repository.dart';
 import 'package:cms/domain/repositories/attendance_approval_repository.dart';
 import 'package:cms/domain/repositories/attendance_list_repository.dart';
+import 'package:cms/domain/repositories/create_enquiry_repository.dart';
 import 'package:cms/domain/repositories/create_lead_repository.dart';
 import 'package:cms/domain/repositories/create_support_repository.dart';
+import 'package:cms/domain/repositories/fetch_Enquiry_repositories.dart';
 import 'package:cms/domain/repositories/fetch_allonsite_repository.dart';
-import 'package:cms/domain/repositories/fetch_lead_repositories.dart';
+import 'package:cms/domain/repositories/fetch_lead_repository.dart';
 import 'package:cms/domain/repositories/fetch_pendingonsite_repositories.dart';
 import 'package:cms/domain/repositories/fetch_support_repository.dart';
 import 'package:cms/domain/repositories/file_upload_repository.dart';
@@ -66,8 +72,10 @@ import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/logic/apply_leave_provider.dart';
 import 'package:cms/presentation/logic/attendance_approval_provider.dart';
 import 'package:cms/presentation/logic/attendance_list_propvider.dart';
+import 'package:cms/presentation/logic/create_enquiry_provider.dart';
 import 'package:cms/presentation/logic/create_lead_provider.dart';
 import 'package:cms/presentation/logic/create_support_provider.dart';
+import 'package:cms/presentation/logic/fetch_Enquiry_provider.dart';
 import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
@@ -76,6 +84,7 @@ import 'package:cms/presentation/logic/flile_upload_provider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
 import 'package:cms/presentation/logic/leave_balance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
+import 'package:cms/presentation/logic/mpin_authset_provider.dart';
 import 'package:cms/presentation/logic/onsite_provider.dart';
 import 'package:cms/presentation/logic/product_gallery_provider.dart';
 import 'package:cms/presentation/logic/product_provider.dart';
@@ -109,23 +118,16 @@ void prepareSL() {
   sl.registerLazySingleton<TokenRefreshProvider>(
       () => TokenRefreshProvider(repository: sl()));
 
-  sl.registerLazySingleton<CreateLeadDatasource>(
-    () => CreateLeadDatasourceImpl(
+  sl.registerLazySingleton<CreateEnquiryDatasource>(
+    () => CreateEnquiryDatasourceImpl(
       client: sl<http.Client>(),
     ),
   );
 
-  sl.registerLazySingleton<CreateLeadRepository>(
-      () => CreateLeadRepositoryImpl(sl()));
-  sl.registerLazySingleton<CreateLeadProvider>(
-      () => CreateLeadProvider(repository: sl()));
-  sl.registerLazySingleton<FetchLeadDatasource>(() => FetchLeadDatasourceimpl(
-        client: sl<http.Client>(),
-      ));
-  sl.registerLazySingleton<FetchLeadRepository>(
-      () => FetchLeadRepositoryImpl(sl()));
-  sl.registerLazySingleton<FetchLeadProvider>(
-      () => FetchLeadProvider(repository: sl()));
+  sl.registerLazySingleton<CreateEnquiryRepository>(
+      () => CreateEnquiryRepositoryImpl(sl()));
+  sl.registerLazySingleton<CreateEnquiryProvider>(
+      () => CreateEnquiryProvider(repository: sl()));
 
   sl.registerLazySingleton<CreateSupportDatasource>(
     () => CreateSupportDatasourceImpl(
@@ -302,11 +304,34 @@ void prepareSL() {
   sl.registerLazySingleton<FileUploadProvider>(
       () => FileUploadProvider(repository: sl()));
 
+  sl.registerLazySingleton<FetchEnquiryDatasource>(
+    () => FetchEnquiryDatasourceimpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<FetchEnquiryRepository>(
+      () => FetchEnquiryRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<FetchEnquiryProvider>(
+      () => FetchEnquiryProvider(repository: sl()));
+
+  sl.registerLazySingleton<FetchLeadDatasource>(
+    () => FetchLeadDatasourceimpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<FetchLeadRepository>(
+      () => FetchLeadRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<FetchLeadProvider>(
+      () => FetchLeadProvider(repository: sl()));
+
   sl.registerLazySingleton<MyScoreDatasource>(
     () => MyScoreDatasourceImpl(
       client: sl<http.Client>(),
     ),
   );
+
   sl.registerLazySingleton<MyScoreRepository>(
       () => MyScoreRepositoryImpl(sl()));
 
@@ -320,4 +345,17 @@ void prepareSL() {
   );
   sl.registerLazySingleton<TeamScoreRepository>(
       () => TeamScoreRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<CreateLeadDatasource>(
+    () => CreateLeadDatasourceImpl(
+      client: sl<http.Client>(),
+    ),
+  );
+
+  sl.registerLazySingleton<CreateLeadRepository>(
+      () => CreateLeadeRepositoryImpl(sl()));
+  sl.registerLazySingleton<CreateLeadProvider>(
+      () => CreateLeadProvider(repository: sl()));
+
+  sl.registerLazySingleton<MpinAuthSetProvider>(() => MpinAuthSetProvider());
 }

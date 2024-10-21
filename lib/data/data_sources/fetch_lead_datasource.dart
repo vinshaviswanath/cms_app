@@ -1,19 +1,20 @@
 import 'dart:convert';
 
-import 'package:cms/core/constants/contants.dart';
-import 'package:cms/data/models/fetch_lead_model.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/constants/contants.dart';
+import '../models/fetch_Enquiry_model.dart';
+
 abstract class FetchLeadDatasource {
-  Future<FetchLeadDtos?> fetchLeads(int page, int pageSize);
+  Future<FetchEnquiryDtos?> fetchlead(int page, int pageSize);
 }
 
 class FetchLeadDatasourceimpl implements FetchLeadDatasource {
   final http.Client client;
   FetchLeadDatasourceimpl({required this.client});
 
-  Future<FetchLeadDtos?> fetchLeads(int page, int pageSize,
+  Future<FetchEnquiryDtos?> fetchlead(int page, int pageSize,
       {String filter = ''}) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
@@ -40,12 +41,12 @@ class FetchLeadDatasourceimpl implements FetchLeadDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("lead response........${jsonResponse}");
-        print("lead req............${body}");
+        print("Lead response........${jsonResponse}");
+        print("Lead req............${body}");
 
-        final FetchLeadDtos fetchLeadDtos =
-            FetchLeadDtos.fromJson(jsonResponse['d']);
-        return fetchLeadDtos;
+        final FetchEnquiryDtos fetchEnquiryDtos =
+            FetchEnquiryDtos.fromJson(jsonResponse['d']);
+        return fetchEnquiryDtos;
       } else {
         return null;
       }

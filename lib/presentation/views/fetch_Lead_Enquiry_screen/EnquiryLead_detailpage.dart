@@ -3,10 +3,10 @@ import 'package:cms/data/models/data/fetch_lead_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class LeadDetailPage extends StatelessWidget {
-  final FetchLeadData lead;
+class EnquiryDetailPage extends StatelessWidget {
+  final FetchEnquiryData Enquiry;
 
-  LeadDetailPage({required this.lead});
+  EnquiryDetailPage({required this.Enquiry});
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +17,7 @@ class LeadDetailPage extends StatelessWidget {
         leading: IconButton(
           icon: Icon(Icons.arrow_back),
           style: Theme.of(context).iconButtonTheme.style?.copyWith(
-                  iconColor: MaterialStatePropertyAll(
+                  iconColor: WidgetStatePropertyAll(
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
@@ -25,7 +25,7 @@ class LeadDetailPage extends StatelessWidget {
           },
         ),
         title: Text(
-          'ID:${lead.slno}',
+          'ID:${Enquiry.slno}',
           style: TextStyle(
             fontSize: 24,
             fontFamily: 'Courier',
@@ -52,7 +52,7 @@ class LeadDetailPage extends StatelessWidget {
                 children: [
                   SizedBox(height: MediaQuery.of(context).size.height * 0.065),
                   Text(
-                    lead.companyName ?? "",
+                    Enquiry.companyName ?? "",
                     style: GoogleFonts.raleway(
                         color: Color(0XFFF3D3E8A),
                         fontSize: 20,
@@ -73,7 +73,7 @@ class LeadDetailPage extends StatelessWidget {
                         SizedBox(
                           width: 5,
                         ),
-                        Text('${lead.contactPerson}, ',
+                        Text('${Enquiry.contactPerson}, ',
                             style: GoogleFonts.raleway(
                                 color: Color(0xfff98A6BE),
                                 fontSize: 11,
@@ -81,7 +81,7 @@ class LeadDetailPage extends StatelessWidget {
                         SizedBox(
                           width: 5,
                         ),
-                        Text('${lead.contactNo}',
+                        Text('${Enquiry.contactNo}',
                             style: TextStyle(
                                 color: Color(0xfff98A6BE),
                                 fontSize: 11,
@@ -100,7 +100,7 @@ class LeadDetailPage extends StatelessWidget {
                           child: Container(
                             width: 300,
                             height: 35,
-                            child: Text("Address: ${lead.place}",
+                            child: Text("Address: ${Enquiry.place}",
                                 style: GoogleFonts.raleway(
                                   color: Color(0XFFF98A6BE),
                                   fontSize: 11,
@@ -128,17 +128,17 @@ class LeadDetailPage extends StatelessWidget {
                           child: Container(
                             height: 18,
                             decoration: BoxDecoration(
-                              color:
-                                  statusDisplay.getStatusColor(lead.leadStatus),
+                              color: statusDisplay
+                                  .getStatusColor(Enquiry.leadStatus),
                               borderRadius: BorderRadius.circular(9),
                               border: Border.all(
                                 color: statusDisplay
-                                    .getStatusBorderColor(lead.leadStatus),
+                                    .getStatusBorderColor(Enquiry.leadStatus),
                               ),
                             ),
                             child: Center(
                               child: Text(
-                                '   ${lead.leadStatus}   ',
+                                '   ${Enquiry.leadStatus}   ',
                                 style: TextStyle(
                                   color: Color(0xFFF7B7B7B),
                                   fontSize: 11,
@@ -178,7 +178,7 @@ class LeadDetailPage extends StatelessWidget {
                           child: Container(
                             width: double.infinity,
                             child: Text(
-                              lead.remarks!,
+                              Enquiry.remarks!,
                               style: GoogleFonts.raleway(
                                   fontSize: 12, color: Color(0XFFF98A6BE)),
                             ),
@@ -187,51 +187,75 @@ class LeadDetailPage extends StatelessWidget {
                         SizedBox(
                           height: 10,
                         ),
-                        Text("Product"),
-                        SizedBox(
-                          height: 10,
-                        ),
-                        Row(
-                          children: [
-                            IntrinsicWidth(
-                              child: Container(
-                                height: 30,
-                                child: Center(
-                                  child: Text(
-                                    '     ${lead.productType}     ',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xfff919191)),
-                                  ),
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(32),
-                                  color: Color(0xffffEEEEEE),
+                        if ((Enquiry.productType != null &&
+                                Enquiry.productType!.isNotEmpty) ||
+                            (Enquiry.productName != null &&
+                                Enquiry.productName!.isNotEmpty))
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Product",
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0XFFF2F52A2),
                                 ),
                               ),
-                            ),
-                            SizedBox(
-                              width: 10,
-                            ),
-                            IntrinsicWidth(
-                              child: Container(
-                                height: 30,
-                                child: Center(
-                                  child: Text(
-                                    '     ${lead.productName}     ',
-                                    style: TextStyle(
-                                        fontSize: 12,
-                                        color: Color(0xfff919191)),
-                                  ),
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(32),
-                                  color: Color(0xffffEEEEEE),
-                                ),
+                              SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  if (Enquiry.productType != null &&
+                                      Enquiry.productType!.isNotEmpty)
+                                    IntrinsicWidth(
+                                      child: Container(
+                                        height: 30,
+                                        child: Center(
+                                          child: Text(
+                                            '     ${Enquiry.productType}     ',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xfff919191),
+                                            ),
+                                          ),
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(32),
+                                          color: Color(0xffffEEEEEE),
+                                        ),
+                                      ),
+                                    ),
+                                  if (Enquiry.productType != null &&
+                                      Enquiry.productType!.isNotEmpty)
+                                    SizedBox(width: 10),
+                                  if (Enquiry.productName != null &&
+                                      Enquiry.productName!.isNotEmpty)
+                                    IntrinsicWidth(
+                                      child: Container(
+                                        height: 30,
+                                        child: Center(
+                                          child: Text(
+                                            '     ${Enquiry.productName}     ',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Color(0xfff919191),
+                                            ),
+                                          ),
+                                        ),
+                                        decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(32),
+                                          color: Color(0xffffEEEEEE),
+                                        ),
+                                      ),
+                                    ),
+                                ],
                               ),
-                            ),
-                          ],
-                        ),
+                            ],
+                          )
+                        else
+                          SizedBox.shrink(),
                       ],
                     ),
                   ),
@@ -246,8 +270,8 @@ class LeadDetailPage extends StatelessWidget {
               child: Container(
                 child: Center(
                   child: Text(
-                    lead.companyName!.isNotEmpty
-                        ? lead.companyName!.substring(0, 1)
+                    Enquiry.companyName!.isNotEmpty
+                        ? Enquiry.companyName!.substring(0, 1)
                         : "!",
                     style: GoogleFonts.raleway(
                       color: Theme.of(context).colorScheme.onPrimary,

@@ -1,15 +1,17 @@
+import 'package:cms/presentation/logic/fetch_Enquiry_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
-class leadDialogbox extends StatelessWidget {
-  const leadDialogbox({Key? key}) : super(key: key);
+class EnquiryDialogbox extends StatelessWidget {
+  const EnquiryDialogbox({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final leadProvider = context.read<FetchLeadProvider>();
+    final EnquiryProvider = context.read<FetchEnquiryProvider>();
+    final LeadProvider = context.read<FetchLeadProvider>();
 
     return Padding(
       padding: const EdgeInsets.all(10.0),
@@ -18,28 +20,14 @@ class leadDialogbox extends StatelessWidget {
         width: 200,
         child: Column(
           children: [
-            // buildFilterOption(
-            //   context: context,
-            //   icon: Icons.event_note,
-            //   color: Theme.of(context).colorScheme.secondaryContainer,
-            //   text: 'Search by Date',
-            //   onTap: () {
-            //     supportProvider.setFilter('Date');
-
-            //     context.pop();
-            //   },
-            // ),
-            // Divider(
-            //   endIndent: 10,
-            //   indent: 10,
-            // ),
             buildFilterOption(
               context: context,
               icon: Icons.check_circle_outline_outlined,
               color: Color(0xFF6AB26A),
               text: 'Completed',
               onTap: () {
-                leadProvider.setFilter('Completed');
+                EnquiryProvider.setFilter('Completed');
+                LeadProvider.setFilter('Completed');
 
                 context.pop();
               },
@@ -54,8 +42,8 @@ class leadDialogbox extends StatelessWidget {
               color: Color(0XFFFEC3333),
               text: 'On Hold',
               onTap: () {
-                leadProvider.setFilter('On Hold');
-
+                EnquiryProvider.setFilter('On Hold');
+                LeadProvider.setFilter('On Hold');
                 context.pop();
               },
             ),
@@ -69,8 +57,8 @@ class leadDialogbox extends StatelessWidget {
               color: Color(0XFFCEA851),
               text: 'Pending',
               onTap: () {
-                leadProvider.setFilter('Pending');
-
+                EnquiryProvider.setFilter('Pending');
+                LeadProvider.setFilter('Pending');
                 context.pop();
               },
             ),
@@ -84,7 +72,8 @@ class leadDialogbox extends StatelessWidget {
               color: Color(0xFF8F8F8F),
               text: 'Cancelled',
               onTap: () {
-                leadProvider.setFilter('Cancelled');
+                EnquiryProvider.setFilter('Cancelled');
+                LeadProvider.setFilter('Cancelled');
 
                 Navigator.of(context).pop();
               },

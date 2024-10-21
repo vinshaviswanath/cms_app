@@ -22,47 +22,21 @@ class MpinAuthSetProvider extends ChangeNotifier {
 
   final LocalAuthentication _localAuthentication = LocalAuthentication();
 
+  Future<void> checkAuthStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _isAuthenticated = prefs.getBool('isAuthenticated') ?? false;
+    notifyListeners();
+  }
+
   Future<void> saveUserName() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     _userName = prefs.getString("userName") ?? "";
     notifyListeners();
   }
 
-  Future<void> saveCompanyName() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    _company = prefs.getString("company") ?? "";
-    notifyListeners();
-  }
-
-  Future<void> saveEmail() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    _email = prefs.getString("email") ?? "";
-    notifyListeners();
-  }
-
-  Future<void> saveMobile() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    _mobile = prefs.getString("mobile") ?? "";
-    notifyListeners();
-  }
-
   Future<void> checkMpinStatus() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     _isMpinSet = prefs.getString('pin') != null;
-    notifyListeners();
-  }
-
-  Future<void> setMpin(String pin) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.setString('pin', pin);
-    _isMpinSet = true;
-    notifyListeners();
-  }
-
-  Future<void> removeMpin() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.remove('pin');
-    _isMpinSet = false;
     notifyListeners();
   }
 
@@ -102,11 +76,5 @@ class MpinAuthSetProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
-  }
-
-  Future<void> checkAuthStatus() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    _isAuthenticated = prefs.getBool('isAuthenticated') ?? false;
-    notifyListeners();
   }
 }

@@ -472,6 +472,34 @@ class _CheckInPageState extends State<CheckInPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(response.message ?? "Check-Out successful")),
       );
+      showDialog(
+        context: context,
+        builder: (context) => Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: SizedBox(
+            width: 200, // Adjust the width as needed
+            height: 80, // Adjust the height as needed
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ElevatedButton(
+                  onPressed: () {
+                    context.pushNamed("attendanceapproval");
+                    Navigator.of(context).pop();
+                  },
+                  child: Text("Mark your attendance"),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: Size(200, 40),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(response?.message ?? "Check-out failed")),

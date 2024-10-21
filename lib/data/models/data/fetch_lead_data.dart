@@ -1,4 +1,4 @@
-class FetchLeadData {
+class FetchEnquiryData {
   int? slno;
   String? companyName;
   String? contactPerson;
@@ -14,7 +14,7 @@ class FetchLeadData {
   dynamic productName;
   String? productType;
 
-  FetchLeadData({
+  FetchEnquiryData({
     this.slno,
     this.companyName,
     this.contactPerson,
@@ -31,7 +31,8 @@ class FetchLeadData {
     this.productType,
   });
 
-  factory FetchLeadData.fromJson(Map<String, dynamic> json) => FetchLeadData(
+  factory FetchEnquiryData.fromJson(Map<String, dynamic> json) =>
+      FetchEnquiryData(
         slno: json["Slno"],
         companyName: json["CompanyName"],
         contactPerson: json["ContactPerson"],

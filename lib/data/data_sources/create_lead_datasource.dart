@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:cms/core/constants/contants.dart';
-import 'package:cms/data/models/create_lead_model.dart';
-import 'package:cms/domain/request/create_lead_request.dart';
+import 'package:cms/data/models/create_enquiry_model.dart';
+import 'package:cms/domain/request/create_leads_request.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class CreateLeadDatasource {
-  Future<CreateLeadDtos?> Createlead(CreateLeadRequest createLeadRequest);
+  Future<CreateEnquiryDtos?> createlead(CreateLeadRequest createleadrequest);
 }
 
 class CreateLeadDatasourceImpl implements CreateLeadDatasource {
@@ -15,8 +15,8 @@ class CreateLeadDatasourceImpl implements CreateLeadDatasource {
 
   CreateLeadDatasourceImpl({required this.client});
 
-  Future<CreateLeadDtos?> Createlead(
-      CreateLeadRequest createLeadRequest) async {
+  Future<CreateEnquiryDtos?> createlead(
+      CreateLeadRequest createleadrequest) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
     final token = prefs.getString('access_token');
@@ -33,7 +33,7 @@ class CreateLeadDatasourceImpl implements CreateLeadDatasource {
         'Authorization': 'Bearer $token',
       };
 
-      final body = jsonEncode(createLeadRequest.toJson(
+      final body = jsonEncode(createleadrequest.toJson(
         userId,
       ));
 
@@ -45,10 +45,10 @@ class CreateLeadDatasourceImpl implements CreateLeadDatasource {
 
         if (response.statusCode == 200) {
           final jsonResponse = json.decode(response.body);
-          CreateLeadDtos createLeadDtos =
-              CreateLeadDtos.fromJson(jsonResponse['d']);
+          CreateEnquiryDtos createleadDtos =
+              CreateEnquiryDtos.fromJson(jsonResponse['d']);
           print('create lead response:${jsonResponse}');
-          return createLeadDtos;
+          return createleadDtos;
         } else {}
       } catch (e) {
       } finally {}

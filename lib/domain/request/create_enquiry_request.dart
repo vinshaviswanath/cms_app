@@ -2,6 +2,9 @@ class CreateEnquiryRequest {
   final String companyname;
   final String contactperson;
   final String contactno;
+  final String email;
+  final String place;
+  final String serialno;
   final String remarks;
   final int productType;
   final int productname;
@@ -11,6 +14,9 @@ class CreateEnquiryRequest {
     required this.contactperson,
     required this.contactno,
     required this.remarks,
+    required this.email,
+    required this.place,
+    required this.serialno,
     required this.productType,
     required this.productname,
   });
@@ -25,8 +31,11 @@ class CreateEnquiryRequest {
         {'Key': 'ContactPerson', 'Value': contactperson},
         {'Key': 'ContactNumber', 'Value': contactno},
         {'key': 'Remarks', 'Value': remarks},
-        {'Key': 'ProductType', 'Value': 0},
-        {'Key': 'Product', 'Value': 0},
+        {'key': 'Email', 'Value': email},
+        {'Key': 'Place', 'Value': place},
+        {'key': 'SerialNo', 'Value': serialno},
+        {'Key': 'ProductType', 'Value': productType},
+        {'Key': 'Product', 'Value': productname},
       ],
     };
   }

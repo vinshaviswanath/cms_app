@@ -1,7 +1,9 @@
 import 'package:cms/core/injection_container.dart';
+import 'package:cms/presentation/logic/mpin_authset_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Splashscreen extends StatefulWidget {
   const Splashscreen({super.key});
@@ -12,12 +14,18 @@ class Splashscreen extends StatefulWidget {
 
 class _SplashscreenState extends State<Splashscreen> {
   double _opacity = 0.0;
+  late MpinAuthSetProvider mpinAuthSetProvider;
+
   late TokenRefreshProvider tokenRefreshProvider;
+
   @override
   void initState() {
     super.initState();
+    mpinAuthSetProvider = sl<MpinAuthSetProvider>();
+
+    _checkAuthStatus();
+
     checkToken();
-    // checkUserLogin();
     tokenRefreshProvider = sl<TokenRefreshProvider>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       setState(() {
@@ -26,15 +34,19 @@ class _SplashscreenState extends State<Splashscreen> {
     });
   }
 
-  // Future<void> checkUserLogin() async {
-  //   SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   bool isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
-
-  //   Future.delayed(Duration(seconds: 2)).then(
-  //     (value) =>
-  //         isLoggedIn ? context.goNamed('home') : context.goNamed("login"),
-  //   );
-  // }
+  Future<void> _checkAuthStatus() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? _userName = prefs.getString("userName");
+    await mpinAuthSetProvider.checkAuthStatus();
+    await mpinAuthSetProvider.checkMpinStatus();
+    if (mpinAuthSetProvider.isMpinSet || mpinAuthSetProvider.isAuthenticated) {
+      context.goNamed("login");
+    } else if (_userName != null && _userName.isNotEmpty) {
+      context.goNamed("home");
+    } else {
+      context.goNamed("login");
+    }
+  }
 
   Future<void> checkToken() async {
     await Future.delayed(Duration(seconds: 3));

@@ -5,31 +5,34 @@
 import 'dart:convert';
 
 import 'package:cms/data/models/data/fetch_lead_data.dart';
-import 'package:cms/domain/entities/fetch_lead_entities.dart';
 
-FetchLeadDtos fetchLeadReponseFromJson(String str) =>
-    FetchLeadDtos.fromJson(json.decode(str));
+import '../../domain/entities/fetch_Enquiry_entities.dart';
 
-String fetchLeadReponseToJson(FetchLeadDtos data) => json.encode(data.toJson());
+FetchEnquiryDtos fetchLeadReponseFromJson(String str) =>
+    FetchEnquiryDtos.fromJson(json.decode(str));
 
-class FetchLeadDtos extends FetchLeadEntities {
-  FetchLeadDtos({
+String fetchLeadReponseToJson(FetchEnquiryDtos data) =>
+    json.encode(data.toJson());
+
+class FetchEnquiryDtos extends FetchEnquiryEntities {
+  FetchEnquiryDtos({
     String? type,
     int? status,
     int? id,
     String? message,
-    List<FetchLeadData>? data,
+    List<FetchEnquiryData>? data,
   }) : super(type: type, id: id, status: status, message: message, data: data);
 
-  factory FetchLeadDtos.fromJson(Map<String, dynamic> json) => FetchLeadDtos(
+  factory FetchEnquiryDtos.fromJson(Map<String, dynamic> json) =>
+      FetchEnquiryDtos(
         type: json["__type"],
         status: json["Status"],
         id: json["ID"],
         message: json["Message"],
         data: json["DATA"] == null
             ? []
-            : List<FetchLeadData>.from(
-                json["DATA"][0]!.map((x) => FetchLeadData.fromJson(x))),
+            : List<FetchEnquiryData>.from(
+                json["DATA"][0]!.map((x) => FetchEnquiryData.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
@@ -39,6 +42,6 @@ class FetchLeadDtos extends FetchLeadEntities {
         "Message": message,
         "DATA": data == null
             ? []
-            : List<FetchLeadData>.from(data!.map((x) => x.toJson())),
+            : List<FetchEnquiryData>.from(data!.map((x) => x.toJson())),
       };
 }

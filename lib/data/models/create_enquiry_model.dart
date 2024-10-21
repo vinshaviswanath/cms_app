@@ -4,16 +4,16 @@
 
 import 'dart:convert';
 
-import 'package:cms/domain/entities/create_lead_entities.dart';
+import 'package:cms/domain/entities/create_enquiry_entities.dart';
 
-CreateLeadDtos createLeadReponseFromJson(String str) =>
-    CreateLeadDtos.fromJson(json.decode(str));
+CreateEnquiryDtos createLeadReponseFromJson(String str) =>
+    CreateEnquiryDtos.fromJson(json.decode(str));
 
-String createLeadReponseToJson(CreateLeadDtos data) =>
+String createLeadReponseToJson(CreateEnquiryDtos data) =>
     json.encode(data.toJson());
 
-class CreateLeadDtos extends CreateLeadEntities {
-  CreateLeadDtos({
+class CreateEnquiryDtos extends CreateEnquiryEntities {
+  CreateEnquiryDtos({
     String? type,
     int? status,
     int? id,
@@ -27,7 +27,8 @@ class CreateLeadDtos extends CreateLeadEntities {
           data: data,
         );
 
-  factory CreateLeadDtos.fromJson(Map<String, dynamic> json) => CreateLeadDtos(
+  factory CreateEnquiryDtos.fromJson(Map<String, dynamic> json) =>
+      CreateEnquiryDtos(
         type: json["__type"],
         status: json["Status"],
         id: json["ID"],
