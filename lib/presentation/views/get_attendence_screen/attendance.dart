@@ -43,6 +43,7 @@ class _AttendancePageState extends State<AttendancePage> {
     Provider.of<GetAttendanceProvider>(context, listen: false).holidayCount;
     Provider.of<GetAttendanceProvider>(context, listen: false)
         .countSundaysInMonth(_selectedMonth);
+
     _initializeData();
     _initializeScrollListener();
   }
@@ -82,6 +83,17 @@ class _AttendancePageState extends State<AttendancePage> {
     appliedLeaveProvider.appliedleaves().then((medical) {
       setState(() {
         _appliedLeavesDtos = medical;
+      });
+    });
+
+    appliedLeaveProvider.appliedleaves().then((morningHalf) {
+      setState(() {
+        _appliedLeavesDtos = morningHalf;
+      });
+    });
+    appliedLeaveProvider.appliedleaves().then((NoonHalf) {
+      setState(() {
+        _appliedLeavesDtos = NoonHalf;
       });
     });
   }
@@ -187,6 +199,7 @@ class _AttendancePageState extends State<AttendancePage> {
         DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0).day;
     final List<Map<String, String?>> daysOfMonth = [];
     final publicholidays = _publicholidaysDtos?.data ?? [];
+
     final saturdayOff = _attendanceListDtos?.data
             ?.where((satoff) => satoff.requestType == "Saturday Off") ??
         [];
@@ -208,8 +221,17 @@ class _AttendancePageState extends State<AttendancePage> {
         [];
 
     final privilage = _appliedLeavesDtos?.data
-            ?.where((medLeave) => medLeave.leavetype == "Privilege Leave") ??
+            ?.where((privilege) => privilege.leavetype == "Privilege Leave") ??
         [];
+
+    final morningHalf = _appliedLeavesDtos?.data
+            ?.where((morningHalf) => morningHalf.leavetype == "morningHalf") ??
+        [];
+
+    final noonHalf = _appliedLeavesDtos?.data
+            ?.where((noonHalf) => noonHalf.leavetype == "NoonHalf") ??
+        [];
+
     for (int i = 1; i <= daysInMonth; i++) {
       final date = DateTime(_selectedMonth.year, _selectedMonth.month, i);
       final isSunday = date.weekday == DateTime.sunday;
@@ -221,6 +243,28 @@ class _AttendancePageState extends State<AttendancePage> {
 
       final iswfh = workfromhome
           .any((wfh) => DateFormat('dd-MMM-yyyy').format(date) == wfh.date);
+
+      final ismorningHalf = morningHalf.any((morningHalf) {
+        final morningHalfLeavestartDate =
+            DateFormat('dd-MMM-yyyy').parse(morningHalf.leaveStartDate!);
+        final morningHalfLeaveendDate =
+            DateFormat('dd-MMM-yyyy').parse(morningHalf.leaveEndDate!);
+
+        return date.isAfter(
+                morningHalfLeavestartDate.subtract(Duration(days: 1))) &&
+            date.isBefore(morningHalfLeaveendDate.add(Duration(days: 1)));
+      });
+
+      final isnoonHalf = noonHalf.any((NoonHalf) {
+        final noonHalfLeavestartDate =
+            DateFormat('dd-MMM-yyyy').parse(NoonHalf.leaveStartDate!);
+        final noonHalfLeaveendDate =
+            DateFormat('dd-MMM-yyyy').parse(NoonHalf.leaveEndDate!);
+
+        return date
+                .isAfter(noonHalfLeavestartDate.subtract(Duration(days: 1))) &&
+            date.isBefore(noonHalfLeaveendDate.add(Duration(days: 1)));
+      });
 
       final iscasualLeave = casual.any((casualLeave) {
         final casualLeavestartDate =
@@ -272,6 +316,10 @@ class _AttendancePageState extends State<AttendancePage> {
         leaveType = 'Medical Leave';
       } else if (isPrivilageLeave) {
         leaveType = 'Privilege Leave';
+      } else if (ismorningHalf) {
+        leaveType = 'morningHalf';
+      } else if (isnoonHalf) {
+        leaveType = 'NoonHalf';
       }
 
       daysOfMonth.add({
@@ -552,6 +600,37 @@ class _AttendancePageState extends State<AttendancePage> {
                                             final isMedical =
                                                 day['isHoliday'] ==
                                                     'Medical Leave';
+
+                                            // final isnoonhalf =
+                                            //     day['isHoliday'] == 'NoonHalf';
+
+                                            // if (isnoonhalf) {
+                                            //   return Padding(
+                                            //     padding: const EdgeInsets.only(
+                                            //         top: 5),
+                                            //     child: Container(
+                                            //       width: double.infinity,
+                                            //       height: 44,
+                                            //       decoration: BoxDecoration(
+                                            //         color: Color.fromARGB(
+                                            //             255, 244, 61, 174),
+                                            //         borderRadius:
+                                            //             BorderRadius.circular(
+                                            //                 11),
+                                            //       ),
+                                            //       // Yellow container
+                                            //       child: Center(
+                                            //         child: Text(
+                                            //           " ${_formatDay(date)}NoonHalf",
+                                            //           style: TextStyle(
+                                            //               fontFamily: 'roboto',
+                                            //               fontWeight:
+                                            //                   FontWeight.bold),
+                                            //         ),
+                                            //       ),
+                                            //     ),
+                                            //   );
+                                            // }
 
                                             if (isSick) {
                                               return Padding(

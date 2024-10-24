@@ -28,7 +28,7 @@ class SupportDetailPage extends StatelessWidget {
           'ID:${support.slno}',
           style: TextStyle(
             fontSize: 24,
-            fontFamily: 'Courier',
+            fontFamily: 'roboto',
             color: Color(0xFF3D3E8A),
           ),
         ),
@@ -113,9 +113,6 @@ class SupportDetailPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(
-                    height: 5,
-                  ),
                   Padding(
                     padding: const EdgeInsets.only(left: 25),
                     child: Row(
@@ -150,6 +147,15 @@ class SupportDetailPage extends StatelessWidget {
                             ),
                           ),
                         ),
+                        Spacer(),
+                        if (support.supportStatus != 'Pending')
+                          Text(
+                            "Allocated To : ${support.allocatedTo}      ",
+                            style: GoogleFonts.raleway(
+                              color: Color(0XFFF98A6BE),
+                              fontSize: 11,
+                            ),
+                          )
                       ],
                     ),
                   ),
@@ -188,6 +194,29 @@ class SupportDetailPage extends StatelessWidget {
                           ),
                         ),
                         SizedBox(
+                          height: 5,
+                        ),
+                        Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text("Solution",
+                                style: GoogleFonts.raleway(
+                                    color: Color(0XFFF2F52A2),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold))),
+                        SizedBox(
+                          height: 5,
+                        ),
+                        IntrinsicHeight(
+                          child: Container(
+                            width: double.infinity,
+                            child: Text(
+                              support.Solution ?? "",
+                              style: GoogleFonts.raleway(
+                                  fontSize: 12, color: Color(0XFFF98A6BE)),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
                           height: 10,
                         ),
                         Text("Product"),
@@ -218,7 +247,7 @@ class SupportDetailPage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 15),
+            padding: const EdgeInsets.only(top: 50),
             child: Align(
               alignment: Alignment.topCenter,
               child: Container(

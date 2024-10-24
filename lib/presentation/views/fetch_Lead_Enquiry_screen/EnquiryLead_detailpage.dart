@@ -1,13 +1,12 @@
 import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/models/data/fetch_lead_data.dart';
+import 'package:cms/presentation/views/fetch_Lead_Enquiry_screen/edit_enqlead.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class EnquiryDetailPage extends StatelessWidget {
   final FetchEnquiryData Enquiry;
-
   EnquiryDetailPage({required this.Enquiry});
-
   @override
   Widget build(BuildContext context) {
     Status statusDisplay = Status();
@@ -28,7 +27,7 @@ class EnquiryDetailPage extends StatelessWidget {
           'ID:${Enquiry.slno}',
           style: TextStyle(
             fontSize: 24,
-            fontFamily: 'Courier',
+            fontFamily: 'roboto',
             color: Color(0xFF3D3E8A),
           ),
         ),
@@ -51,12 +50,16 @@ class EnquiryDetailPage extends StatelessWidget {
               child: Column(
                 children: [
                   SizedBox(height: MediaQuery.of(context).size.height * 0.065),
-                  Text(
-                    Enquiry.companyName ?? "",
-                    style: GoogleFonts.raleway(
-                        color: Color(0XFFF3D3E8A),
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold),
+                  Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      Enquiry.companyName ?? "",
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.raleway(
+                          color: Color(0XFFF3D3E8A),
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold),
+                    ),
                   ),
                   SizedBox(
                     height: 5,
@@ -110,9 +113,6 @@ class EnquiryDetailPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(
-                    height: 5,
-                  ),
                   Padding(
                     padding: const EdgeInsets.only(left: 25),
                     child: Row(
@@ -147,6 +147,15 @@ class EnquiryDetailPage extends StatelessWidget {
                             ),
                           ),
                         ),
+                        Spacer(),
+                        if (Enquiry.leadStatus != 'Pending')
+                          Text(
+                            "Allocated To : ${Enquiry.allocatedTo}      ",
+                            style: GoogleFonts.raleway(
+                              color: Color(0XFFF98A6BE),
+                              fontSize: 11,
+                            ),
+                          )
                       ],
                     ),
                   ),
@@ -178,14 +187,14 @@ class EnquiryDetailPage extends StatelessWidget {
                           child: Container(
                             width: double.infinity,
                             child: Text(
-                              Enquiry.remarks!,
+                              Enquiry.remarks ?? "",
                               style: GoogleFonts.raleway(
                                   fontSize: 12, color: Color(0XFFF98A6BE)),
                             ),
                           ),
                         ),
                         SizedBox(
-                          height: 10,
+                          height: 15,
                         ),
                         if ((Enquiry.productType != null &&
                                 Enquiry.productType!.isNotEmpty) ||
@@ -264,7 +273,7 @@ class EnquiryDetailPage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 15),
+            padding: const EdgeInsets.only(top: 50),
             child: Align(
               alignment: Alignment.topCenter,
               child: Container(
@@ -288,6 +297,28 @@ class EnquiryDetailPage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+      floatingActionButton: Container(
+        height: 50,
+        width: 50,
+        child: FloatingActionButton(
+          onPressed: () {
+            showEditEnquiryDialog(
+                context,
+                Enquiry.contactPerson ?? '',
+                Enquiry.contactNo ?? '',
+                Enquiry.place ?? '',
+                Enquiry.remarks ?? '');
+          },
+          backgroundColor: Color(0XFFF2F52A2),
+          foregroundColor: Colors.white,
+          elevation: 10,
+          splashColor: Color(0XFFF00AFEF),
+          child: Icon(
+            Icons.edit,
+            size: 20,
+          ),
+        ),
       ),
     );
   }

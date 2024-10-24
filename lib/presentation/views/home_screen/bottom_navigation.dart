@@ -29,10 +29,10 @@ class CustomBottomBar extends StatefulWidget {
 class _CustomBottomBarState extends State<CustomBottomBar> {
   int _selectedIndex = 0;
 
-  void _goTobranch(int index) {
-    widget.navigationShell.goBranch(index,
-        initialLocation: index == widget.navigationShell.currentIndex);
-  }
+  // void _goTobranch(int index) {
+  //   widget.navigationShell.goBranch(index,
+  //       initialLocation: index == widget.navigationShell.currentIndex);
+  // }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -44,7 +44,7 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
           _fetchHomeData();
           break;
         case 1:
-          context.go('/fetchlead');
+          context.go('/fetchleadenq');
           _fetchLeadData();
           break;
         case 2:
@@ -57,11 +57,11 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
           break;
         case 4:
           context.go('/attendance');
-          _fetchAttendanceData;
+          _fetchAttendanceData();
           break;
       }
     });
-    _goTobranch(_selectedIndex);
+    // _goTobranch(_selectedIndex);
   }
 
   void _fetchHomeData() {
@@ -138,6 +138,16 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
         _appliedLeavesDtos = medical;
       });
     });
+    appliedLeaveProvider.appliedleaves().then((morningHalf) {
+      setState(() {
+        _appliedLeavesDtos = morningHalf;
+      });
+    });
+    appliedLeaveProvider.appliedleaves().then((NoonHalf) {
+      setState(() {
+        _appliedLeavesDtos = NoonHalf;
+      });
+    });
   }
 
   void _fetchHolidays() {
@@ -194,6 +204,15 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
     final privilage = _appliedLeavesDtos?.data
             ?.where((medLeave) => medLeave.leavetype == "Privilege Leave") ??
         [];
+
+    final morningHalf = _appliedLeavesDtos?.data
+            ?.where((morningHalf) => morningHalf.leavetype == "morningHalf") ??
+        [];
+
+    final noonHalf = _appliedLeavesDtos?.data
+            ?.where((noonHalf) => noonHalf.leavetype == "NoonHalf") ??
+        [];
+
     for (int i = 1; i <= daysInMonth; i++) {
       final date = DateTime(_selectedMonth.year, _selectedMonth.month, i);
       final isSunday = date.weekday == DateTime.sunday;
@@ -214,6 +233,27 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
 
         return date.isAfter(casualLeavestartDate.subtract(Duration(days: 1))) &&
             date.isBefore(casualLeaveEndDate.add(Duration(days: 1)));
+      });
+      final ismorningHalf = morningHalf.any((morningHalf) {
+        final morningHalfLeavestartDate =
+            DateFormat('dd-MMM-yyyy').parse(morningHalf.leaveStartDate!);
+        final morningHalfLeaveendDate =
+            DateFormat('dd-MMM-yyyy').parse(morningHalf.leaveEndDate!);
+
+        return date.isAfter(
+                morningHalfLeavestartDate.subtract(Duration(days: 1))) &&
+            date.isBefore(morningHalfLeaveendDate.add(Duration(days: 1)));
+      });
+
+      final isnoonHalf = noonHalf.any((NoonHalf) {
+        final noonHalfLeavestartDate =
+            DateFormat('dd-MMM-yyyy').parse(NoonHalf.leaveStartDate!);
+        final noonHalfLeaveendDate =
+            DateFormat('dd-MMM-yyyy').parse(NoonHalf.leaveEndDate!);
+
+        return date
+                .isAfter(noonHalfLeavestartDate.subtract(Duration(days: 1))) &&
+            date.isBefore(noonHalfLeaveendDate.add(Duration(days: 1)));
       });
 
       final isSickLeave = sick.any((sickLeave) {
@@ -256,6 +296,10 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
         leaveType = 'Medical Leave';
       } else if (isPrivilageLeave) {
         leaveType = 'Privilege Leave';
+      } else if (ismorningHalf) {
+        leaveType = 'morningHalf';
+      } else if (isnoonHalf) {
+        leaveType = 'NoonHalf';
       }
 
       daysOfMonth.add({

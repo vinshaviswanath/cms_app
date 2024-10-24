@@ -208,7 +208,7 @@ class AttendanceListDetailpage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 15),
+            padding: const EdgeInsets.only(top: 40),
             child: Align(
               alignment: Alignment.topCenter,
               child: Container(

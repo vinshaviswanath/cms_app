@@ -24,6 +24,7 @@ class _FetchsupportState extends State<Fetchsupport> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<FetchSupportProvider>(context, listen: false).fetchSupports();
+
       _searchController.addListener(() {
         context
             .read<FetchSupportProvider>()

@@ -12,6 +12,8 @@ class AppliedLeaveProvider with ChangeNotifier {
   AppliedLeavesDtos? get leaves => _leaves;
   String? _selectedStatus;
   List<AppliedLeavesData> _appliedLeaves = [];
+  List<AppliedLeavesData> get appliedLeaves => _appliedLeaves;
+
   List<AppliedLeavesData> _filteredAppliedLeaves = [];
   List<AppliedLeavesData> get filteredAppliedLeaves => _filteredAppliedLeaves;
 
@@ -20,7 +22,7 @@ class AppliedLeaveProvider with ChangeNotifier {
       final appliedleaves = await repository.appliedleaves();
       if (appliedleaves != null) {
         _appliedLeaves = appliedleaves.data ?? [];
-        appliedleaves.data?.sort((a, b) => DateFormat('dd-MMM-yyyy')
+        _appliedLeaves.sort((a, b) => DateFormat('dd-MMM-yyyy')
             .parse(b.leaveStartDate!)
             .compareTo(DateFormat('dd-MMM-yyyy').parse(a.leaveStartDate!)));
 
@@ -28,9 +30,15 @@ class AppliedLeaveProvider with ChangeNotifier {
       }
       _leaves = appliedleaves;
       notifyListeners();
-      return appliedleaves;
+      return _leaves;
     } catch (e) {}
     return null;
+  }
+
+  List<AppliedLeavesData> getCasualLeaves() {
+    return _appliedLeaves
+        .where((leave) => leave.leavetype == "Casual Leave")
+        .toList();
   }
 
   void setSelectedStatus(String? status) {

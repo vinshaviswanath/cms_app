@@ -45,10 +45,10 @@ class CreateLeadDatasourceImpl implements CreateLeadDatasource {
 
         if (response.statusCode == 200) {
           final jsonResponse = json.decode(response.body);
-          CreateEnquiryDtos createleadDtos =
+          CreateEnquiryDtos createEnquiryDtos =
               CreateEnquiryDtos.fromJson(jsonResponse['d']);
           print('create lead response:${jsonResponse}');
-          return createleadDtos;
+          return createEnquiryDtos;
         } else {}
       } catch (e) {
       } finally {}
