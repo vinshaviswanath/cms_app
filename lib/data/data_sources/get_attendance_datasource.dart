@@ -37,9 +37,10 @@ class GetAttendanceDatasourceImpl implements GetAttendanceDatasource {
     print("get att.......................${body}");
     try {
       final response = await client.post(url, headers: headers, body: body);
-      print("from.........$fromDate");
+ print("from.........$fromDate");
       print("todate......$toDate");
-      if (response.statusCode == 200) {
+ print("get att............................$body");
+  if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
         print("atte response.${jsonResponse}");
         final GetAttendanceDtos getAttendanceDtos =
