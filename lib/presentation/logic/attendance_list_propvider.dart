@@ -37,6 +37,37 @@ class AttendanceListProvider with ChangeNotifier {
     return null;
   }
 
+  List<AttendanceListData> getPunchinMissed() {
+    return _attendancelist
+        .where((leave) => leave.requestType == "Punching Missed")
+        .toList();
+  }
+
+  List<AttendanceListData> getwfh() {
+    return _attendancelist
+        .where((leave) => leave.requestType == "Work From Home")
+        .toList();
+  }
+
+  List<AttendanceListData> getearlyorlate() {
+    return _attendancelist
+        .where(
+            (leave) => leave.requestType == "Early Going / Late Coming Request")
+        .toList();
+  }
+
+  List<AttendanceListData> getsatoff() {
+    return _attendancelist
+        .where((leave) => leave.requestType == "Saturday Off")
+        .toList();
+  }
+
+  List<AttendanceListData> getonsite() {
+    return _attendancelist
+        .where((leave) => leave.requestType == "Onsite Request")
+        .toList();
+  }
+
   void setSelectedStatus(String? status) {
     _selectedStatus = status;
     _applyFilter();
