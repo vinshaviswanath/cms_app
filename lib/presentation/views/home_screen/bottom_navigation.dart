@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/models/applied_leaves_model.dart';
 import '../../../data/models/attendance_list_model.dart';
 import '../../../data/models/getattendance_model.dart';
 import '../../../data/models/holidays_list_model.dart';
@@ -29,10 +28,10 @@ class CustomBottomBar extends StatefulWidget {
 class _CustomBottomBarState extends State<CustomBottomBar> {
   int _selectedIndex = 0;
 
-  void _goTobranch(int index) {
-    widget.navigationShell.goBranch(index,
-        initialLocation: index == widget.navigationShell.currentIndex);
-  }
+  // void _goTobranch(int index) {
+  //   widget.navigationShell.goBranch(index,
+  //       initialLocation: index == widget.navigationShell.currentIndex);
+  // }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -44,7 +43,7 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
           _fetchHomeData();
           break;
         case 1:
-          context.go('/fetchlead');
+          context.go('/fetchleadenq');
           _fetchLeadData();
           break;
         case 2:
@@ -57,11 +56,11 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
           break;
         case 4:
           context.go('/attendance');
-          _fetchAttendanceData;
+          _fetchAttendanceData();
           break;
       }
     });
-    _goTobranch(_selectedIndex);
+    // _goTobranch(_selectedIndex);
   }
 
   void _fetchHomeData() {
@@ -96,48 +95,65 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
   String? _error;
 
   DateTime _selectedMonth = DateTime.now();
-  AppliedLeavesDtos? _appliedLeavesDtos;
-
   void _fetchAttendanceData() {
+    _initializeData();
+  }
+
+  void _initializeData() {
     Provider.of<GetAttendanceProvider>(context, listen: false).holidayCount;
     Provider.of<GetAttendanceProvider>(context, listen: false)
         .countSundaysInMonth(_selectedMonth);
-    _fetchAppliedLeaves();
+    Provider.of<AppliedLeaveProvider>(context, listen: false).appliedleaves();
+
     _fetchHolidays();
     _fetchAttendance();
 
     _fetchAttendanceList();
-    _generateDaysOfMonth();
     _changeMonth(0);
+    _leavescontainer();
   }
 
-  void _fetchAppliedLeaves() {
-    final appliedLeaveProvider =
-        Provider.of<AppliedLeaveProvider>(context, listen: false);
+  void _leavescontainer() {
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getFullDayCasual();
 
-    appliedLeaveProvider.appliedleaves().then((casual) {
-      setState(() {
-        _appliedLeavesDtos = casual;
-      });
-    });
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getMorningHalfCasual();
 
-    appliedLeaveProvider.appliedleaves().then((sick) {
-      setState(() {
-        _appliedLeavesDtos = sick;
-      });
-    });
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getNoonHalfCasual();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getFullDayprivilege();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getNoonHalfprivilege();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getMorningprivilege();
 
-    appliedLeaveProvider.appliedleaves().then((privilage) {
-      setState(() {
-        _appliedLeavesDtos = privilage;
-      });
-    });
+    Provider.of<AppliedLeaveProvider>(context, listen: false).getFullDaySick();
 
-    appliedLeaveProvider.appliedleaves().then((medical) {
-      setState(() {
-        _appliedLeavesDtos = medical;
-      });
-    });
+    Provider.of<AppliedLeaveProvider>(context, listen: false).getNoonHalfSick();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getMorningHalfSick();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getFullDaymedical();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getMorningHalfmedical();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getNoonHalfmedical();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getNoonHalfMarriage();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getMorningHalfMarriage();
+    Provider.of<AppliedLeaveProvider>(context, listen: false)
+        .getFullDayMarriage();
+    Provider.of<AttendanceListProvider>(context, listen: false)
+        .getPunchinMissed();
+    Provider.of<AttendanceListProvider>(context, listen: false).getwfh();
+    Provider.of<AttendanceListProvider>(context, listen: false)
+        .getearlyorlate();
+
+    Provider.of<AttendanceListProvider>(context, listen: false).getsatoff();
+    Provider.of<AttendanceListProvider>(context, listen: false).getonsite();
   }
 
   void _fetchHolidays() {
@@ -164,135 +180,6 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
         _attendanceListDtos = wfh;
       });
     });
-  }
-
-  List<Map<String, String?>> _generateDaysOfMonth() {
-    final daysInMonth =
-        DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0).day;
-    final List<Map<String, String?>> daysOfMonth = [];
-    final publicholidays = _publicholidaysDtos?.data ?? [];
-    final saturdayOff = _attendanceListDtos?.data
-            ?.where((satoff) => satoff.requestType == "Saturday Off") ??
-        [];
-
-    final workfromhome = _attendanceListDtos?.data
-            ?.where((wfh) => wfh.requestType == "Work From Home") ??
-        [];
-
-    final casual = _appliedLeavesDtos?.data
-            ?.where((casualLeave) => casualLeave.leavetype == "Casual Leave") ??
-        [];
-
-    final sick = _appliedLeavesDtos?.data
-            ?.where((sickLeave) => sickLeave.leavetype == "Sick Leave") ??
-        [];
-
-    final medical = _appliedLeavesDtos?.data
-            ?.where((medLeave) => medLeave.leavetype == "Medical Leave") ??
-        [];
-
-    final privilage = _appliedLeavesDtos?.data
-            ?.where((medLeave) => medLeave.leavetype == "Privilege Leave") ??
-        [];
-    for (int i = 1; i <= daysInMonth; i++) {
-      final date = DateTime(_selectedMonth.year, _selectedMonth.month, i);
-      final isSunday = date.weekday == DateTime.sunday;
-
-      final isHoliday = publicholidays.any(
-          (holiday) => DateFormat('dd-MMM-yyyy').format(date) == holiday.date);
-      final isSaturdayOff = saturdayOff.any(
-          (satoff) => DateFormat('dd-MMM-yyyy').format(date) == satoff.date);
-
-      final iswfh = workfromhome
-          .any((wfh) => DateFormat('dd-MMM-yyyy').format(date) == wfh.date);
-
-      final iscasualLeave = casual.any((casualLeave) {
-        final casualLeavestartDate =
-            DateFormat('dd-MMM-yyyy').parse(casualLeave.leaveStartDate!);
-        final casualLeaveEndDate =
-            DateFormat('dd-MMM-yyyy').parse(casualLeave.leaveEndDate!);
-
-        return date.isAfter(casualLeavestartDate.subtract(Duration(days: 1))) &&
-            date.isBefore(casualLeaveEndDate.add(Duration(days: 1)));
-      });
-
-      final isSickLeave = sick.any((sickLeave) {
-        final sickLeavestartDate =
-            DateFormat('dd-MMM-yyyy').parse(sickLeave.leaveStartDate!);
-        final sickLeaveendDate =
-            DateFormat('dd-MMM-yyyy').parse(sickLeave.leaveEndDate!);
-
-        return date.isAfter(sickLeavestartDate.subtract(Duration(days: 1))) &&
-            date.isBefore(sickLeaveendDate.add(Duration(days: 1)));
-      });
-
-      final isMedLeave = medical.any((medLeave) {
-        final medicalLeaveStartDate =
-            DateFormat('dd-MMM-yyyy').parse(medLeave.leaveStartDate!);
-        final medicalLeaveEndDate =
-            DateFormat('dd-MMM-yyyy').parse(medLeave.leaveEndDate!);
-
-        return date
-                .isAfter(medicalLeaveStartDate.subtract(Duration(days: 1))) &&
-            date.isBefore(medicalLeaveEndDate.add(Duration(days: 1)));
-      });
-
-      final isPrivilageLeave = privilage.any((privLeave) {
-        final privilageLeaveStartDate =
-            DateFormat('dd-MMM-yyyy').parse(privLeave.leaveStartDate!);
-        final privilageLeaveEndDate =
-            DateFormat('dd-MMM-yyyy').parse(privLeave.leaveEndDate!);
-        return date
-                .isAfter(privilageLeaveStartDate.subtract(Duration(days: 1))) &&
-            date.isBefore(privilageLeaveEndDate.add(Duration(days: 1)));
-      });
-
-      String? leaveType;
-      if (iscasualLeave) {
-        leaveType = 'Casual Leave';
-      } else if (isSickLeave) {
-        leaveType = 'Sick Leave';
-      } else if (isMedLeave) {
-        leaveType = 'Medical Leave';
-      } else if (isPrivilageLeave) {
-        leaveType = 'Privilege Leave';
-      }
-
-      daysOfMonth.add({
-        'date': DateFormat('dd-MMM-yyyy').format(date),
-        'intime': null,
-        'outtime': null,
-        'isHoliday': isSunday
-            ? 'Sunday'
-            : (isHoliday
-                ? 'Holiday'
-                : (isSaturdayOff
-                    ? 'Saturday Off'
-                    : (iswfh ? 'Work From Home' : (leaveType ?? '')))),
-      });
-    }
-    _mergeAttendanceData(daysOfMonth);
-    return daysOfMonth;
-  }
-
-  List<Map<String, String?>> _mergeAttendanceData(
-      List<Map<String, String?>> daysOfMonth) {
-    final attendanceprovider =
-        Provider.of<GetAttendanceProvider>(context, listen: false);
-
-    if (attendanceprovider.getAttendance != null &&
-        attendanceprovider.getAttendance!.data != null) {
-      for (var attendance in attendanceprovider.getAttendance!.data!) {
-        for (var day in daysOfMonth) {
-          if (day['date'] == attendance.date) {
-            day['intime'] = attendance.intime;
-            day['outtime'] = attendance.outtime;
-            break;
-          }
-        }
-      }
-    }
-    return daysOfMonth;
   }
 
   Future<void> _fetchAttendance() async {

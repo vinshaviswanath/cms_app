@@ -3,10 +3,39 @@ import 'package:cms/data/models/data/fetch_lead_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class EnquiryDetailPage extends StatelessWidget {
+class EnquiryDetailPage extends StatefulWidget {
   final FetchEnquiryData Enquiry;
-
   EnquiryDetailPage({required this.Enquiry});
+
+  @override
+  State<EnquiryDetailPage> createState() => _EnquiryDetailPageState();
+}
+
+class _EnquiryDetailPageState extends State<EnquiryDetailPage>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(milliseconds: 500),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _animateIcon() {
+    if (_controller.isCompleted) {
+      _controller.reverse();
+    } else {
+      _controller.forward();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +54,10 @@ class EnquiryDetailPage extends StatelessWidget {
           },
         ),
         title: Text(
-          'ID:${Enquiry.slno}',
+          'ID:${widget.Enquiry.slno}',
           style: TextStyle(
             fontSize: 24,
-            fontFamily: 'Courier',
+            fontFamily: 'roboto',
             color: Color(0xFF3D3E8A),
           ),
         ),
@@ -51,12 +80,16 @@ class EnquiryDetailPage extends StatelessWidget {
               child: Column(
                 children: [
                   SizedBox(height: MediaQuery.of(context).size.height * 0.065),
-                  Text(
-                    Enquiry.companyName ?? "",
-                    style: GoogleFonts.raleway(
-                        color: Color(0XFFF3D3E8A),
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold),
+                  Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      widget.Enquiry.companyName ?? "",
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.raleway(
+                          color: Color(0XFFF3D3E8A),
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold),
+                    ),
                   ),
                   SizedBox(
                     height: 5,
@@ -73,7 +106,7 @@ class EnquiryDetailPage extends StatelessWidget {
                         SizedBox(
                           width: 5,
                         ),
-                        Text('${Enquiry.contactPerson}, ',
+                        Text('${widget.Enquiry.contactPerson}, ',
                             style: GoogleFonts.raleway(
                                 color: Color(0xfff98A6BE),
                                 fontSize: 11,
@@ -81,7 +114,7 @@ class EnquiryDetailPage extends StatelessWidget {
                         SizedBox(
                           width: 5,
                         ),
-                        Text('${Enquiry.contactNo}',
+                        Text('${widget.Enquiry.contactNo}',
                             style: TextStyle(
                                 color: Color(0xfff98A6BE),
                                 fontSize: 11,
@@ -100,7 +133,7 @@ class EnquiryDetailPage extends StatelessWidget {
                           child: Container(
                             width: 300,
                             height: 35,
-                            child: Text("Address: ${Enquiry.place}",
+                            child: Text("Address: ${widget.Enquiry.place}",
                                 style: GoogleFonts.raleway(
                                   color: Color(0XFFF98A6BE),
                                   fontSize: 11,
@@ -109,9 +142,6 @@ class EnquiryDetailPage extends StatelessWidget {
                         ),
                       ),
                     ],
-                  ),
-                  SizedBox(
-                    height: 5,
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 25),
@@ -129,16 +159,16 @@ class EnquiryDetailPage extends StatelessWidget {
                             height: 18,
                             decoration: BoxDecoration(
                               color: statusDisplay
-                                  .getStatusColor(Enquiry.leadStatus),
+                                  .getStatusColor(widget.Enquiry.leadStatus),
                               borderRadius: BorderRadius.circular(9),
                               border: Border.all(
-                                color: statusDisplay
-                                    .getStatusBorderColor(Enquiry.leadStatus),
+                                color: statusDisplay.getStatusBorderColor(
+                                    widget.Enquiry.leadStatus),
                               ),
                             ),
                             child: Center(
                               child: Text(
-                                '   ${Enquiry.leadStatus}   ',
+                                '   ${widget.Enquiry.leadStatus}   ',
                                 style: TextStyle(
                                   color: Color(0xFFF7B7B7B),
                                   fontSize: 11,
@@ -147,6 +177,15 @@ class EnquiryDetailPage extends StatelessWidget {
                             ),
                           ),
                         ),
+                        Spacer(),
+                        if (widget.Enquiry.leadStatus != 'Pending')
+                          Text(
+                            "Allocated To : ${widget.Enquiry.allocatedTo}      ",
+                            style: GoogleFonts.raleway(
+                              color: Color(0XFFF98A6BE),
+                              fontSize: 11,
+                            ),
+                          )
                       ],
                     ),
                   ),
@@ -178,19 +217,19 @@ class EnquiryDetailPage extends StatelessWidget {
                           child: Container(
                             width: double.infinity,
                             child: Text(
-                              Enquiry.remarks!,
+                              widget.Enquiry.remarks ?? "",
                               style: GoogleFonts.raleway(
                                   fontSize: 12, color: Color(0XFFF98A6BE)),
                             ),
                           ),
                         ),
                         SizedBox(
-                          height: 10,
+                          height: 15,
                         ),
-                        if ((Enquiry.productType != null &&
-                                Enquiry.productType!.isNotEmpty) ||
-                            (Enquiry.productName != null &&
-                                Enquiry.productName!.isNotEmpty))
+                        if ((widget.Enquiry.productType != null &&
+                                widget.Enquiry.productType!.isNotEmpty) ||
+                            (widget.Enquiry.productName != null &&
+                                widget.Enquiry.productName!.isNotEmpty))
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -205,14 +244,14 @@ class EnquiryDetailPage extends StatelessWidget {
                               SizedBox(height: 10),
                               Row(
                                 children: [
-                                  if (Enquiry.productType != null &&
-                                      Enquiry.productType!.isNotEmpty)
+                                  if (widget.Enquiry.productType != null &&
+                                      widget.Enquiry.productType!.isNotEmpty)
                                     IntrinsicWidth(
                                       child: Container(
                                         height: 30,
                                         child: Center(
                                           child: Text(
-                                            '     ${Enquiry.productType}     ',
+                                            '     ${widget.Enquiry.productType}     ',
                                             style: TextStyle(
                                               fontSize: 12,
                                               color: Color(0xfff919191),
@@ -226,17 +265,17 @@ class EnquiryDetailPage extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                  if (Enquiry.productType != null &&
-                                      Enquiry.productType!.isNotEmpty)
+                                  if (widget.Enquiry.productType != null &&
+                                      widget.Enquiry.productType!.isNotEmpty)
                                     SizedBox(width: 10),
-                                  if (Enquiry.productName != null &&
-                                      Enquiry.productName!.isNotEmpty)
+                                  if (widget.Enquiry.productName != null &&
+                                      widget.Enquiry.productName!.isNotEmpty)
                                     IntrinsicWidth(
                                       child: Container(
                                         height: 30,
                                         child: Center(
                                           child: Text(
-                                            '     ${Enquiry.productName}     ',
+                                            '     ${widget.Enquiry.productName}     ',
                                             style: TextStyle(
                                               fontSize: 12,
                                               color: Color(0xfff919191),
@@ -264,14 +303,14 @@ class EnquiryDetailPage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 15),
+            padding: const EdgeInsets.only(top: 10),
             child: Align(
               alignment: Alignment.topCenter,
               child: Container(
                 child: Center(
                   child: Text(
-                    Enquiry.companyName!.isNotEmpty
-                        ? Enquiry.companyName!.substring(0, 1)
+                    widget.Enquiry.companyName!.isNotEmpty
+                        ? widget.Enquiry.companyName!.substring(0, 1)
                         : "!",
                     style: GoogleFonts.raleway(
                       color: Theme.of(context).colorScheme.onPrimary,
@@ -289,6 +328,32 @@ class EnquiryDetailPage extends StatelessWidget {
           ),
         ],
       ),
+      // floatingActionButton: Container(
+      //   height: 50,
+      //   width: 50,
+      //   child: FloatingActionButton(
+      //     onPressed: () {
+      //       _animateIcon();
+      //       showEditEnquiryDialog(
+      //           context,
+      //           widget.Enquiry.contactPerson ?? '',
+      //           widget.Enquiry.contactNo ?? '',
+      //           widget.Enquiry.place ?? '',
+      //           widget.Enquiry.remarks ?? '');
+      //     },
+      //     backgroundColor: Color(0XFFF2F52A2),
+      //     foregroundColor: Colors.white,
+      //     elevation: 10,
+      //     splashColor: Color(0XFFF00AFEF),
+      //     child: RotationTransition(
+      //       turns: _controller,
+      //       child: Icon(
+      //         Icons.edit,
+      //         size: 20,
+      //       ),
+      //     ),
+      //   ),
+      // ),
     );
   }
 }

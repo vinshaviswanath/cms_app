@@ -12,6 +12,8 @@ class AppliedLeaveProvider with ChangeNotifier {
   AppliedLeavesDtos? get leaves => _leaves;
   String? _selectedStatus;
   List<AppliedLeavesData> _appliedLeaves = [];
+  List<AppliedLeavesData> get appliedLeaves => _appliedLeaves;
+
   List<AppliedLeavesData> _filteredAppliedLeaves = [];
   List<AppliedLeavesData> get filteredAppliedLeaves => _filteredAppliedLeaves;
 
@@ -20,7 +22,7 @@ class AppliedLeaveProvider with ChangeNotifier {
       final appliedleaves = await repository.appliedleaves();
       if (appliedleaves != null) {
         _appliedLeaves = appliedleaves.data ?? [];
-        appliedleaves.data?.sort((a, b) => DateFormat('dd-MMM-yyyy')
+        _appliedLeaves.sort((a, b) => DateFormat('dd-MMM-yyyy')
             .parse(b.leaveStartDate!)
             .compareTo(DateFormat('dd-MMM-yyyy').parse(a.leaveStartDate!)));
 
@@ -28,9 +30,124 @@ class AppliedLeaveProvider with ChangeNotifier {
       }
       _leaves = appliedleaves;
       notifyListeners();
-      return appliedleaves;
+      return _leaves;
     } catch (e) {}
     return null;
+  }
+
+  List<AppliedLeavesData> getMorningHalfCasual() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Casual Leave" && leave.morningHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getNoonHalfCasual() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Casual Leave" && leave.noonHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getFullDayCasual() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Casual Leave" &&
+            leave.morningHalf == "No" &&
+            leave.noonHalf == "No")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getMorningHalfSick() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Sick Leave" && leave.morningHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getNoonHalfSick() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Sick Leave" && leave.noonHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getFullDaySick() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Sick Leave" &&
+            leave.morningHalf == "No" &&
+            leave.noonHalf == "No")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getFullDayprivilege() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Privilege Leave" &&
+            leave.morningHalf == "No" &&
+            leave.noonHalf == "No")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getMorningprivilege() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Privilege Leave" && leave.morningHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getNoonHalfprivilege() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Privilege Leave" && leave.noonHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getMorningHalfmedical() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Medical Leave" && leave.morningHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getNoonHalfmedical() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Medical Leave" && leave.noonHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getFullDaymedical() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Medical Leave" &&
+            leave.morningHalf == "No" &&
+            leave.noonHalf == "No")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getMorningHalfMarriage() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Marriage Leave" && leave.morningHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getNoonHalfMarriage() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Marriage Leave" && leave.noonHalf == "Yes")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getFullDayMarriage() {
+    return _appliedLeaves
+        .where((leave) =>
+            leave.leavetype == "Marriage Leave" &&
+            leave.morningHalf == "No" &&
+            leave.noonHalf == "No")
+        .toList();
   }
 
   void setSelectedStatus(String? status) {

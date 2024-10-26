@@ -177,8 +177,8 @@ class AppRouter {
                   navigatorKey: _rootNavigatorleadlist,
                   routes: [
                     GoRoute(
-                        path: "/fetchEnquiry",
-                        name: "fetchEnquiry",
+                        path: "/fetchleadenq",
+                        name: "fetchleadenq",
                         builder: (context, state) {
                           return FetchEnquiryLead(
                             key: state.pageKey,
@@ -195,7 +195,33 @@ class AppRouter {
                                       Enquiry: lead['leads']));
                             },
                           ),
-                        ]),
+                        ]
+
+                        //  routes: [
+                        // GoRoute(
+                        //     path: "/fetchlead",
+                        //     name: "fetchlead",
+                        //     builder: (context, state) {
+                        //       return Lead(
+                        //         key: state.pageKey,
+                        //       );
+                        //     }
+
+                        //     ),
+                        // GoRoute(
+                        //     path: "/fetchEnquiry",
+                        //     name: "fetchEnquiry",
+                        //     builder: (context, state) {
+                        //       return Enquiry(
+                        //         key: state.pageKey,
+                        //       );
+                        //     },
+                        //     routes: [
+
+                        //   ]),
+                        // ]
+
+                        ),
                   ]),
               StatefulShellBranch(
                   navigatorKey: _rootNavigatorsupportlist,

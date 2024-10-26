@@ -236,7 +236,8 @@ class _CreateLeadState extends State<CreateLead> {
                                           _contactNumberController
                                               .text.isEmpty ||
                                           _remarksController.text.isEmpty ||
-                                          _emailController.text.isEmpty) {
+                                          _emailController.text.isEmpty ||
+                                          _addressController.text.isEmpty) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(

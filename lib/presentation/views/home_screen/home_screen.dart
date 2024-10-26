@@ -381,7 +381,7 @@ class _HomescreenState extends State<Homescreen> {
                             return Text(
                               provider.username ?? "",
                               style: GoogleFonts.raleway(
-                                fontSize: 24,
+                                fontSize: 25,
                                 color: Color(0xFFF53D1FF),
                                 fontWeight: FontWeight.bold,
                               ),
@@ -393,9 +393,6 @@ class _HomescreenState extends State<Homescreen> {
                       Consumer<GetAttendanceProvider>(
                         builder: (context, provider, child) {
                           final checkInTime = provider.todayCheckInTime;
-                          final checkInTimeString = checkInTime != null
-                              ? DateFormat('h:mm a').format(checkInTime)
-                              : '';
 
                           return Row(
                             children: [
@@ -411,14 +408,20 @@ class _HomescreenState extends State<Homescreen> {
                               ),
                               Row(
                                 children: [
-                                  Text(
-                                    checkInTimeString,
-                                    style: TextStyle(
-                                      fontFamily: 'courier',
-                                      fontSize: 13,
-                                      color: Colors.white,
-                                    ),
-                                  ),
+                                  checkInTime != null
+                                      ? Text(
+                                          DateFormat('h:mm a')
+                                              .format(checkInTime),
+                                          style: TextStyle(
+                                            fontFamily: 'courier',
+                                            fontSize: 13,
+                                            color: Colors.white,
+                                          ),
+                                        )
+                                      : Icon(
+                                          Icons.error,
+                                          color: Colors.red,
+                                        ),
                                 ],
                               ),
                             ],

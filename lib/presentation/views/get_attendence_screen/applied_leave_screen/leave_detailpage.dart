@@ -235,7 +235,7 @@ class LeaveDetailpage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 15),
+            padding: const EdgeInsets.only(top: 10),
             child: Align(
               alignment: Alignment.topCenter,
               child: Container(

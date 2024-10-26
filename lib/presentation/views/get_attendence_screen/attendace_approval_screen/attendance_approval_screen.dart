@@ -10,6 +10,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../logic/get_attendance_provider.dart';
+
 class AttendanceApproval extends StatefulWidget {
   final String leaveType;
   final String date;
@@ -45,8 +47,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
       final DateTime parsedDate = DateFormat('dd-MMM-yyyy').parse(widget.date);
       print("${widget.date}");
       _dateController.text = DateFormat('dd-MMM-yyyy').format(parsedDate);
-      print(
-          "Formatted date in initState: ${_dateController.text}"); // Debug line
+      print("Formatted date in initState: ${_dateController.text}");
     } else {
       _selectedAttendanceType = null;
     }
@@ -407,6 +408,8 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                                   final formattedTime =
                                       pickedTime.format(context);
                                   _inTimeController.text = formattedTime;
+                                } else {
+                                  _inTimeController.text = "";
                                 }
                               },
                             ),
@@ -493,6 +496,8 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                                   final formattedTime =
                                       pickedTime.format(context);
                                   _outTimeController.text = formattedTime;
+                                } else {
+                                  _outTimeController.text = "";
                                 }
                               },
                             ),
@@ -588,24 +593,36 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                                   );
                                   return;
                                 }
+                                final inTime = _inTimeController.text.isEmpty
+                                    ? null
+                                    : _inTimeController.text;
+
+                                final outTime = _outTimeController.text.isEmpty
+                                    ? null
+                                    : _outTimeController.text;
 
                                 final attendanceApprovalProvider =
                                     Provider.of<AttendanceApprovalProvider>(
                                         context,
                                         listen: false);
+
+                                final attendance =
+                                    Provider.of<GetAttendanceProvider>(context,
+                                        listen: false);
+
                                 AttendanceApprovalDtos? response =
                                     await attendanceApprovalProvider
                                         .attendanceApproval(
                                             AttendanceApprovalRequest(
                                                 date: _dateController.text,
-                                                inTime: _inTimeController.text,
-                                                outTime:
-                                                    _outTimeController.text,
+                                                inTime: inTime ?? "",
+                                                outTime: outTime ?? "",
                                                 remark: _remarkController.text,
                                                 location: _placeController.text,
                                                 attendancetype:
                                                     _selectedAttendanceType ??
                                                         ""));
+
                                 if (response != null && response.status == 1) {
                                   context.pop();
                                   ScaffoldMessenger.of(context).showSnackBar(

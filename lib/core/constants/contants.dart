@@ -26,11 +26,17 @@ class Status {
 
       case 'Complete':
         return Color(0xFFBDF3BD);
+      case 'complete':
+        return Color(0xFFBDF3BD);
+      case 'completed':
+        return Color(0xFFBDF3BD);
       case 'On Hold':
         return Color(0xFFFFDEDE);
       case 'Pending':
         return Color(0xFFFFF8E9);
       case 'Cancelled':
+        return Color(0xFFEAEAEA);
+      case 'cancelled':
         return Color(0xFFEAEAEA);
       case 'Approved':
         return Color(0xFFBDF3BD);
@@ -49,11 +55,17 @@ class Status {
         return Color(0xFF6AB26A);
       case 'Complete':
         return Color(0xFF6AB26A);
+      case 'complete':
+        return Color(0xFF6AB26A);
+      case 'completed':
+        return Color(0xFF6AB26A);
       case 'On Hold':
         return Color(0xFFC94545);
       case 'Pending':
         return Color(0xFFCEA851);
       case 'Cancelled':
+        return Color(0xFF7B7B7B);
+      case 'cancelled':
         return Color(0xFF7B7B7B);
       case 'Approved':
         return Color(0xFF6AB26A);
