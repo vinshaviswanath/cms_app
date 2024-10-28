@@ -4,7 +4,7 @@
 
 import 'dart:convert';
 
-import 'package:cms/data/models/data/fetch_lead_data.dart';
+import 'package:cms/data/models/data/fetch_enquiry_data.dart';
 
 import '../../domain/entities/fetch_Enquiry_entities.dart';
 

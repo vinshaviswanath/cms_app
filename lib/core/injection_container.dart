@@ -20,6 +20,7 @@ import 'package:cms/data/data_sources/myscore_datasource.dart';
 import 'package:cms/data/data_sources/onsite_datasource.dart';
 import 'package:cms/data/data_sources/product_gallery_datasource.dart';
 import 'package:cms/data/data_sources/products_datasource.dart';
+import 'package:cms/data/data_sources/reset_password_datasource.dart';
 import 'package:cms/data/data_sources/supportproduct_datasource.dart';
 import 'package:cms/data/data_sources/teamscore_datasource.dart';
 import 'package:cms/data/data_sources/token_refresh_datasource.dart';
@@ -41,6 +42,7 @@ import 'package:cms/data/repositories/login_repository_impl.dart';
 import 'package:cms/data/repositories/myscore_repository_impl.dart';
 import 'package:cms/data/repositories/onsite_repository_impl.dart';
 import 'package:cms/data/repositories/product_gallery_repository_impl.dart';
+import 'package:cms/data/repositories/reset_password_repository_impl.dart';
 import 'package:cms/data/repositories/supportproduct_repository_impl.dart';
 import 'package:cms/data/repositories/teamscore_repository_impl.dart';
 import 'package:cms/data/repositories/tokenrefresh_repository_impl.dart';
@@ -65,6 +67,7 @@ import 'package:cms/domain/repositories/myscore_repository.dart';
 import 'package:cms/domain/repositories/onsite_repository.dart';
 import 'package:cms/domain/repositories/product_gallery_repository.dart';
 import 'package:cms/domain/repositories/product_repository.dart';
+import 'package:cms/domain/repositories/reset_password_repository.dart';
 import 'package:cms/domain/repositories/supportproduct_repository.dart';
 import 'package:cms/domain/repositories/teamscore_repository.dart';
 import 'package:cms/domain/repositories/token_refresh_repository.dart';
@@ -88,6 +91,7 @@ import 'package:cms/presentation/logic/mpin_authset_provider.dart';
 import 'package:cms/presentation/logic/onsite_provider.dart';
 import 'package:cms/presentation/logic/product_gallery_provider.dart';
 import 'package:cms/presentation/logic/product_provider.dart';
+import 'package:cms/presentation/logic/reset_password_provider.dart';
 import 'package:cms/presentation/logic/score_provider.dart';
 import 'package:cms/presentation/logic/supportproduct_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
@@ -325,6 +329,17 @@ void prepareSL() {
 
   sl.registerLazySingleton<FetchLeadProvider>(
       () => FetchLeadProvider(repository: sl()));
+
+  sl.registerLazySingleton<ResetPasswordDatasource>(
+    () => ResetPasswordDatasourceImpl(
+      client: sl<http.Client>(),
+    ),
+  );
+  sl.registerLazySingleton<ResetPasswordRepository>(
+      () => ResetPasswordRepositoryImpl(sl()));
+
+  sl.registerLazySingleton<ResetPasswordProvider>(
+      () => ResetPasswordProvider(repository: sl()));
 
   sl.registerLazySingleton<MyScoreDatasource>(
     () => MyScoreDatasourceImpl(

@@ -178,6 +178,15 @@ class _LoginFieldsState extends State<LoginFields> {
               "Login",
             ),
           ),
+          TextButton(
+              onPressed: () {
+                context.pushNamed("resetpwd");
+              },
+              child: Text(
+                "Forgot Password",
+                style: GoogleFonts.raleway(
+                    fontSize: 14, color: Color.fromARGB(255, 94, 105, 122)),
+              ))
         ],
       ),
     );

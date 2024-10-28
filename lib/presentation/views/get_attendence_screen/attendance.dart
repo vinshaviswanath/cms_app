@@ -2906,17 +2906,19 @@ class _AttendancePageState extends State<AttendancePage> {
                                                                             83), // Set tooltip text color here
                                                                     fontSize:
                                                                         10),
-                                                            message: isSatoff
-                                                                ? "Saturday Off"
-                                                                : isearlyorlate
-                                                                    ? "Early/Late Leave"
-                                                                    : iswfh
-                                                                        ? "Work From Home"
-                                                                        : ispunchinMissed
-                                                                            ? "Punch-in Missed"
-                                                                            : (_attendanceDtos?.data?[index].LateIn != null && _attendanceDtos!.data![index].LateIn!.isNotEmpty)
-                                                                                ? "Late Punch-in"
-                                                                                : "On Time",
+                                                            message: isOnsite
+                                                                ? "Onsite"
+                                                                : isSatoff
+                                                                    ? "Saturday Off"
+                                                                    : isearlyorlate
+                                                                        ? "Early/Late Leave"
+                                                                        : iswfh
+                                                                            ? "Work From Home"
+                                                                            : ispunchinMissed
+                                                                                ? "Punch-in Missed"
+                                                                                : (_attendanceDtos?.data?[index].LateIn != null && _attendanceDtos!.data![index].LateIn!.isNotEmpty)
+                                                                                    ? "Late Punch-in"
+                                                                                    : "On Time",
                                                             waitDuration:
                                                                 Duration(
                                                                     seconds: 1),
@@ -2924,34 +2926,51 @@ class _AttendancePageState extends State<AttendancePage> {
                                                                 Duration(
                                                                     seconds: 3),
                                                             child: Icon(
-                                                              isSatoff
+                                                              isOnsite
                                                                   ? Icons
-                                                                      .umbrella
-                                                                  : isearlyorlate
+                                                                      .person_pin_circle_outlined
+                                                                  : isSatoff
                                                                       ? Icons
-                                                                          .watch_later_outlined
-                                                                      : iswfh
+                                                                          .umbrella
+                                                                      : isearlyorlate
                                                                           ? Icons
-                                                                              .home
-                                                                          : ispunchinMissed
-                                                                              ? Icons.error
-                                                                              : (_attendanceDtos?.data?[index].LateIn != null && _attendanceDtos!.data![index].LateIn!.isNotEmpty)
-                                                                                  ? Icons.error
-                                                                                  : Icons.subdirectory_arrow_right_rounded,
-                                                              color: isSatoff
+                                                                              .watch_later_outlined
+                                                                          : iswfh
+                                                                              ? Icons.home
+                                                                              : ispunchinMissed
+                                                                                  ? Icons.running_with_errors_rounded
+                                                                                  : (_attendanceDtos?.data?[index].LateIn != null && _attendanceDtos!.data![index].LateIn!.isNotEmpty)
+                                                                                      ? Icons.error
+                                                                                      : Icons.subdirectory_arrow_right_rounded,
+                                                              color: isOnsite
                                                                   ? Colors
-                                                                      .deepPurple
-                                                                  : isearlyorlate
+                                                                      .redAccent
+                                                                  : isSatoff
                                                                       ? Colors
-                                                                          .black
-                                                                      : iswfh
+                                                                          .deepPurple
+                                                                      : isearlyorlate
                                                                           ? Colors
-                                                                              .blue
-                                                                          : ispunchinMissed
-                                                                              ? Color(0xfff73CC73)
-                                                                              : (_attendanceDtos?.data?[index].LateIn != null && _attendanceDtos!.data![index].LateIn!.isNotEmpty)
-                                                                                  ? const Color(0XFFFFFB760)
-                                                                                  : const Color(0XFFF00AFEF),
+                                                                              .black
+                                                                          : iswfh
+                                                                              ? Colors.blue
+                                                                              : ispunchinMissed
+                                                                                  ? const Color.fromARGB(255, 245, 145, 245)
+                                                                                  : (_attendanceDtos?.data?[index].LateIn != null && _attendanceDtos!.data![index].LateIn!.isNotEmpty)
+                                                                                      ? const Color(0XFFFFFB760)
+                                                                                      : const Color(0XFFF00AFEF),
+                                                              size: (isOnsite ||
+                                                                      isSatoff ||
+                                                                      isearlyorlate ||
+                                                                      iswfh ||
+                                                                      ispunchinMissed ||
+                                                                      (_attendanceDtos?.data?[index].LateIn !=
+                                                                              null &&
+                                                                          _attendanceDtos!
+                                                                              .data![index]
+                                                                              .LateIn!
+                                                                              .isNotEmpty))
+                                                                  ? 22
+                                                                  : 14,
                                                             ),
                                                           ),
                                                           Text(

@@ -1,4 +1,4 @@
-import 'package:cms/data/models/data/fetch_lead_data.dart';
+import 'package:cms/data/models/data/fetch_enquiry_data.dart';
 
 class FetchEnquiryEntities {
   String? type;

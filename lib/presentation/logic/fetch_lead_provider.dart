@@ -1,7 +1,7 @@
 import 'package:cms/domain/repositories/fetch_lead_repository.dart';
 import 'package:flutter/material.dart';
 
-import '../../data/models/data/fetch_lead_data.dart';
+import '../../data/models/data/fetch_enquiry_data.dart';
 import '../../data/models/fetch_Enquiry_model.dart';
 
 class FetchLeadProvider with ChangeNotifier {
