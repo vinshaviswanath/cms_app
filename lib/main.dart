@@ -20,6 +20,7 @@ import 'package:cms/presentation/logic/mpin_authset_provider.dart';
 import 'package:cms/presentation/logic/onsite_provider.dart';
 import 'package:cms/presentation/logic/product_gallery_provider.dart';
 import 'package:cms/presentation/logic/product_provider.dart';
+import 'package:cms/presentation/logic/reset_password_provider.dart';
 import 'package:cms/presentation/logic/score_provider.dart';
 import 'package:cms/presentation/logic/supportproduct_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
@@ -86,7 +87,9 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(create: (context) => MpinAuthSetProvider()),
         ChangeNotifierProvider(create: (contex) => sl<ScoreProvider>()),
         ChangeNotifierProvider(create: (context) => sl<FetchLeadProvider>()),
-        ChangeNotifierProvider(create: (context) => sl<CreateLeadProvider>())
+        ChangeNotifierProvider(create: (context) => sl<CreateLeadProvider>()),
+        ChangeNotifierProvider(
+            create: (context) => sl<ResetPasswordProvider>()),
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,

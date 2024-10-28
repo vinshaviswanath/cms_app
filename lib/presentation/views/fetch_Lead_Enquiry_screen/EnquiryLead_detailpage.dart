@@ -1,5 +1,5 @@
 import 'package:cms/core/constants/contants.dart';
-import 'package:cms/data/models/data/fetch_lead_data.dart';
+import 'package:cms/data/models/data/fetch_enquiry_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 

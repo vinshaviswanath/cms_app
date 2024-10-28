@@ -21,6 +21,7 @@ import 'package:cms/presentation/views/home_screen/home_screen.dart';
 import 'package:cms/presentation/views/home_screen/myscore_detailpage.dart';
 import 'package:cms/presentation/views/loginscreen/login_addpin_screen.dart';
 import 'package:cms/presentation/views/loginscreen/login_screen.dart';
+import 'package:cms/presentation/views/loginscreen/reset_pswd_screen.dart';
 import 'package:cms/presentation/views/product_gallery/product_seeall_widget.dart';
 import 'package:cms/presentation/views/product_type_screen/product_type.dart';
 import 'package:cms/presentation/views/products_screen.dart/products.dart';
@@ -419,6 +420,13 @@ class AppRouter {
             builder: (context, state) {
               return ChangePinPage();
             }),
+        GoRoute(
+          path: "/resetpwd",
+          name: "resetpwd",
+          builder: (context, state) {
+            return ResetPassword();
+          },
+        )
       ]);
 }
 
