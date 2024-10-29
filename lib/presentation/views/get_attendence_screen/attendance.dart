@@ -54,7 +54,7 @@ class _AttendancePageState extends State<AttendancePage> {
     _fetchAttendance();
 
     _fetchAttendanceList();
-    _generateDaysOfMonth();
+
     _changeMonth(0);
     _leavescontainer();
   }
