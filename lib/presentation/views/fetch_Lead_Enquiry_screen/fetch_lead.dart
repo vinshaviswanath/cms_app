@@ -118,7 +118,7 @@ class _EnquiryState extends State<Lead> {
                                       ],
                                     ),
                                     Text(
-                                      'Contact:${leads.contactPerson}',
+                                      'Company:${leads.companyName}',
                                       style:
                                           Theme.of(context).textTheme.bodySmall,
                                     ),

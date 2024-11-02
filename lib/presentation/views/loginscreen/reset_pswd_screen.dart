@@ -52,7 +52,7 @@ class _ResetPasswordState extends State<ResetPassword> {
                         height: MediaQuery.of(context).size.height * 0.02,
                       ),
                       Text(
-                        "Enter the Username associated with your account and we will\nsend an email with instructions to reset your password",
+                        "Enter the Username associated with your account and we will send an email with instructions to reset your password",
                         textAlign: TextAlign.center,
                         style: GoogleFonts.raleway(
                             fontSize: 12,

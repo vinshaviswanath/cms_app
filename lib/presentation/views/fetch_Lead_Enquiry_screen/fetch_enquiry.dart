@@ -58,7 +58,6 @@ class _EnquiryState extends State<Enquiry> {
                 itemCount: filterData.length,
                 itemBuilder: (context, index) {
                   final leads = filterData[index];
-
                   return Padding(
                     padding: const EdgeInsets.only(left: 10),
                     child: Column(
@@ -119,7 +118,7 @@ class _EnquiryState extends State<Enquiry> {
                                       ],
                                     ),
                                     Text(
-                                      'Contact:${leads.contactPerson}',
+                                      'Company:${leads.companyName}',
                                       style:
                                           Theme.of(context).textTheme.bodySmall,
                                     ),

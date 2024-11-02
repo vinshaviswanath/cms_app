@@ -185,7 +185,7 @@ class _LoginFieldsState extends State<LoginFields> {
               child: Text(
                 "Forgot Password",
                 style: GoogleFonts.raleway(
-                    fontSize: 14, color: Color.fromARGB(255, 94, 105, 122)),
+                    fontSize: 12, color: Color.fromARGB(255, 94, 105, 122)),
               ))
         ],
       ),

@@ -150,9 +150,27 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                             ),
                             items: leavedata
                                 .map((leaveType) => DropdownMenuItem<String>(
-                                      child: Text(
-                                        leaveType.leaveType ?? "",
-                                        style: TextStyle(fontSize: 14),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            leaveType.leaveType ?? "",
+                                            style: TextStyle(fontSize: 14),
+                                          ),
+                                          Text(
+                                            leaveType.leaveBalance! % 1 == 0
+                                                ? leaveType.leaveBalance!
+                                                    .toInt()
+                                                    .toString()
+                                                : leaveType.leaveBalance
+                                                    .toString(),
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: Color(0xfff2F52A2),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                       value: leaveType.id.toString(),
                                     ))
