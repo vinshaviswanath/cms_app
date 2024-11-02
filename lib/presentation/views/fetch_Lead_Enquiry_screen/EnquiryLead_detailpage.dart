@@ -2,6 +2,7 @@ import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/models/data/fetch_enquiry_data.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart' as launcher;
 
 class EnquiryDetailPage extends StatefulWidget {
   final FetchEnquiryData Enquiry;
@@ -34,6 +35,17 @@ class _EnquiryDetailPageState extends State<EnquiryDetailPage>
       _controller.reverse();
     } else {
       _controller.forward();
+    }
+  }
+
+  void _launchPhoneCall(String phoneNumber) async {
+    String url = 'tel:$phoneNumber';
+    Uri uri = Uri.parse(url);
+
+    if (await launcher.canLaunchUrl(uri)) {
+      await launcher.launchUrl(uri);
+    } else {
+      throw 'Could not launch $url';
     }
   }
 
@@ -118,7 +130,25 @@ class _EnquiryDetailPageState extends State<EnquiryDetailPage>
                             style: TextStyle(
                                 color: Color(0xfff98A6BE),
                                 fontSize: 11,
-                                fontFamily: 'Courier'))
+                                fontFamily: 'Courier')),
+                        Spacer(),
+                        GestureDetector(
+                          onTap: () {
+                            _launchPhoneCall(widget.Enquiry.contactNo ?? "");
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.only(right: 20),
+                            child: CircleAvatar(
+                              radius: 13,
+                              backgroundColor: Color(0XFFF45C87E),
+                              child: Icon(
+                                Icons.call,
+                                color: Colors.white,
+                                size: 13,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -303,7 +333,7 @@ class _EnquiryDetailPageState extends State<EnquiryDetailPage>
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: 20),
             child: Align(
               alignment: Alignment.topCenter,
               child: Container(

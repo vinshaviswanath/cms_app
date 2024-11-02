@@ -115,6 +115,55 @@ class LeaveDetailpage extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 25),
                     child: Row(
                       children: [
+                        Text("Leave Start : ",
+                            style: GoogleFonts.raleway(
+                              color: Color(0xfff98A6BE),
+                              fontSize: 11,
+                            )),
+                        SizedBox(
+                          width: 5,
+                        ),
+                        Text('${leavedetail.leaveStartDate}',
+                            style: TextStyle(
+                              fontFamily: 'roboto',
+                              color: Color(0XFFF3D3E8A),
+                              fontSize: 13,
+                            )),
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    height: 5,
+                  ),
+                  if (leavedetail.leaveEndDate != leavedetail.leaveEndDate)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 25),
+                      child: Row(
+                        children: [
+                          Text("Leave End : ",
+                              style: GoogleFonts.raleway(
+                                color: Color(0xfff98A6BE),
+                                fontSize: 11,
+                              )),
+                          SizedBox(
+                            width: 5,
+                          ),
+                          Text('${leavedetail.leaveEndDate}',
+                              style: TextStyle(
+                                fontFamily: 'roboto',
+                                color: Color(0XFFF3D3E8A),
+                                fontSize: 13,
+                              )),
+                        ],
+                      ),
+                    ),
+                  SizedBox(
+                    height: 5,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 25),
+                    child: Row(
+                      children: [
                         Text(
                           "Status : ",
                           style: GoogleFonts.raleway(
@@ -235,7 +284,7 @@ class LeaveDetailpage extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: 20),
             child: Align(
               alignment: Alignment.topCenter,
               child: Container(
