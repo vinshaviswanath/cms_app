@@ -96,19 +96,15 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
 
   DateTime _selectedMonth = DateTime.now();
   void _fetchAttendanceData() {
-    _initializeData();
-  }
-
-  void _initializeData() {
     Provider.of<GetAttendanceProvider>(context, listen: false).holidayCount;
     Provider.of<GetAttendanceProvider>(context, listen: false)
         .countSundaysInMonth(_selectedMonth);
     Provider.of<AppliedLeaveProvider>(context, listen: false).appliedleaves();
-
+    Provider.of<AttendanceListProvider>(context, listen: false)
+        .attendancelist();
     _fetchHolidays();
     _fetchAttendance();
 
-    _fetchAttendanceList();
     _changeMonth(0);
     _leavescontainer();
   }
@@ -162,22 +158,6 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
         .then((publicholidays) {
       setState(() {
         _publicholidaysDtos = publicholidays;
-      });
-    });
-  }
-
-  void _fetchAttendanceList() {
-    final attendanceListProvider =
-        Provider.of<AttendanceListProvider>(context, listen: false);
-    attendanceListProvider.attendancelist().then((satoff) {
-      setState(() {
-        _attendanceListDtos = satoff;
-      });
-    });
-
-    attendanceListProvider.attendancelist().then((wfh) {
-      setState(() {
-        _attendanceListDtos = wfh;
       });
     });
   }
