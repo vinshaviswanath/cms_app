@@ -44,7 +44,6 @@ class _ColourContainersState extends State<ColourContainers> {
     final wfhCount = attendanceProvider.workFromHomeCount();
     final leaveCount = attendanceProvider.fetchLeaveCount();
     final sundayCount = attendanceProvider.sunday;
-    final absentCount = attendanceProvider.absent;
 
     return Padding(
       padding: const EdgeInsets.all(8.0),

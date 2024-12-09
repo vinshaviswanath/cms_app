@@ -182,26 +182,24 @@ class GetAttendanceProvider with ChangeNotifier {
     if (_getAttendance == null || _getAttendance?.data == null) {
       return 0;
     }
-
     for (var attendance in _getAttendance!.data!) {
       if (attendance.attType == TType.ONSITE_REQUEST) {
         onsiteRequestCount++;
+        print("onsite ....${onsiteRequestCount}");
       }
     }
-
     return onsiteRequestCount;
   }
 
   int countSaturdayOff() {
     int saturdayOffCount = 0;
-
     if (_getAttendance == null || _getAttendance?.data == null) {
       return 0;
     }
-
     for (var attendance in _getAttendance!.data!) {
       if (attendance.attType == TType.SATURDAY_OFF) {
         saturdayOffCount++;
+        print("sat off ....${saturdayOffCount}");
       }
     }
 

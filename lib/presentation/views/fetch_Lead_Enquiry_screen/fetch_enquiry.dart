@@ -6,16 +6,16 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/contants.dart';
 
-class Enquiry extends StatefulWidget {
-  const Enquiry({super.key});
+class Enquiry1 extends StatefulWidget {
+  final String pageTitle;
+  const Enquiry1({super.key, required this.pageTitle});
 
   @override
-  State<Enquiry> createState() => _EnquiryState();
+  State<Enquiry1> createState() => _Enquiry1State();
 }
 
-class _EnquiryState extends State<Enquiry> {
+class _Enquiry1State extends State<Enquiry1> {
   Status statusDisplay = Status();
-
   @override
   Widget build(BuildContext context) {
     return Consumer<FetchEnquiryProvider>(
@@ -64,8 +64,10 @@ class _EnquiryState extends State<Enquiry> {
                       children: [
                         GestureDetector(
                           onTap: () {
-                            context.pushNamed('EnquiryDetail',
-                                extra: {'leads': leads});
+                            context.pushNamed('EnquiryDetail', extra: {
+                              'leads': leads,
+                              'edit': widget.pageTitle
+                            });
                           },
                           child: Row(
                             children: [

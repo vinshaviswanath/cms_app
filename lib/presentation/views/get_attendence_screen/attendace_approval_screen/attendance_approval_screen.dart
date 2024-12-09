@@ -80,7 +80,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            context.pop(context);
+            Navigator.pop(context);
           },
         ),
         backgroundColor: Color(0xFFF2F5FC),

@@ -49,7 +49,7 @@ class _AttendanceListPageState extends State<AttendanceListPage> {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            context.pop();
+            Navigator.pop(context);
           },
         ),
         backgroundColor: Color(0xFFF2F5FC),

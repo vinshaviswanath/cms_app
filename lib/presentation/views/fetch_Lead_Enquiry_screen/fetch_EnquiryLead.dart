@@ -1,7 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:cms/l10n/generated/app_localizations.dart';
 import 'package:cms/presentation/logic/fetch_Enquiry_provider.dart';
-import 'package:cms/presentation/views/fetch_Lead_Enquiry_screen/fetch_Enquiry.dart';
+//import 'package:cms/presentation/views/fetch_Lead_Enquiry_screen/fetch_enquiry.dart';
 import 'package:cms/presentation/views/fetch_Lead_Enquiry_screen/fetch_lead.dart';
 import 'package:cms/presentation/views/fetch_Lead_Enquiry_screen/info_dialog.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../logic/fetch_lead_provider.dart';
+import 'fetch_enquiry.dart';
 
 class FetchEnquiryLead extends StatefulWidget {
   const FetchEnquiryLead({super.key});
@@ -240,7 +241,12 @@ class _FetchEnquiryLeadState extends State<FetchEnquiryLead> {
                   child: PageView(
                       controller: _pageController,
                       physics: NeverScrollableScrollPhysics(),
-                      children: [Lead(), Enquiry()]),
+                      children: [
+                        Lead(
+                          pageTitle: 'lead',
+                        ),
+                        Enquiry1(pageTitle: 'enquiry')
+                      ]),
                 )
               ],
             ),

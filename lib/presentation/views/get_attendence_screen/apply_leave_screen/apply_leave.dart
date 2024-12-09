@@ -144,7 +144,7 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            context.pop(context);
+            Navigator.pop(context);
           },
         ),
         backgroundColor: Color(0xFFF2F5FC),
@@ -230,23 +230,28 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                             borderRadius: BorderRadius.circular(15),
                             value: _selectedLeaveType,
                             decoration: InputDecoration(
-                                hintText: 'Leave Type',
-                                hintStyle: GoogleFonts.raleway(
-                                    color: Color(0xFFF98A6BE), fontSize: 14),
-                                fillColor: Color(0xFFFF4F5F7),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                  borderSide: BorderSide.none,
-                                ),
-                                contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8)),
+                              hintText: 'Leave Type',
+                              hintStyle: GoogleFonts.raleway(
+                                color: Color(0xFFF98A6BE),
+                                fontSize: 14,
+                              ),
+                              fillColor: Color(0xFFFF4F5F7),
+                              filled: true,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(15),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                            ),
                             icon: Icon(
                               Icons.arrow_drop_down,
                               color: Color(0xfff2F52A2),
                             ),
                             items: leavedata
                                 .map((leaveType) => DropdownMenuItem<String>(
+                                      value: leaveType.id
+                                          .toString(), // Use id as the value
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
@@ -274,15 +279,24 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                                           ),
                                         ],
                                       ),
-                                      value: leaveType.id.toString(),
                                     ))
                                 .toList(),
                             onChanged: (value) {
                               setState(() {
                                 _selectedLeaveType = value;
                                 print(
-                                    "selctedleave type.....${_selectedLeaveType}");
+                                    "Selected leave type ID: $_selectedLeaveType");
                               });
+                            },
+                            // Display only the selected leave type's name
+                            selectedItemBuilder: (context) {
+                              return leavedata.map((leaveType) {
+                                return Text(
+                                  leaveType.leaveType ?? "",
+                                  style: TextStyle(
+                                      fontSize: 14, color: Colors.black),
+                                );
+                              }).toList();
                             },
                             validator: (value) {
                               if (value == null || value.isEmpty) {

@@ -1,12 +1,14 @@
 import 'package:cms/core/constants/contants.dart';
 import 'package:cms/data/models/data/fetch_enquiry_data.dart';
+import 'package:cms/presentation/views/fetch_Lead_Enquiry_screen/edit_enqlead.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
 class EnquiryDetailPage extends StatefulWidget {
   final FetchEnquiryData Enquiry;
-  EnquiryDetailPage({required this.Enquiry});
+  final String edit;
+  EnquiryDetailPage({required this.Enquiry, required this.edit});
 
   @override
   State<EnquiryDetailPage> createState() => _EnquiryDetailPageState();
@@ -18,6 +20,7 @@ class _EnquiryDetailPageState extends State<EnquiryDetailPage>
   @override
   void initState() {
     super.initState();
+    print("....................${widget.edit}");
     _controller = AnimationController(
       vsync: this,
       duration: Duration(milliseconds: 500),
@@ -369,7 +372,8 @@ class _EnquiryDetailPageState extends State<EnquiryDetailPage>
       //           widget.Enquiry.contactPerson ?? '',
       //           widget.Enquiry.contactNo ?? '',
       //           widget.Enquiry.place ?? '',
-      //           widget.Enquiry.remarks ?? '');
+      //           widget.Enquiry.remarks ?? '',
+      //           widget.edit);
       //     },
       //     backgroundColor: Color(0XFFF2F52A2),
       //     foregroundColor: Colors.white,

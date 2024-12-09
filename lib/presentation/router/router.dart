@@ -193,7 +193,9 @@ class AppRouter {
                               final lead = state.extra as Map<String, dynamic>;
                               return CustomTransitionPage(
                                   child: EnquiryDetailPage(
-                                      Enquiry: lead['leads']));
+                                Enquiry: lead['leads'],
+                                edit: lead['edit'],
+                              ));
                             },
                           ),
                         ]),
