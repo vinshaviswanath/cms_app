@@ -193,36 +193,12 @@ class AppRouter {
                               final lead = state.extra as Map<String, dynamic>;
                               return CustomTransitionPage(
                                   child: EnquiryDetailPage(
-                                      Enquiry: lead['leads']));
+                                Enquiry: lead['leads'],
+                                edit: lead['edit'],
+                              ));
                             },
                           ),
-                        ]
-
-                        //  routes: [
-                        // GoRoute(
-                        //     path: "/fetchlead",
-                        //     name: "fetchlead",
-                        //     builder: (context, state) {
-                        //       return Lead(
-                        //         key: state.pageKey,
-                        //       );
-                        //     }
-
-                        //     ),
-                        // GoRoute(
-                        //     path: "/fetchEnquiry",
-                        //     name: "fetchEnquiry",
-                        //     builder: (context, state) {
-                        //       return Enquiry(
-                        //         key: state.pageKey,
-                        //       );
-                        //     },
-                        //     routes: [
-
-                        //   ]),
-                        // ]
-
-                        ),
+                        ]),
                   ]),
               StatefulShellBranch(
                   navigatorKey: _rootNavigatorsupportlist,
@@ -336,7 +312,11 @@ class AppRouter {
                           name: "applyleave",
                           path: "applyleave",
                           pageBuilder: (context, state) {
-                            return CustomTransitionPage(child: ApplyLeave());
+                            final productid = state.extra as int? ?? 0;
+                            return CustomTransitionPage(
+                                child: ApplyLeave(
+                              productid: productid,
+                            ));
                           },
                         ),
                         GoRoute(

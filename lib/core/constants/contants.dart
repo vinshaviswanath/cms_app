@@ -44,6 +44,8 @@ class Status {
         return Color.fromARGB(255, 231, 211, 250);
       case 'Allocated':
         return Color.fromARGB(255, 205, 216, 249);
+      case 'Lost':
+        return Color.fromARGB(255, 249, 222, 205);
       default:
         return Colors.white;
     }
@@ -70,9 +72,11 @@ class Status {
       case 'Approved':
         return Color(0xFF6AB26A);
       case 'New':
-        return Color.fromARGB(255, 231, 211, 250);
+        return Color.fromARGB(255, 144, 54, 228);
       case 'Allocated':
         return Color.fromARGB(255, 57, 97, 220);
+      case 'Lost':
+        return Color.fromARGB(255, 230, 118, 48);
       default:
         return Colors.black;
     }

@@ -40,23 +40,18 @@ class _AttendancePageState extends State<AttendancePage> {
   void initState() {
     super.initState();
 
-    _initializeData();
-    _initializeScrollListener();
-  }
-
-  void _initializeData() {
     Provider.of<GetAttendanceProvider>(context, listen: false).holidayCount;
     Provider.of<GetAttendanceProvider>(context, listen: false)
         .countSundaysInMonth(_selectedMonth);
     Provider.of<AppliedLeaveProvider>(context, listen: false).appliedleaves();
-
+    Provider.of<AttendanceListProvider>(context, listen: false)
+        .attendancelist();
     _fetchHolidays();
     _fetchAttendance();
 
-    _fetchAttendanceList();
-
     _changeMonth(0);
     _leavescontainer();
+    _initializeScrollListener();
   }
 
   void _initializeScrollListener() {
@@ -127,22 +122,6 @@ class _AttendancePageState extends State<AttendancePage> {
         .then((publicholidays) {
       setState(() {
         _publicholidaysDtos = publicholidays;
-      });
-    });
-  }
-
-  void _fetchAttendanceList() {
-    final attendanceListProvider =
-        Provider.of<AttendanceListProvider>(context, listen: false);
-    attendanceListProvider.attendancelist().then((satoff) {
-      setState(() {
-        _attendanceListDtos = satoff;
-      });
-    });
-
-    attendanceListProvider.attendancelist().then((wfh) {
-      setState(() {
-        _attendanceListDtos = wfh;
       });
     });
   }

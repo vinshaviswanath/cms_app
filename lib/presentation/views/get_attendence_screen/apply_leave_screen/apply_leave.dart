@@ -1,18 +1,28 @@
+import 'dart:io';
+
 import 'package:animations/animations.dart';
 import 'package:cms/data/models/apply_leaves_model.dart';
+import 'package:cms/presentation/logic/flile_upload_provider.dart';
 import 'package:cms/presentation/views/get_attendence_screen/apply_leave_screen/info_dialogbox.dart';
+import 'package:dotted_border/dotted_border.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../data/models/fileupload_model.dart';
 import '../../../../domain/request/apply_leave_request.dart';
 import '../../../logic/apply_leave_provider.dart';
 import '../../../logic/leave_balance_provider.dart';
 
 class ApplyLeave extends StatefulWidget {
+  int productid;
+
+  ApplyLeave({required this.productid});
   @override
   _ApplyLeaveState createState() => _ApplyLeaveState();
 }
@@ -27,11 +37,98 @@ class _ApplyLeaveState extends State<ApplyLeave> {
   bool evng = false;
   bool _startHalfDay = false;
   bool _endHalfDay = false;
+  bool _isSubmitting = false;
+
   @override
   void initState() {
     super.initState();
     Provider.of<LeaveBalanceProvider>(context, listen: false)
         .fetchLeaveBalances();
+  }
+
+  bool _isLoading = false;
+  List<File> selectedFiles = [];
+  List<double> uploadPercentages = [];
+
+  Future<void> _pickFile() async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'doc', 'pdf'],
+      );
+
+      if (result != null) {
+        for (PlatformFile file in result.files) {
+          File newFile = File(file.path!);
+          setState(() {
+            selectedFiles.add(newFile);
+            uploadPercentages.add(0.0);
+          });
+
+          for (int i = 0; i <= 100; i += 10) {
+            await Future.delayed(Duration(milliseconds: 500));
+            setState(() {
+              uploadPercentages[selectedFiles.indexOf(newFile)] = i / 100;
+            });
+          }
+          setState(() {
+            uploadPercentages[selectedFiles.indexOf(newFile)] = 1.0;
+          });
+        }
+      }
+    } on PlatformException catch (e) {
+      print('File picking failed: $e');
+    }
+  }
+
+  Future<void> _uploadFiles(List<File> files) async {
+    final fileUploadProvider =
+        Provider.of<FileUploadProvider>(context, listen: false);
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      List<int> uploadedFileIds = [];
+      for (File file in files) {
+        print("File path: ${file.path}");
+        FileuploadDtos? response = await fileUploadProvider.uploadFile(
+            appName: 'CMS',
+            fileType: 'Leave',
+            refId: widget.productid,
+            file: file,
+            fileids: uploadedFileIds);
+
+        if (response != null && response.id != null) {
+          uploadedFileIds.add(response.id!);
+          print("uploaded fileids..........${uploadedFileIds}");
+          setState(() {
+            int index = selectedFiles.indexOf(file);
+            uploadPercentages[index] = 1.0;
+          });
+          print("Successfully uploaded file ID: ${response.id}");
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content:
+                  Text("Failed to upload file: ${file.path.split('/').last}"),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error uploading files: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text("Error uploading files."),
+        ),
+      );
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
   }
 
   @override
@@ -43,11 +140,11 @@ class _ApplyLeaveState extends State<ApplyLeave> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back),
           style: Theme.of(context).iconButtonTheme.style?.copyWith(
-                  iconColor: MaterialStatePropertyAll(
+                  iconColor: WidgetStatePropertyAll(
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            context.pop(context);
+            Navigator.pop(context);
           },
         ),
         backgroundColor: Color(0xFFF2F5FC),
@@ -133,23 +230,28 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                             borderRadius: BorderRadius.circular(15),
                             value: _selectedLeaveType,
                             decoration: InputDecoration(
-                                hintText: 'Leave Type',
-                                hintStyle: GoogleFonts.raleway(
-                                    color: Color(0xFFF98A6BE), fontSize: 14),
-                                fillColor: Color(0xFFFF4F5F7),
-                                filled: true,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                  borderSide: BorderSide.none,
-                                ),
-                                contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8)),
+                              hintText: 'Leave Type',
+                              hintStyle: GoogleFonts.raleway(
+                                color: Color(0xFFF98A6BE),
+                                fontSize: 14,
+                              ),
+                              fillColor: Color(0xFFFF4F5F7),
+                              filled: true,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(15),
+                                borderSide: BorderSide.none,
+                              ),
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                            ),
                             icon: Icon(
                               Icons.arrow_drop_down,
                               color: Color(0xfff2F52A2),
                             ),
                             items: leavedata
                                 .map((leaveType) => DropdownMenuItem<String>(
+                                      value: leaveType.id
+                                          .toString(), // Use id as the value
                                       child: Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
@@ -158,27 +260,43 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                                             leaveType.leaveType ?? "",
                                             style: TextStyle(fontSize: 14),
                                           ),
-                                          Text(
-                                            leaveType.leaveBalance! % 1 == 0
-                                                ? leaveType.leaveBalance!
-                                                    .toInt()
-                                                    .toString()
-                                                : leaveType.leaveBalance
-                                                    .toString(),
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: Color(0xfff2F52A2),
+                                          CircleAvatar(
+                                            radius: 15,
+                                            backgroundColor: Color.fromARGB(
+                                                255, 228, 234, 245),
+                                            child: Text(
+                                              leaveType.leaveBalance! % 1 == 0
+                                                  ? leaveType.leaveBalance!
+                                                      .toInt()
+                                                      .toString()
+                                                  : leaveType.leaveBalance
+                                                      .toString(),
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: Color(0xfff2F52A2),
+                                              ),
                                             ),
                                           ),
                                         ],
                                       ),
-                                      value: leaveType.id.toString(),
                                     ))
                                 .toList(),
                             onChanged: (value) {
                               setState(() {
                                 _selectedLeaveType = value;
+                                print(
+                                    "Selected leave type ID: $_selectedLeaveType");
                               });
+                            },
+                            // Display only the selected leave type's name
+                            selectedItemBuilder: (context) {
+                              return leavedata.map((leaveType) {
+                                return Text(
+                                  leaveType.leaveType ?? "",
+                                  style: TextStyle(
+                                      fontSize: 14, color: Colors.black),
+                                );
+                              }).toList();
                             },
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -391,50 +509,224 @@ class _ApplyLeaveState extends State<ApplyLeave> {
                         ),
                       ),
                     ),
+                    SizedBox(
+                      height: 10,
+                    ),
+                    Container(
+                      child: _selectedLeaveType == '4'
+                          ? Row(
+                              children: [
+                                Text(
+                                  "Attach Files",
+                                  style: GoogleFonts.raleway(
+                                      color: Color(0xFFF2F52A2),
+                                      fontWeight: FontWeight.bold),
+                                ),
+                                Spacer(),
+                                Container(
+                                  height: 37,
+                                  width: 37,
+                                  decoration: BoxDecoration(
+                                      border:
+                                          Border.all(color: Color(0xFFF98A6BE)),
+                                      borderRadius: BorderRadius.circular(8)),
+                                  child: Center(
+                                    child: GestureDetector(
+                                      onTap: _pickFile,
+                                      child: Icon(
+                                        Icons.attach_file,
+                                        color: Color(0xFFF98A6BE),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : SizedBox(),
+                    ),
+                    SizedBox(height: 20),
+                    if (selectedFiles.isNotEmpty)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: List.generate(selectedFiles.length, (index) {
+                          File file = selectedFiles[index];
+                          double uploadPercentage =
+                              uploadPercentages[index] * 100;
+
+                          return Padding(
+                            padding: const EdgeInsets.all(3.0),
+                            child: DottedBorder(
+                              color: Color(0xFFF98A6BE),
+                              borderType: BorderType.RRect,
+                              radius: Radius.circular(10),
+                              child: Container(
+                                height: 49,
+                                width: 345,
+                                child: Row(
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.all(5.0),
+                                      child: Container(
+                                        width: 38,
+                                        height: 38,
+                                        decoration: BoxDecoration(
+                                            color: Color(0xFFFF2F5FC),
+                                            borderRadius:
+                                                BorderRadius.circular(10)),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 4,
+                                    ),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                            maxWidth: 200,
+                                          ),
+                                          child: Padding(
+                                            padding:
+                                                const EdgeInsets.only(top: 5),
+                                            child: Text(
+                                              file.path.split('/').last,
+                                              style: TextStyle(
+                                                  color: Color(0XFFF00AFEF),
+                                                  fontSize: 12),
+                                              overflow: TextOverflow
+                                                  .ellipsis, // Handle overflow
+                                              maxLines:
+                                                  1, // Limit text to one line
+                                            ),
+                                          ),
+                                        ),
+                                        if (uploadPercentage < 100)
+                                          SizedBox(
+                                            width: 200,
+                                            child: LinearProgressIndicator(
+                                              backgroundColor:
+                                                  Color(0XfffDFDFDF),
+                                              color: Color(0xFFF00AFEF),
+                                              value: uploadPercentages[index],
+                                            ),
+                                          ),
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 6),
+                                          child: Text(
+                                            '${_getFileSize(file)}',
+                                            style: TextStyle(
+                                                color: Color(0XFFF98A6BE),
+                                                fontSize: 8),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Spacer(),
+                                    if (uploadPercentage == 100)
+                                      IconButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            selectedFiles.removeAt(index);
+                                            uploadPercentages.removeAt(index);
+                                          });
+                                        },
+                                        icon: Icon(
+                                          Icons.delete,
+                                          color: Color(0xFFF98A6BE),
+                                          size: 14,
+                                        ),
+                                      ),
+                                    if (uploadPercentage < 100)
+                                      IconButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            selectedFiles.removeAt(index);
+                                            uploadPercentages.removeAt(index);
+                                          });
+                                        },
+                                        icon: Icon(
+                                          Icons.close,
+                                          color: Color(0xFFF98A6BE),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
                     SizedBox(height: 20),
                     SizedBox(
                       width: width * 25,
                       child: ElevatedButton(
-                        onPressed: () async {
-                          if (_startDateController.text.isEmpty ||
-                              _endDateController.text.isEmpty ||
-                              _reasonController.text.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text("Please enter the fields"),
-                              ),
-                            );
-                            return;
-                          }
-                          final applyleaveprovider =
-                              Provider.of<ApplyLeaveProvider>(context,
-                                  listen: false);
+                        onPressed: _isSubmitting
+                            ? null
+                            : () async {
+                                if (_startDateController.text.isEmpty ||
+                                    _endDateController.text.isEmpty ||
+                                    _reasonController.text.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text("Please enter the fields"),
+                                    ),
+                                  );
+                                  return;
+                                }
+                                setState(() {
+                                  _isSubmitting = true;
+                                });
+                                try {
+                                  final applyleaveprovider =
+                                      Provider.of<ApplyLeaveProvider>(context,
+                                          listen: false);
 
-                          ApplyLeaveDtos? response = await applyleaveprovider
-                              .leaveapply(ApplyLeaveRequest(
-                                  leavetype:
-                                      int.parse(_selectedLeaveType ?? ""),
-                                  startDate: _startDateController.text,
-                                  endDate: _endDateController.text,
-                                  startHalf: _startHalfDay,
-                                  endHalf: _endHalfDay,
-                                  reason: _reasonController.text));
+                                  ApplyLeaveDtos? response =
+                                      await applyleaveprovider.leaveapply(
+                                          ApplyLeaveRequest(
+                                              leavetype: int.parse(
+                                                  _selectedLeaveType ?? ""),
+                                              startDate:
+                                                  _startDateController.text,
+                                              endDate: _endDateController.text,
+                                              startHalf: _startHalfDay,
+                                              endHalf: _endHalfDay,
+                                              reason: _reasonController.text));
 
-                          if (response != null && response.status == 1) {
-                            context.pop();
+                                  if (response != null &&
+                                      response.status == 1) {
+                                    context.pop();
 
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(response.message ?? ""),
-                              ),
-                            );
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(response?.message ?? "")),
-                            );
-                          }
-                        },
-                        child: Text('Apply'),
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(response.message ?? ""),
+                                      ),
+                                    );
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content:
+                                              Text(response?.message ?? "")),
+                                    );
+                                  }
+                                } catch (e) {
+                                  ScaffoldMessenger.of(context)
+                                      .showSnackBar(SnackBar(
+                                    content: Text("Error: ${e.toString()}"),
+                                  ));
+                                } finally {
+                                  setState(() {
+                                    _isSubmitting = false;
+                                  });
+                                }
+                              },
+                        child: _isSubmitting
+                            ? CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : Text('Apply'),
                       ),
                     ),
                   ],
@@ -445,5 +737,16 @@ class _ApplyLeaveState extends State<ApplyLeave> {
         ],
       ),
     );
+  }
+
+  String _getFileSize(File file) {
+    int bytes = file.lengthSync();
+    double kb = bytes / 1024;
+    if (kb < 1024) {
+      return '${kb.toStringAsFixed(2)} KB';
+    } else {
+      double mb = kb / 1024;
+      return '${mb.toStringAsFixed(2)} MB';
+    }
   }
 }

@@ -49,8 +49,7 @@ class _AttendanceListPageState extends State<AttendanceListPage> {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => AttendancePage()));
+            Navigator.pop(context);
           },
         ),
         backgroundColor: Color(0xFFF2F5FC),

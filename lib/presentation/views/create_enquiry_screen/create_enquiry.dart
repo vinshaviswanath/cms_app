@@ -381,24 +381,6 @@ class _CreateEnquiryState extends State<CreateEnquiry> {
                               fontWeight: FontWeight.bold),
                         ),
                         Spacer(),
-                        // Container(
-                        //   height: 37,
-                        //   width: 37,
-                        //   decoration: BoxDecoration(
-                        //       border: Border.all(color: Color(0xFFF98A6BE)),
-                        //       borderRadius: BorderRadius.circular(8)),
-                        //   child: Center(
-                        //       onTap: () {},
-                        //       child: Icon(
-                        //         Icons.mic,
-                        //         color: Color(0xFFF98A6BE),
-                        //       ),
-                        //     ),
-                        //   ),
-                        // ),
-                        // SizedBox(
-                        //   width: 10,
-                        // ),
                         Container(
                           height: 37,
                           width: 37,

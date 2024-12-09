@@ -7,13 +7,14 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/contants.dart';
 
 class Lead extends StatefulWidget {
-  const Lead({super.key});
+  final String pageTitle;
+  const Lead({super.key, required this.pageTitle});
 
   @override
-  State<Lead> createState() => _EnquiryState();
+  State<Lead> createState() => _LeadState();
 }
 
-class _EnquiryState extends State<Lead> {
+class _LeadState extends State<Lead> {
   Status statusDisplay = Status();
 
   @override
@@ -64,8 +65,10 @@ class _EnquiryState extends State<Lead> {
                       children: [
                         GestureDetector(
                           onTap: () {
-                            context.pushNamed('EnquiryDetail',
-                                extra: {'leads': leads});
+                            context.pushNamed('EnquiryDetail', extra: {
+                              'leads': leads,
+                              'edit': widget.pageTitle
+                            });
                           },
                           child: Row(
                             children: [

@@ -49,7 +49,8 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            context.pushNamed("attendance");
+            //  context.pushNamed("attendance");
+            Navigator.pop(context);
           },
         ),
         backgroundColor: Color(0xFFF2F5FC),

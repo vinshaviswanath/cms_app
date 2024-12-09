@@ -29,6 +29,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
   TextEditingController _remarkController = TextEditingController();
   bool _inTimeChecked = false;
   bool _outTimeChecked = false;
+  bool _isSubmitting = false;
 
   String? _selectedAttendanceType;
   final List<String> _attendanceTypes = [
@@ -79,7 +80,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            context.pop(context);
+            Navigator.pop(context);
           },
         ),
         backgroundColor: Color(0xFFF2F5FC),
@@ -584,63 +585,100 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.orange),
-                              onPressed: () async {
-                                if (_remarkController.text.isEmpty) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text("Please enter the fields"),
-                                    ),
-                                  );
-                                  return;
-                                }
-                                final inTime = _inTimeController.text.isEmpty
-                                    ? null
-                                    : _inTimeController.text;
+                              onPressed: _isSubmitting
+                                  ? null
+                                  : () async {
+                                      if (_remarkController.text.isEmpty) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content:
+                                                Text("Please enter the fields"),
+                                          ),
+                                        );
+                                        return;
+                                      }
+                                      setState(() {
+                                        _isSubmitting = true;
+                                      });
+                                      try {
+                                        final inTime =
+                                            _inTimeController.text.isEmpty
+                                                ? null
+                                                : _inTimeController.text;
 
-                                final outTime = _outTimeController.text.isEmpty
-                                    ? null
-                                    : _outTimeController.text;
+                                        final outTime =
+                                            _outTimeController.text.isEmpty
+                                                ? null
+                                                : _outTimeController.text;
 
-                                final attendanceApprovalProvider =
-                                    Provider.of<AttendanceApprovalProvider>(
-                                        context,
-                                        listen: false);
+                                        final attendanceApprovalProvider =
+                                            Provider.of<
+                                                    AttendanceApprovalProvider>(
+                                                context,
+                                                listen: false);
 
-                                final attendance =
-                                    Provider.of<GetAttendanceProvider>(context,
-                                        listen: false);
+                                        final attendance =
+                                            Provider.of<GetAttendanceProvider>(
+                                                context,
+                                                listen: false);
 
-                                AttendanceApprovalDtos? response =
-                                    await attendanceApprovalProvider
-                                        .attendanceApproval(
-                                            AttendanceApprovalRequest(
-                                                date: _dateController.text,
-                                                inTime: inTime ?? "",
-                                                outTime: outTime ?? "",
-                                                remark: _remarkController.text,
-                                                location: _placeController.text,
-                                                attendancetype:
-                                                    _selectedAttendanceType ??
-                                                        ""));
+                                        AttendanceApprovalDtos? response =
+                                            await attendanceApprovalProvider
+                                                .attendanceApproval(
+                                                    AttendanceApprovalRequest(
+                                                        date: _dateController
+                                                            .text,
+                                                        inTime: inTime ?? "",
+                                                        outTime: outTime ?? "",
+                                                        remark:
+                                                            _remarkController
+                                                                .text,
+                                                        location:
+                                                            _placeController
+                                                                .text,
+                                                        attendancetype:
+                                                            _selectedAttendanceType ??
+                                                                ""));
 
-                                if (response != null && response.status == 1) {
-                                  context.pop();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(response.message ?? ""),
-                                    ),
-                                  );
-                                  print(
-                                      "....................${response.message ?? ""}");
-                                } else {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(response?.message ?? ""),
-                                    ),
-                                  );
-                                }
-                              },
-                              child: Text('Save'),
+                                        if (response != null &&
+                                            response.status == 1) {
+                                          context.pop();
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content:
+                                                  Text(response.message ?? ""),
+                                            ),
+                                          );
+                                          print(
+                                              "....................${response.message ?? ""}");
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content:
+                                                  Text(response?.message ?? ""),
+                                            ),
+                                          );
+                                        }
+                                      } catch (e) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(SnackBar(
+                                          content:
+                                              Text("Error: ${e.toString()}"),
+                                        ));
+                                      } finally {
+                                        setState(() {
+                                          _isSubmitting = false;
+                                        });
+                                      }
+                                    },
+                              child: _isSubmitting
+                                  ? CircularProgressIndicator(
+                                      color: Colors.white,
+                                    )
+                                  : Text('Save'),
                             ),
                           ),
                         ),

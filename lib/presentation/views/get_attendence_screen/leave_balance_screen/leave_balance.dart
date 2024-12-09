@@ -1,5 +1,6 @@
 import 'package:cms/presentation/views/get_attendence_screen/attendance.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
@@ -33,9 +34,7 @@ class _LeaveBalancePageState extends State<LeaveBalancePage> {
                 Color(0xFF3D3E8A),
               )),
           onPressed: () {
-            Navigator.of(context).push(MaterialPageRoute(
-              builder: (context) => AttendancePage(),
-            ));
+            context.pop();
           },
         ),
       ),
