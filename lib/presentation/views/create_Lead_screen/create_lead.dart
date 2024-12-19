@@ -146,7 +146,6 @@ class _CreateLeadState extends State<CreateLead> {
                               borderRadius: BorderRadius.circular(15),
                               borderSide: BorderSide.none,
                             )),
-                        maxLength: 10,
                         buildCounter: (BuildContext context,
                             {int? currentLength,
                             int? maxLength,
