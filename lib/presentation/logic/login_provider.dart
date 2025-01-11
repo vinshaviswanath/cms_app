@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginProvider extends ChangeNotifier {
+  String? token;
   final LoginRepository repository;
   String? _serverMsg;
   String? get serverMessage => _serverMsg;
@@ -16,8 +17,10 @@ class LoginProvider extends ChangeNotifier {
   Future<bool?> login(LoginRequest loginRequest) async {
     try {
       final response = await repository.login(loginRequest);
+
       if (response == null) {
         _serverMsg = "No response from the server.";
+        token = response!.token;
         notifyListeners();
         return null;
       }

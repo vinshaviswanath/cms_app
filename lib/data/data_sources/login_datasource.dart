@@ -23,36 +23,41 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
 
   Future<LoginDtos?> login(LoginRequest loginRequest) async {
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
-    final headers = {'Content-Type': 'application/json'};
-
-    final body = jsonEncode(loginRequest.toJson());
 
     try {
+      final headers = {'Content-Type': 'application/json'};
+
+      final body = jsonEncode(loginRequest.toJson());
+
       final response = await client.post(url, headers: headers, body: body);
+      if (response.statusCode == 200) {
+        final jsonResponse = json.decode(response.body);
+        print("login response.................${jsonResponse}");
 
-      final jsonResponse = json.decode(response.body);
-      print("login response.................${jsonResponse}");
+        LoginDtos loginDtos = LoginDtos.fromJson(jsonResponse['d']);
+        if (loginDtos.data != null &&
+            loginDtos.data!.isNotEmpty &&
+            loginDtos.data![0].token != null) {
+          String acces_token = loginDtos.data![0].token!;
+          int userId = loginDtos.id ?? 0;
+          String tokenExpiry = loginDtos.data![0].tokenExpiry!;
+          String userName = loginDtos.data![0].username ?? "!";
 
-      LoginDtos loginDtos = LoginDtos.fromJson(jsonResponse['d']);
-      if (loginDtos.data != null &&
-          loginDtos.data!.isNotEmpty &&
-          loginDtos.data![0].token != null) {
-        String acces_token = loginDtos.data![0].token!;
-        int userId = loginDtos.id ?? 0;
-        String tokenExpiry = loginDtos.data![0].tokenExpiry!;
-        String userName = loginDtos.data![0].username ?? "!";
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          await prefs.setString('access_token', acces_token);
+          await prefs.setInt('userId', userId);
+          await prefs.setString('tokenExpiry', tokenExpiry);
+          await prefs.setString('userName', userName);
 
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setString('access_token', acces_token);
-        await prefs.setInt('userId', userId);
-        await prefs.setString('tokenExpiry', tokenExpiry);
-        await prefs.setString('userName', userName);
-
-        return loginDtos;
+          return loginDtos;
+        }
+      } else {
+        print("req failed with satuscode :${response.statusCode}");
       }
     } on SocketException catch (_) {
       throw NoInternetException();
     } catch (e) {
+      print("Error occurred: $e");
       throw GenericException();
     }
     return null;
@@ -87,28 +92,29 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
       final response = await client.post(url, headers: headers, body: body);
       print("Response Status Code: ${response.statusCode}");
       print("Response Body: ${response.body}");
+      if (response.statusCode == 200) {
+        final jsonResponse = json.decode(response.body);
 
-      final jsonResponse = json.decode(response.body);
+        LoginBioPinDtos loginBioPinDtos =
+            LoginBioPinDtos.fromJson(jsonResponse['d']);
+        if (loginBioPinDtos.data != null &&
+            loginBioPinDtos.data!.isNotEmpty &&
+            loginBioPinDtos.data![0].token != null) {
+          String acces_token = loginBioPinDtos.data![0].token!;
+          int userId = loginBioPinDtos.id ?? 0;
+          String tokenExpiry = loginBioPinDtos.data![0].tokenExpiry!;
 
-      LoginBioPinDtos loginBioPinDtos =
-          LoginBioPinDtos.fromJson(jsonResponse['d']);
-      if (loginBioPinDtos.data != null &&
-          loginBioPinDtos.data!.isNotEmpty &&
-          loginBioPinDtos.data![0].token != null) {
-        String acces_token = loginBioPinDtos.data![0].token!;
-        int userId = loginBioPinDtos.id ?? 0;
-        String tokenExpiry = loginBioPinDtos.data![0].tokenExpiry!;
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          await prefs.setString('access_token', acces_token);
+          await prefs.setInt('userId', userId);
+          await prefs.setString('tokenExpiry', tokenExpiry);
 
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setString('access_token', acces_token);
-        await prefs.setInt('userId', userId);
-        await prefs.setString('tokenExpiry', tokenExpiry);
-
-        return loginBioPinDtos;
-      } else {
-        print("Request failed with status: ${response.statusCode}");
-        return null;
-      }
+          return loginBioPinDtos;
+        } else {
+          print("Request failed with status: ${response.statusCode}");
+          return null;
+        }
+      } else {}
     } catch (e) {
       print("Error during http req");
       return null;
@@ -140,28 +146,29 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
 
     try {
       final response = await client.post(url, headers: headers, body: body);
+      if (response.statusCode == 200) {
+        final jsonResponse = json.decode(response.body);
 
-      final jsonResponse = json.decode(response.body);
+        LoginBioPinDtos loginBioPinDtos =
+            LoginBioPinDtos.fromJson(jsonResponse['d']);
+        if (loginBioPinDtos.data != null &&
+            loginBioPinDtos.data!.isNotEmpty &&
+            loginBioPinDtos.data![0].token != null) {
+          String acces_token = loginBioPinDtos.data![0].token!;
+          int userId = loginBioPinDtos.id ?? 0;
+          String tokenExpiry = loginBioPinDtos.data![0].tokenExpiry!;
 
-      LoginBioPinDtos loginBioPinDtos =
-          LoginBioPinDtos.fromJson(jsonResponse['d']);
-      if (loginBioPinDtos.data != null &&
-          loginBioPinDtos.data!.isNotEmpty &&
-          loginBioPinDtos.data![0].token != null) {
-        String acces_token = loginBioPinDtos.data![0].token!;
-        int userId = loginBioPinDtos.id ?? 0;
-        String tokenExpiry = loginBioPinDtos.data![0].tokenExpiry!;
+          SharedPreferences prefs = await SharedPreferences.getInstance();
+          await prefs.setString('access_token', acces_token);
+          await prefs.setInt('userId', userId);
+          await prefs.setString('tokenExpiry', tokenExpiry);
 
-        SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setString('access_token', acces_token);
-        await prefs.setInt('userId', userId);
-        await prefs.setString('tokenExpiry', tokenExpiry);
-
-        return loginBioPinDtos;
-      } else {
-        print("Request failed with status: ${response.statusCode}");
-        return null;
-      }
+          return loginBioPinDtos;
+        } else {
+          print("Request failed with status: ${response.statusCode}");
+          return null;
+        }
+      } else {}
     } catch (e) {
       print("Error during http req");
       return null;

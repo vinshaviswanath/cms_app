@@ -7,6 +7,7 @@ import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/contants.dart';
@@ -246,22 +247,66 @@ class _FetchAllOnsiteState extends State<FetchAllOnsite> {
                               itemCount: filterData.length,
                               itemBuilder: (context, index) {
                                 final allonsites = filterData[index];
+
                                 String? exe = allonsites.allocatedExe;
                                 List<dynamic> decodedResponse =
                                     jsonDecode(exe!);
                                 List<Employee> employees = decodedResponse
                                     .map((item) => Employee.fromJson(item))
                                     .toList();
+                                final currentMonth = DateFormat('MMM').format(
+                                  DateFormat('dd-MMM-yyyy')
+                                      .parse(allonsites.date!),
+                                );
+                                final currentYear = DateFormat('yyyy').format(
+                                  DateFormat('dd-MMM-yyyy')
+                                      .parse(allonsites.date!),
+                                );
 
-                                print("${decodedResponse}");
+                                bool showMonthDivider = false;
 
-                                print("${allonsites.allocatedExe}");
+                                // Show divider for the first item and when month/year changes
+                                if (index == 0) {
+                                  showMonthDivider = true;
+                                } else {
+                                  final previousMonth =
+                                      DateFormat('MMM').format(
+                                    DateFormat('dd-MMM-yyyy')
+                                        .parse(filterData[index - 1].date!),
+                                  );
+                                  final previousYear =
+                                      DateFormat('yyyy').format(
+                                    DateFormat('dd-MMM-yyyy')
+                                        .parse(filterData[index - 1].date!),
+                                  );
+
+                                  if (currentMonth != previousMonth ||
+                                      currentYear != previousYear) {
+                                    showMonthDivider = true;
+                                  }
+                                }
 
                                 return Padding(
                                   padding:
                                       const EdgeInsets.only(left: 10, right: 8),
                                   child: Column(
                                     children: [
+                                      // Month divider display
+                                      if (showMonthDivider)
+                                        Padding(
+                                          padding: const EdgeInsets.all(2),
+                                          child: Center(
+                                            child: Text(
+                                              '$currentMonth $currentYear',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall!
+                                                  .copyWith(
+                                                      color: Colors.black),
+                                            ),
+                                          ),
+                                        ),
+
                                       GestureDetector(
                                         onTap: () {
                                           context.pushNamed('checkin', extra: {

@@ -21,30 +21,33 @@ class LoginData {
   int? mConnectId;
   String? token;
   String? tokenExpiry;
-  LoginData({
-    this.userId,
-    this.empCode,
-    this.title,
-    this.firstName,
-    this.middleName,
-    this.lastName,
-    this.username,
-    this.mobile,
-    this.email,
-    this.cmpEmail,
-    this.cmpMobile,
-    this.photoFileId,
-    this.isEmployee,
-    this.usertype,
-    this.empRoles,
-    this.isMgr,
-    this.plannerAccess,
-    this.mConnectAccess,
-    this.mFundAccess,
-    this.mConnectId,
-    this.token,
-    this.tokenExpiry,
-  });
+  int? showTask;
+  int? taskCount;
+  LoginData(
+      {this.userId,
+      this.empCode,
+      this.title,
+      this.firstName,
+      this.middleName,
+      this.lastName,
+      this.username,
+      this.mobile,
+      this.email,
+      this.cmpEmail,
+      this.cmpMobile,
+      this.photoFileId,
+      this.isEmployee,
+      this.usertype,
+      this.empRoles,
+      this.isMgr,
+      this.plannerAccess,
+      this.mConnectAccess,
+      this.mFundAccess,
+      this.mConnectId,
+      this.token,
+      this.tokenExpiry,
+      this.showTask,
+      this.taskCount});
   factory LoginData.fromJson(Map<String, dynamic> json) => LoginData(
       userId: json["UserID"],
       empCode: json["EmpCode"],
@@ -67,7 +70,9 @@ class LoginData {
       mFundAccess: json["mFundAccess"],
       mConnectId: json["mConnectID"],
       token: json["Token"],
-      tokenExpiry: json["TokenExpiry"]);
+      tokenExpiry: json["TokenExpiry"],
+      showTask: json["ShowTask"],
+      taskCount: json["TaskCount"]);
 
   Map<String, dynamic> toJson() => {
         "UserID": userId,
@@ -92,5 +97,7 @@ class LoginData {
         "mConnectID": mConnectId,
         "Token": token,
         "TokenExpiry": tokenExpiry,
+        "ShowTask": showTask,
+        "TaskCount": taskCount
       };
 }

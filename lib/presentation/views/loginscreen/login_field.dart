@@ -161,7 +161,12 @@ class _LoginFieldsState extends State<LoginFields> {
                     _showErrorDialog("Error:Invalid Username or Password",
                         "assets/images/Daco_4438595.png");
                   } else {
-                    context.goNamed('home');
+                    final tokenValue =
+                        loginprovider.token ?? ''; // Get the token
+                    context.goNamed(
+                      'home',
+                      queryParameters: {'token': tokenValue},
+                    );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(loginprovider.serverMessage ?? ""),

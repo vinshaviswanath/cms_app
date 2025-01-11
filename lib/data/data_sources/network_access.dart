@@ -19,9 +19,11 @@ mixin class NetworkAccessMixin {
 
         return parser(responseData);
       } else if (response.statusCode == 400) {
-        throw AuthenticationFailure("");
+        throw AuthenticationFailure(
+            "Authentication failed: Invalid credentials.");
       } else {
-        throw (GenericException(""));
+        throw GenericException(
+            "Error: ${response.statusCode}, Response body: ${response.body}");
       }
     } on SocketException {
       throw NoInternetException();

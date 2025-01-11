@@ -2,6 +2,7 @@ import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/contants.dart';
@@ -59,120 +60,175 @@ class _LeadState extends State<Lead> {
                 itemBuilder: (context, index) {
                   final leads = filterData[index];
 
-                  return Padding(
-                    padding: const EdgeInsets.only(left: 10),
-                    child: Column(
+                  final currentMonth = DateFormat('MMM').format(
+                    DateFormat('dd-MMM-yyyy').parse(leads.createdOn!),
+                  );
+                  final currentYear = DateFormat('yyyy').format(
+                    DateFormat('dd-MMM-yyyy').parse(leads.createdOn!),
+                  );
+
+                  bool showMonthDivider = false;
+
+                  // Show divider for the first item and when month/year changes
+                  if (index == 0) {
+                    showMonthDivider = true;
+                  } else {
+                    final previousMonth = DateFormat('MMM').format(
+                      DateFormat('dd-MMM-yyyy')
+                          .parse(filterData[index - 1].createdOn!),
+                    );
+                    final previousYear = DateFormat('yyyy').format(
+                      DateFormat('dd-MMM-yyyy')
+                          .parse(filterData[index - 1].createdOn!),
+                    );
+
+                    if (currentMonth != previousMonth ||
+                        currentYear != previousYear) {
+                      showMonthDivider = true;
+                    }
+                  }
+
+                  return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        GestureDetector(
-                          onTap: () {
-                            context.pushNamed('EnquiryDetail', extra: {
-                              'leads': leads,
-                              'edit': widget.pageTitle
-                            });
-                          },
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 55,
-                                height: 55,
-                                decoration: BoxDecoration(
-                                  color: containerColors[
-                                      index % containerColors.length],
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    leads.companyName!.isNotEmpty
-                                        ? leads.companyName!.substring(0, 1)
-                                        : '!',
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      color: Colors.white,
-                                    ),
+                        if (showMonthDivider)
+                          Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Center(
+                              child: Text(
+                                '$currentMonth $currentYear',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall!
+                                    .copyWith(color: Colors.black),
+                              ),
+                            ),
+                          ),
+                        Padding(
+                            padding: const EdgeInsets.only(left: 10),
+                            child: Column(
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    context.pushNamed('EnquiryDetail', extra: {
+                                      'leads': leads,
+                                      'edit': widget.pageTitle
+                                    });
+                                  },
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 55,
+                                        height: 55,
+                                        decoration: BoxDecoration(
+                                          color: containerColors[
+                                              index % containerColors.length],
+                                          borderRadius:
+                                              BorderRadius.circular(15),
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            leads.companyName!.isNotEmpty
+                                                ? leads.companyName!
+                                                    .substring(0, 1)
+                                                : '!',
+                                            style: TextStyle(
+                                              fontSize: 20,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  leads.companyName!,
+                                                ),
+                                                Spacer(),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          right: 15, top: 5),
+                                                  child: CircleAvatar(
+                                                    backgroundColor:
+                                                        Color(0xFFFD1D1D1),
+                                                    radius: 12,
+                                                    child: Icon(
+                                                      Icons.arrow_forward_ios,
+                                                      color: Theme.of(context)
+                                                          .iconTheme
+                                                          .copyWith(
+                                                              color:
+                                                                  Colors.white)
+                                                          .color,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Text(
+                                              'Company:${leads.companyName}',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall,
+                                            ),
+                                            Row(
+                                              children: [
+                                                Text(
+                                                  'Status: ',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .bodySmall,
+                                                ),
+                                                IntrinsicWidth(
+                                                  child: Container(
+                                                    height: 18,
+                                                    decoration: BoxDecoration(
+                                                      color: statusDisplay
+                                                          .getStatusColor(
+                                                              leads.leadStatus),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              9),
+                                                      border: Border.all(
+                                                        color: statusDisplay
+                                                            .getStatusBorderColor(
+                                                                leads
+                                                                    .leadStatus),
+                                                      ),
+                                                    ),
+                                                    child: Center(
+                                                      child: Text(
+                                                        '   ${leads.leadStatus}   ',
+                                                        style: TextStyle(
+                                                          color: Color(
+                                                              0xFFF7B7B7B),
+                                                          fontSize: 11,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          leads.companyName!,
-                                        ),
-                                        Spacer(),
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                              right: 15, top: 5),
-                                          child: CircleAvatar(
-                                            backgroundColor: Color(0xFFFD1D1D1),
-                                            radius: 12,
-                                            child: Icon(
-                                              Icons.arrow_forward_ios,
-                                              color: Theme.of(context)
-                                                  .iconTheme
-                                                  .copyWith(color: Colors.white)
-                                                  .color,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    Text(
-                                      'Company:${leads.companyName}',
-                                      style:
-                                          Theme.of(context).textTheme.bodySmall,
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          'Status: ',
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall,
-                                        ),
-                                        IntrinsicWidth(
-                                          child: Container(
-                                            height: 18,
-                                            decoration: BoxDecoration(
-                                              color:
-                                                  statusDisplay.getStatusColor(
-                                                      leads.leadStatus),
-                                              borderRadius:
-                                                  BorderRadius.circular(9),
-                                              border: Border.all(
-                                                color: statusDisplay
-                                                    .getStatusBorderColor(
-                                                        leads.leadStatus),
-                                              ),
-                                            ),
-                                            child: Center(
-                                              child: Text(
-                                                '   ${leads.leadStatus}   ',
-                                                style: TextStyle(
-                                                  color: Color(0xFFF7B7B7B),
-                                                  fontSize: 11,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                Divider(
+                                  color: Color(0xFFFD1D1D1),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Divider(
-                          color: Color(0xFFFD1D1D1),
-                        ),
-                      ],
-                    ),
-                  );
+                              ],
+                            )),
+                      ]);
                 },
               ),
             );

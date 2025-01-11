@@ -179,12 +179,12 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
                       builder: (context, appliedleaveprovder, child) {
                     final appliedleavedata =
                         appliedleaveprovder.filteredAppliedLeaves;
+
                     if (appliedleavedata.isNotEmpty) {
                       return ListView.builder(
                         itemCount: appliedleavedata.length,
                         itemBuilder: (context, index) {
                           final leavedata = appliedleavedata[index];
-
                           if (leavedata == null || appliedleavedata.isEmpty) {
                             return Center(
                               child: Text(
@@ -196,201 +196,268 @@ class _AppliedLeavesPageState extends State<AppliedLeavesPage> {
                               ),
                             );
                           }
+                          final currentMonth = DateFormat('MMM').format(
+                              DateFormat('dd-MMM-yyyy')
+                                  .parse(leavedata.leaveStartDate!));
+                          final currentYear = DateFormat('yyyy').format(
+                              DateFormat('dd-MMM-yyyy')
+                                  .parse(leavedata.leaveStartDate!));
+                          bool showMonthDivider = false;
+                          if (index == 0) {
+                            showMonthDivider =
+                                true; // Always show for the first item
+                          } else {
+                            final previousMonth = DateFormat('MMM').format(
+                                DateFormat('dd-MMM-yyyy').parse(
+                                    appliedleavedata[index - 1]
+                                        .leaveStartDate!));
 
-                          return Padding(
-                            padding: const EdgeInsets.only(left: 20, right: 5),
-                            child: Column(
+                            final previousYear = DateFormat('yyyy').format(
+                                DateFormat('dd-MMM-yyyy').parse(
+                                    appliedleavedata[index - 1]
+                                        .leaveStartDate!));
+                            if (currentMonth != previousMonth ||
+                                currentYear != previousYear) {
+                              showMonthDivider =
+                                  true; // Show divider if month or year changes
+                            }
+                          }
+
+                          return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                GestureDetector(
-                                  onTap: () {},
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 55,
-                                        height: 55,
-                                        decoration: BoxDecoration(
-                                          color: containerColors[
-                                              index % containerColors.length],
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                        ),
-                                        child: Center(
-                                          child: Text.rich(TextSpan(children: [
-                                            TextSpan(
-                                              text: _formatDate(
-                                                      leavedata.leaveStartDate!)
-                                                  .split('\n')[0],
-                                              style: TextStyle(
-                                                fontSize: 24,
-                                                fontFamily: 'roboto',
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.bold,
-                                                height: 1.0,
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text: '\n',
-                                              style: TextStyle(
-                                                  height:
-                                                      0.8), // New line between date and day
-                                            ),
-                                            TextSpan(
-                                              text: _formatDate(
-                                                      leavedata.leaveStartDate!)
-                                                  .split('\n')[1], // Day part
-                                              style: GoogleFonts.raleway(
-                                                fontSize: 12,
-                                                color: Colors.white,
-                                              ),
-                                            ),
-                                          ])),
-                                        ),
+                                if (showMonthDivider)
+                                  Padding(
+                                    padding: const EdgeInsets.all(2),
+                                    child: Center(
+                                      child: Text(
+                                        '$currentMonth $currentYear',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall!
+                                            .copyWith(color: Colors.black),
                                       ),
-                                      SizedBox(width: 8),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Flexible(
-                                                  child: Text(
-                                                    leavedata.reason!,
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          right: 15, top: 5),
-                                                  child: GestureDetector(
-                                                    onTap: () {
-                                                      context.pushNamed(
-                                                          "leavedetail",
-                                                          extra: {
-                                                            'leaves': leavedata
-                                                          });
-                                                    },
-                                                    child: CircleAvatar(
-                                                      backgroundColor:
-                                                          Color(0xFFFD1D1D1),
-                                                      radius: 12,
-                                                      child: Icon(
-                                                        Icons.arrow_forward_ios,
-                                                        color: Theme.of(context)
-                                                            .iconTheme
-                                                            .copyWith(
-                                                                color: Colors
-                                                                    .white)
-                                                            .color,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            Text(
-                                              'Leave Type:${leavedata.leavetype}',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .bodySmall,
-                                            ),
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Status: ',
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodySmall,
-                                                ),
-                                                Container(
-                                                  height: 18,
-                                                  width: 68,
-                                                  decoration: BoxDecoration(
-                                                    color: statusDisplay
-                                                        .getStatusColor(
-                                                            leavedata.status),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            9),
-                                                    border: Border.all(
-                                                      color: statusDisplay
-                                                          .getStatusBorderColor(
-                                                              leavedata.status),
-                                                    ),
-                                                  ),
-                                                  child: Center(
-                                                    child: Text(
-                                                      '${leavedata.status}',
-                                                      style: TextStyle(
-                                                        color:
-                                                            Color(0xFFF7B7B7B),
-                                                        fontSize: 11,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                Spacer(),
-                                                Container(
-                                                  width: 60,
-                                                  height: 18,
-                                                  decoration: BoxDecoration(
-                                                    border: Border.all(
-                                                      color: (leavedata
-                                                                      .morningHalf ==
-                                                                  "Yes" ||
-                                                              leavedata
-                                                                      .noonHalf ==
-                                                                  "Yes")
-                                                          ? Color(0xfff00AFEF)
-                                                          : Color(0xfff2F52A2),
-                                                    ),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                  ),
-                                                  child: Text(
-                                                    (leavedata.morningHalf ==
-                                                                "Yes" ||
-                                                            leavedata
-                                                                    .noonHalf ==
-                                                                "Yes")
-                                                        ? "  Half Day  "
-                                                        : "  Full Day  ",
-                                                    style: GoogleFonts.raleway(
-                                                      color: (leavedata
-                                                                      .morningHalf ==
-                                                                  "Yes" ||
-                                                              leavedata
-                                                                      .noonHalf ==
-                                                                  "Yes")
-                                                          ? Color(0xfff00AFEF)
-                                                          : Color(0xfff2F52A2),
-                                                      fontSize: 11,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
+                                    ),
                                   ),
-                                ),
-                                Divider(
-                                  indent: 10,
-                                  endIndent: 10,
-                                  color: Color(0xFFFD1D1D1),
-                                ),
-                              ],
-                            ),
-                          );
+                                Padding(
+                                    padding: const EdgeInsets.only(
+                                        left: 20, right: 5),
+                                    child: Column(
+                                      children: [
+                                        GestureDetector(
+                                          onTap: () {},
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 55,
+                                                height: 55,
+                                                decoration: BoxDecoration(
+                                                  color: containerColors[index %
+                                                      containerColors.length],
+                                                  borderRadius:
+                                                      BorderRadius.circular(15),
+                                                ),
+                                                child: Center(
+                                                  child: Text.rich(
+                                                      TextSpan(children: [
+                                                    TextSpan(
+                                                      text: _formatDate(leavedata
+                                                              .leaveStartDate!)
+                                                          .split('\n')[0],
+                                                      style: TextStyle(
+                                                        fontSize: 24,
+                                                        fontFamily: 'roboto',
+                                                        color: Colors.white,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        height: 1.0,
+                                                      ),
+                                                    ),
+                                                    TextSpan(
+                                                      text: '\n',
+                                                      style: TextStyle(
+                                                          height:
+                                                              0.8), // New line between date and day
+                                                    ),
+                                                    TextSpan(
+                                                      text: _formatDate(leavedata
+                                                              .leaveStartDate!)
+                                                          .split(
+                                                              '\n')[1], // Day part
+                                                      style:
+                                                          GoogleFonts.raleway(
+                                                        fontSize: 12,
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
+                                                  ])),
+                                                ),
+                                              ),
+                                              SizedBox(width: 8),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        Flexible(
+                                                          child: Text(
+                                                            leavedata.reason!,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ),
+                                                        ),
+                                                        Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  right: 15,
+                                                                  top: 5),
+                                                          child:
+                                                              GestureDetector(
+                                                            onTap: () {
+                                                              context.pushNamed(
+                                                                  "leavedetail",
+                                                                  extra: {
+                                                                    'leaves':
+                                                                        leavedata
+                                                                  });
+                                                            },
+                                                            child: CircleAvatar(
+                                                              backgroundColor:
+                                                                  Color(
+                                                                      0xFFFD1D1D1),
+                                                              radius: 12,
+                                                              child: Icon(
+                                                                Icons
+                                                                    .arrow_forward_ios,
+                                                                color: Theme.of(
+                                                                        context)
+                                                                    .iconTheme
+                                                                    .copyWith(
+                                                                        color: Colors
+                                                                            .white)
+                                                                    .color,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    Text(
+                                                      'Leave Type:${leavedata.leavetype}',
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .bodySmall,
+                                                    ),
+                                                    Row(
+                                                      children: [
+                                                        Text(
+                                                          'Status: ',
+                                                          style:
+                                                              Theme.of(context)
+                                                                  .textTheme
+                                                                  .bodySmall,
+                                                        ),
+                                                        Container(
+                                                          height: 18,
+                                                          width: 68,
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            color: statusDisplay
+                                                                .getStatusColor(
+                                                                    leavedata
+                                                                        .status),
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        9),
+                                                            border: Border.all(
+                                                              color: statusDisplay
+                                                                  .getStatusBorderColor(
+                                                                      leavedata
+                                                                          .status),
+                                                            ),
+                                                          ),
+                                                          child: Center(
+                                                            child: Text(
+                                                              '${leavedata.status}',
+                                                              style: TextStyle(
+                                                                color: Color(
+                                                                    0xFFF7B7B7B),
+                                                                fontSize: 11,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        Spacer(),
+                                                        Container(
+                                                          width: 60,
+                                                          height: 18,
+                                                          decoration:
+                                                              BoxDecoration(
+                                                            border: Border.all(
+                                                              color: (leavedata
+                                                                              .morningHalf ==
+                                                                          "Yes" ||
+                                                                      leavedata
+                                                                              .noonHalf ==
+                                                                          "Yes")
+                                                                  ? Color(
+                                                                      0xfff00AFEF)
+                                                                  : Color(
+                                                                      0xfff2F52A2),
+                                                            ),
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        10),
+                                                          ),
+                                                          child: Text(
+                                                            (leavedata.morningHalf ==
+                                                                        "Yes" ||
+                                                                    leavedata
+                                                                            .noonHalf ==
+                                                                        "Yes")
+                                                                ? "  Half Day  "
+                                                                : "  Full Day  ",
+                                                            style: GoogleFonts
+                                                                .raleway(
+                                                              color: (leavedata
+                                                                              .morningHalf ==
+                                                                          "Yes" ||
+                                                                      leavedata
+                                                                              .noonHalf ==
+                                                                          "Yes")
+                                                                  ? Color(
+                                                                      0xfff00AFEF)
+                                                                  : Color(
+                                                                      0xfff2F52A2),
+                                                              fontSize: 11,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Divider(
+                                          indent: 10,
+                                          endIndent: 10,
+                                          color: Color(0xFFFD1D1D1),
+                                        ),
+                                      ],
+                                    )),
+                              ]);
                         },
                       );
                     }

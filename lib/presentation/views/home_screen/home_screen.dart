@@ -25,9 +25,8 @@ import '../../../data/models/data/logindata.dart';
 import '../../logic/mpin_authset_provider.dart';
 
 class Homescreen extends StatefulWidget {
-  Homescreen({
-    super.key,
-  });
+  final String token;
+  Homescreen({super.key, required this.token});
 
   @override
   State<Homescreen> createState() => _HomescreenState();
@@ -38,10 +37,10 @@ class _HomescreenState extends State<Homescreen> {
   LoginData? logindata;
   String? selectedValue;
   bool showContainer = true;
-
   @override
   void initState() {
     super.initState();
+    print("current token...............${widget.token}");
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkMpinAndAuthStatus();
       Provider.of<ScoreProvider>(context, listen: false).myscore();
@@ -273,6 +272,10 @@ class _HomescreenState extends State<Homescreen> {
     final height = MediaQuery.of(context).size.height;
     Provider.of<ScoreProvider>(context, listen: false).myscore();
     Provider.of<ScoreProvider>(context, listen: false).teamscore();
+
+    print("showTask:..................................${logindata?.showTask}");
+    print("logindata: $logindata");
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -557,6 +560,50 @@ class _HomescreenState extends State<Homescreen> {
               ),
             ),
           ),
+          //  if (logindata != null && logindata!.showTask == '1')
+          // GestureDetector(
+          //   onTap: () {},
+          //   child: Container(
+          //     height: 40,
+          //     width: 150,
+          //     decoration: BoxDecoration(
+          //       color: Color(0XFFF2F52A2),
+          //       borderRadius: BorderRadius.circular(10),
+          //     ),
+          //     child: Stack(
+          //       clipBehavior: Clip
+          //           .none, // This allows the avatar to extend outside the container
+          //       children: [
+          //         // Main content (Text in this case)
+          //         Center(
+          //           child: Text(
+          //             "My Tasks",
+          //             style:
+          //                 GoogleFonts.roboto(fontSize: 15, color: Colors.white),
+          //           ),
+          //         ),
+
+          //         Positioned(
+          //           top: -10, // Adjust to place it outside at the top
+          //           right: -10, // Adjust to place it outside at the right
+          //           child: CircleAvatar(
+          //             backgroundColor: Colors.red,
+          //             child: Center(
+          //                 child: Text(
+          //               "2",
+          //               style: TextStyle(
+          //                   color: Colors.white,
+          //                   fontSize: 12,
+          //                   fontWeight: FontWeight.w900),
+          //             )),
+          //             radius: 10, // Size of the avatar
+          //             // Replace with your image URL
+          //           ),
+          //         ),
+          //       ],
+          //     ),
+          //   ),
+          // )
         ],
       ),
     );
