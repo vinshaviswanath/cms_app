@@ -42,12 +42,17 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
           int userId = loginDtos.id ?? 0;
           String tokenExpiry = loginDtos.data![0].tokenExpiry!;
           String userName = loginDtos.data![0].username ?? "!";
-
+          int showtask = loginDtos.data![0].showTask ?? 0;
+          int taskcount = loginDtos.data![0].taskCount ?? 0;
+          print("showtask in datasource......................... $showtask");
+          print("taskcount in datasource...................... $taskcount");
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString('access_token', acces_token);
           await prefs.setInt('userId', userId);
           await prefs.setString('tokenExpiry', tokenExpiry);
           await prefs.setString('userName', userName);
+          await prefs.setInt('showtask', showtask);
+          await prefs.setInt('taskcount', taskcount);
 
           return loginDtos;
         }

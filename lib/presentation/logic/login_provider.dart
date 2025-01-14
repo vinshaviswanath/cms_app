@@ -12,6 +12,11 @@ class LoginProvider extends ChangeNotifier {
   String? _username;
   String? get username => _username;
 
+  int? _showtask;
+  int? get showtask => _showtask;
+  int? _taskcount;
+  int? get taskcount => _taskcount;
+
   LoginProvider({required this.repository});
 
   Future<bool?> login(LoginRequest loginRequest) async {
@@ -20,7 +25,7 @@ class LoginProvider extends ChangeNotifier {
 
       if (response == null) {
         _serverMsg = "No response from the server.";
-        token = response!.token;
+
         notifyListeners();
         return null;
       }
@@ -76,6 +81,19 @@ class LoginProvider extends ChangeNotifier {
   Future<void> saveUsername() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     _username = prefs.getString('userName') ?? "";
+    notifyListeners();
+  }
+
+  Future<void> saveshowtask() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _showtask = prefs.getInt('showtask') ?? 0;
+
+    notifyListeners();
+  }
+
+  Future<void> saveTaskcount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _taskcount = prefs.getInt('taskcount') ?? 0;
     notifyListeners();
   }
 }

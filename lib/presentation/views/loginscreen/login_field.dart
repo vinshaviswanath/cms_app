@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../domain/request/login_request.dart';
 import '../../../utils/login_validations.dart';
@@ -161,8 +162,11 @@ class _LoginFieldsState extends State<LoginFields> {
                     _showErrorDialog("Error:Invalid Username or Password",
                         "assets/images/Daco_4438595.png");
                   } else {
-                    final tokenValue =
-                        loginprovider.token ?? ''; // Get the token
+                    // final tokenValue = loginprovider.token ?? '';
+                    SharedPreferences preferences =
+                        await SharedPreferences.getInstance();
+
+                    final tokenValue = preferences.getString('access_token');
                     context.goNamed(
                       'home',
                       queryParameters: {'token': tokenValue},
