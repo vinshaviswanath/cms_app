@@ -302,7 +302,9 @@ class _FetchAllOnsiteState extends State<FetchAllOnsite> {
                                                   .textTheme
                                                   .bodySmall!
                                                   .copyWith(
-                                                      color: Colors.black),
+                                                      color: Colors.black,
+                                                      fontWeight:
+                                                          FontWeight.bold),
                                             ),
                                           ),
                                         ),

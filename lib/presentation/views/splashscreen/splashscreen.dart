@@ -42,7 +42,13 @@ class _SplashscreenState extends State<Splashscreen> {
     if (mpinAuthSetProvider.isMpinSet || mpinAuthSetProvider.isAuthenticated) {
       context.goNamed("login");
     } else if (_userName != null && _userName.isNotEmpty) {
-      context.goNamed("home");
+      SharedPreferences preferences = await SharedPreferences.getInstance();
+
+      final tokenValue = preferences.getString('access_token');
+      context.goNamed(
+        'home',
+        queryParameters: {'token': tokenValue},
+      );
     } else {
       context.goNamed("login");
     }

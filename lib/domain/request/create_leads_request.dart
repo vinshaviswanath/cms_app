@@ -5,7 +5,6 @@ class CreateLeadRequest {
   final String remarks;
   final String place;
   final int productType;
-
   final int productname;
 
   CreateLeadRequest({

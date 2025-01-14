@@ -230,7 +230,9 @@ class _AttendanceListPageState extends State<AttendanceListPage> {
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodySmall!
-                                            .copyWith(color: Colors.black),
+                                            .copyWith(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.bold),
                                       ),
                                     ),
                                   ),

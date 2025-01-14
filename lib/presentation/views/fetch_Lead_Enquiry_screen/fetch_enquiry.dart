@@ -94,7 +94,9 @@ class _Enquiry1State extends State<Enquiry1> {
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall!
-                                    .copyWith(color: Colors.black),
+                                    .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold),
                               ),
                             ),
                           ),
@@ -102,7 +104,8 @@ class _Enquiry1State extends State<Enquiry1> {
                           onTap: () {
                             context.pushNamed('EnquiryDetail', extra: {
                               'leads': leads,
-                              'edit': widget.pageTitle
+                              'edit': widget.pageTitle,
+                              'id': leads.slno,
                             });
                           },
                           child: Row(

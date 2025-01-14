@@ -275,8 +275,6 @@ class _HomescreenState extends State<Homescreen> {
     Provider.of<ScoreProvider>(context, listen: false).teamscore();
     final showtask = Provider.of<LoginProvider>(context).showtask;
     final taskcount = Provider.of<LoginProvider>(context).taskcount;
-    print("showtask in homescreen......................... $showtask");
-    print("taskcount in homescreen...................... $taskcount");
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(children: [
@@ -561,10 +559,24 @@ class _HomescreenState extends State<Homescreen> {
           GestureDetector(
             onTap: () async {
               final token = widget.token;
-              final url =
-                  'http://manvish.mnets.in/MyTaskForApp.aspx?Token=$token';
-              if (await canLaunch(url)) {
-                await launch(url, forceWebView: true, enableJavaScript: true);
+              final url = Uri.parse(
+                  'http://manvish.mnets.in/MyTaskForApp.aspx?Token=$token');
+
+              if (await canLaunchUrl(url)) {
+                try {
+                  await launchUrl(
+                    url,
+                    mode: LaunchMode.inAppWebView, // Use in-app WebView
+                    webViewConfiguration: const WebViewConfiguration(
+                      enableJavaScript: true, // Enable JavaScript
+                    ),
+                  );
+                } catch (e) {
+                  print('Error launching URL: $e');
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Failed to open the URL.')),
+                  );
+                }
               } else {
                 print('Could not launch $url');
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -595,13 +607,15 @@ class _HomescreenState extends State<Homescreen> {
                     child: CircleAvatar(
                       backgroundColor: Colors.red,
                       child: Center(
-                          child: Text(
-                        taskcount.toString(),
-                        style: TextStyle(
+                        child: Text(
+                          taskcount.toString(),
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 12,
-                            fontWeight: FontWeight.w900),
-                      )),
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
                       radius: 10,
                     ),
                   ),

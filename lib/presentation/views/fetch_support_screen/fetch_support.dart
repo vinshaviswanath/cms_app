@@ -288,7 +288,9 @@ class _FetchsupportState extends State<Fetchsupport> {
                                                     .textTheme
                                                     .bodySmall!
                                                     .copyWith(
-                                                        color: Colors.black),
+                                                        color: Colors.black,
+                                                        fontWeight:
+                                                            FontWeight.bold),
                                               ),
                                             ),
                                           ),

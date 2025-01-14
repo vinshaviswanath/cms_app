@@ -197,6 +197,7 @@ class AppRouter {
                                   child: EnquiryDetailPage(
                                 Enquiry: lead['leads'],
                                 edit: lead['edit'],
+                                id: lead['id'],
                               ));
                             },
                           ),

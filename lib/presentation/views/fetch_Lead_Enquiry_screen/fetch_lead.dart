@@ -100,7 +100,9 @@ class _LeadState extends State<Lead> {
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall!
-                                    .copyWith(color: Colors.black),
+                                    .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold),
                               ),
                             ),
                           ),
@@ -112,7 +114,8 @@ class _LeadState extends State<Lead> {
                                   onTap: () {
                                     context.pushNamed('EnquiryDetail', extra: {
                                       'leads': leads,
-                                      'edit': widget.pageTitle
+                                      'edit': widget.pageTitle,
+                                      'id': leads.slno,
                                     });
                                   },
                                   child: Row(
