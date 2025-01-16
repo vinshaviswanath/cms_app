@@ -38,14 +38,18 @@ class AppliedLeaveProvider with ChangeNotifier {
   List<AppliedLeavesData> getMorningHalfCasual() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Casual Leave" && leave.morningHalf == "Yes")
+            leave.leavetype == "Casual Leave" &&
+            leave.morningHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
   List<AppliedLeavesData> getNoonHalfCasual() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Casual Leave" && leave.noonHalf == "Yes")
+            leave.leavetype == "Casual Leave" &&
+            leave.noonHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
@@ -54,21 +58,26 @@ class AppliedLeaveProvider with ChangeNotifier {
         .where((leave) =>
             leave.leavetype == "Casual Leave" &&
             leave.morningHalf == "No" &&
-            leave.noonHalf == "No")
+            leave.noonHalf == "No" &&
+            leave.status == "Approved")
         .toList();
   }
 
   List<AppliedLeavesData> getMorningHalfSick() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Sick Leave" && leave.morningHalf == "Yes")
+            leave.leavetype == "Sick Leave" &&
+            leave.morningHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
   List<AppliedLeavesData> getNoonHalfSick() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Sick Leave" && leave.noonHalf == "Yes")
+            leave.leavetype == "Sick Leave" &&
+            leave.noonHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
@@ -77,7 +86,8 @@ class AppliedLeaveProvider with ChangeNotifier {
         .where((leave) =>
             leave.leavetype == "Sick Leave" &&
             leave.morningHalf == "No" &&
-            leave.noonHalf == "No")
+            leave.noonHalf == "No" &&
+            leave.status == "Approved")
         .toList();
   }
 
@@ -86,35 +96,44 @@ class AppliedLeaveProvider with ChangeNotifier {
         .where((leave) =>
             leave.leavetype == "Privilege Leave" &&
             leave.morningHalf == "No" &&
-            leave.noonHalf == "No")
+            leave.noonHalf == "No" &&
+            leave.status == "Approved")
         .toList();
   }
 
   List<AppliedLeavesData> getMorningprivilege() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Privilege Leave" && leave.morningHalf == "Yes")
+            leave.leavetype == "Privilege Leave" &&
+            leave.morningHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
   List<AppliedLeavesData> getNoonHalfprivilege() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Privilege Leave" && leave.noonHalf == "Yes")
+            leave.leavetype == "Privilege Leave" &&
+            leave.noonHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
   List<AppliedLeavesData> getMorningHalfmedical() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Medical Leave" && leave.morningHalf == "Yes")
+            leave.leavetype == "Medical Leave" &&
+            leave.morningHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
   List<AppliedLeavesData> getNoonHalfmedical() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Medical Leave" && leave.noonHalf == "Yes")
+            leave.leavetype == "Medical Leave" &&
+            leave.noonHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
@@ -123,21 +142,26 @@ class AppliedLeaveProvider with ChangeNotifier {
         .where((leave) =>
             leave.leavetype == "Medical Leave" &&
             leave.morningHalf == "No" &&
-            leave.noonHalf == "No")
+            leave.noonHalf == "No" &&
+            leave.status == "Approved")
         .toList();
   }
 
   List<AppliedLeavesData> getMorningHalfMarriage() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Marriage Leave" && leave.morningHalf == "Yes")
+            leave.leavetype == "Marriage Leave" &&
+            leave.morningHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
   List<AppliedLeavesData> getNoonHalfMarriage() {
     return _appliedLeaves
         .where((leave) =>
-            leave.leavetype == "Marriage Leave" && leave.noonHalf == "Yes")
+            leave.leavetype == "Marriage Leave" &&
+            leave.noonHalf == "Yes" &&
+            leave.status == "Approved")
         .toList();
   }
 
@@ -146,7 +170,8 @@ class AppliedLeaveProvider with ChangeNotifier {
         .where((leave) =>
             leave.leavetype == "Marriage Leave" &&
             leave.morningHalf == "No" &&
-            leave.noonHalf == "No")
+            leave.noonHalf == "No" &&
+            leave.status == "Approved")
         .toList();
   }
 
