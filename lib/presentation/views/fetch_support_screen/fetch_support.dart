@@ -7,6 +7,7 @@ import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 class Fetchsupport extends StatefulWidget {
@@ -240,11 +241,59 @@ class _FetchsupportState extends State<Fetchsupport> {
                                 itemCount: filterData.length,
                                 itemBuilder: (context, index) {
                                   final support = filterData[index];
+                                  final currentMonth = DateFormat('MMM').format(
+                                    DateFormat('dd-MMM-yyyy')
+                                        .parse(support.createdOn!),
+                                  );
+                                  final currentYear = DateFormat('yyyy').format(
+                                    DateFormat('dd-MMM-yyyy')
+                                        .parse(support.createdOn!),
+                                  );
+
+                                  bool showMonthDivider = false;
+
+                                  // Show divider for the first item and when month/year changes
+                                  if (index == 0) {
+                                    showMonthDivider = true;
+                                  } else {
+                                    final previousMonth =
+                                        DateFormat('MMM').format(
+                                      DateFormat('dd-MMM-yyyy').parse(
+                                          filterData[index - 1].createdOn!),
+                                    );
+                                    final previousYear =
+                                        DateFormat('yyyy').format(
+                                      DateFormat('dd-MMM-yyyy').parse(
+                                          filterData[index - 1].createdOn!),
+                                    );
+
+                                    if (currentMonth != previousMonth ||
+                                        currentYear != previousYear) {
+                                      showMonthDivider = true;
+                                    }
+                                  }
 
                                   return Padding(
                                     padding: const EdgeInsets.only(left: 10),
                                     child: Column(
                                       children: [
+                                        // Month divider display
+                                        if (showMonthDivider)
+                                          Padding(
+                                            padding: const EdgeInsets.all(2),
+                                            child: Center(
+                                              child: Text(
+                                                '$currentMonth $currentYear',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall!
+                                                    .copyWith(
+                                                        color: Colors.black,
+                                                        fontWeight:
+                                                            FontWeight.bold),
+                                              ),
+                                            ),
+                                          ),
                                         GestureDetector(
                                           onTap: () {
                                             context.pushNamed('supportdetail',

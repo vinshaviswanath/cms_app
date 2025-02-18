@@ -11,14 +11,15 @@ class EditEnquiryPageDialog extends StatefulWidget {
   final String address;
   final String remarks;
   final String stage;
+  final int id;
 
-  EditEnquiryPageDialog({
-    required this.contactPerson,
-    required this.contactNo,
-    required this.address,
-    required this.remarks,
-    required this.stage,
-  });
+  EditEnquiryPageDialog(
+      {required this.contactPerson,
+      required this.contactNo,
+      required this.address,
+      required this.remarks,
+      required this.stage,
+      required this.id});
 
   @override
   State<EditEnquiryPageDialog> createState() => _EditEnquiryPageDialogState();
@@ -32,6 +33,7 @@ class _EditEnquiryPageDialogState extends State<EditEnquiryPageDialog> {
   @override
   void initState() {
     print("current stage is....${widget.stage}");
+    print("id stage is....${widget.id}");
     _contactPersonController =
         TextEditingController(text: widget.contactPerson);
     _contactNoController = TextEditingController(text: widget.contactNo);
@@ -174,7 +176,7 @@ class _EditEnquiryPageDialogState extends State<EditEnquiryPageDialog> {
 }
 
 void showEditEnquiryDialog(BuildContext context, String contactPerson,
-    String contactNo, String address, String remarks, String states) {
+    String contactNo, String address, String remarks, String states, int id) {
   showDialog(
     context: context,
     builder: (BuildContext context) {
@@ -184,6 +186,7 @@ void showEditEnquiryDialog(BuildContext context, String contactPerson,
         address: address,
         remarks: remarks,
         stage: states,
+        id: id,
       );
     },
   );

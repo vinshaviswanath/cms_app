@@ -12,7 +12,6 @@ class ApplyLeaveProvider extends ChangeNotifier {
       ApplyLeaveRequest applyLeaveRequest) async {
     try {
       final response = await repository.leaveapply(applyLeaveRequest);
-
       notifyListeners();
       return response;
     } catch (e) {}

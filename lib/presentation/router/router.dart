@@ -65,7 +65,9 @@ class AppRouter {
                     name: "home",
                     path: "/homepage",
                     builder: (context, state) {
+                      final token = state.uri.queryParameters['token'] ?? '';
                       return Homescreen(
+                        token: token,
                         key: state.pageKey,
                       );
                     },
@@ -195,6 +197,7 @@ class AppRouter {
                                   child: EnquiryDetailPage(
                                 Enquiry: lead['leads'],
                                 edit: lead['edit'],
+                                id: lead['id'],
                               ));
                             },
                           ),

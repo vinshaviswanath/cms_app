@@ -39,7 +39,8 @@ class AttendanceListProvider with ChangeNotifier {
 
   List<AttendanceListData> getPunchinMissed() {
     return _attendancelist
-        .where((leave) => leave.requestType == "Punching Missed")
+        .where((leave) =>
+            leave.requestType == "Punching Missed" && leave.date != null)
         .toList();
   }
 

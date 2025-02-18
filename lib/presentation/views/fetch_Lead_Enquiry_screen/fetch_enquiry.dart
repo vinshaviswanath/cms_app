@@ -2,6 +2,7 @@ import 'package:cms/presentation/logic/fetch_Enquiry_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/contants.dart';
@@ -58,15 +59,53 @@ class _Enquiry1State extends State<Enquiry1> {
                 itemCount: filterData.length,
                 itemBuilder: (context, index) {
                   final leads = filterData[index];
+                  final currentMonth = DateFormat('MMM').format(
+                      DateFormat('dd-MMM-yyyy').parse(leads.createdOn!));
+                  final currentYear = DateFormat('yyyy').format(
+                      DateFormat('dd-MMM-yyyy').parse(leads.createdOn!));
+
+                  bool showMonthDivider = false;
+
+                  if (index == 0) {
+                    showMonthDivider = true;
+                  } else {
+                    final previousMonth = DateFormat('MMM').format(
+                        DateFormat('dd-MMM-yyyy')
+                            .parse(filterData[index - 1].createdOn!));
+                    final previousYear = DateFormat('yyyy').format(
+                        DateFormat('dd-MMM-yyyy')
+                            .parse(filterData[index - 1].createdOn!));
+                    if (currentMonth != previousMonth ||
+                        currentYear != previousYear) {
+                      showMonthDivider = true;
+                    }
+                  }
+
                   return Padding(
                     padding: const EdgeInsets.only(left: 10),
                     child: Column(
                       children: [
+                        if (showMonthDivider)
+                          Padding(
+                            padding: const EdgeInsets.all(2),
+                            child: Center(
+                              child: Text(
+                                '$currentMonth $currentYear',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall!
+                                    .copyWith(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ),
                         GestureDetector(
                           onTap: () {
                             context.pushNamed('EnquiryDetail', extra: {
                               'leads': leads,
-                              'edit': widget.pageTitle
+                              'edit': widget.pageTitle,
+                              'id': leads.slno,
                             });
                           },
                           child: Row(

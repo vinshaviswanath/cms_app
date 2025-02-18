@@ -19,7 +19,7 @@ class HolidaysListDatasourceImpl implements HolidaysListDatasource {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId');
-
+    final currentYear = DateTime.now().year;
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
     final headers = {
       'Content-Type': 'application/json',
@@ -30,7 +30,7 @@ class HolidaysListDatasourceImpl implements HolidaysListDatasource {
         {"Key": "type", "Value": "CMSAppAPI"},
         {"Key": "Method", "Value": "ListOfHolidays"},
         {"Key": "UserID", "Value": userId},
-        {"Key": "Year", "Value": "2024"}
+        {"Key": "Year", "Value": "$currentYear"},
       ]
     });
 

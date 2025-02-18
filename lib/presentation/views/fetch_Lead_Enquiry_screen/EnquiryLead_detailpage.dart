@@ -7,8 +7,10 @@ import 'package:url_launcher/url_launcher.dart' as launcher;
 
 class EnquiryDetailPage extends StatefulWidget {
   final FetchEnquiryData Enquiry;
+  final int id;
   final String edit;
-  EnquiryDetailPage({required this.Enquiry, required this.edit});
+  EnquiryDetailPage(
+      {required this.Enquiry, required this.edit, required this.id});
 
   @override
   State<EnquiryDetailPage> createState() => _EnquiryDetailPageState();
@@ -373,7 +375,8 @@ class _EnquiryDetailPageState extends State<EnquiryDetailPage>
       //           widget.Enquiry.contactNo ?? '',
       //           widget.Enquiry.place ?? '',
       //           widget.Enquiry.remarks ?? '',
-      //           widget.edit);
+      //           widget.edit,
+      //           widget.id);
       //     },
       //     backgroundColor: Color(0XFFF2F52A2),
       //     foregroundColor: Colors.white,

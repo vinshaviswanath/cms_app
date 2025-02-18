@@ -5,19 +5,27 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginProvider extends ChangeNotifier {
+  String? token;
   final LoginRepository repository;
   String? _serverMsg;
   String? get serverMessage => _serverMsg;
   String? _username;
   String? get username => _username;
 
+  int? _showtask;
+  int? get showtask => _showtask;
+  int? _taskcount;
+  int? get taskcount => _taskcount;
+
   LoginProvider({required this.repository});
 
   Future<bool?> login(LoginRequest loginRequest) async {
     try {
       final response = await repository.login(loginRequest);
+
       if (response == null) {
         _serverMsg = "No response from the server.";
+
         notifyListeners();
         return null;
       }
@@ -73,6 +81,19 @@ class LoginProvider extends ChangeNotifier {
   Future<void> saveUsername() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     _username = prefs.getString('userName') ?? "";
+    notifyListeners();
+  }
+
+  Future<void> saveshowtask() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _showtask = prefs.getInt('showtask') ?? 0;
+
+    notifyListeners();
+  }
+
+  Future<void> saveTaskcount() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    _taskcount = prefs.getInt('taskcount') ?? 0;
     notifyListeners();
   }
 }

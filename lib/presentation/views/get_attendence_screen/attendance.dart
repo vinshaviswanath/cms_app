@@ -1,7 +1,4 @@
 import 'dart:core';
-
-import 'package:cms/data/models/applied_leaves_model.dart';
-import 'package:cms/data/models/attendance_list_model.dart';
 import 'package:cms/data/models/holidays_list_model.dart';
 import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
@@ -27,8 +24,6 @@ class AttendancePage extends StatefulWidget {
 class _AttendancePageState extends State<AttendancePage> {
   GetAttendanceDtos? _attendanceDtos;
   HolidaysDtos? _publicholidaysDtos;
-  AttendanceListDtos? _attendanceListDtos;
-  AppliedLeavesDtos? _appliedLeavesDtos;
   bool _isLoading = false;
   String? _error;
 
@@ -52,6 +47,7 @@ class _AttendancePageState extends State<AttendancePage> {
     _changeMonth(0);
     _leavescontainer();
     _initializeScrollListener();
+    _generateDaysOfMonth();
   }
 
   void _initializeScrollListener() {
@@ -2763,13 +2759,25 @@ class _AttendancePageState extends State<AttendancePage> {
 
                                             bool ispunchinMissed =
                                                 attendancelists
-                                                    .getPunchinMissed()
-                                                    .any((leave) {
-                                              DateTime leaveDate =
-                                                  DateFormat('dd-MMM-yyyy')
-                                                      .parse(leave.date!);
-                                              return leaveDate == currentDate;
-                                            });
+                                                        .getPunchinMissed()
+                                                        .isNotEmpty &&
+                                                    attendancelists
+                                                        .getPunchinMissed()
+                                                        .any((leave) {
+                                                      if (leave.date == null)
+                                                        return false;
+                                                      DateTime? leaveDate;
+                                                      try {
+                                                        leaveDate = DateFormat(
+                                                                'dd-MMM-yyyy')
+                                                            .parse(leave.date!);
+                                                      } catch (e) {
+                                                        return false;
+                                                      }
+
+                                                      return leaveDate ==
+                                                          currentDate;
+                                                    });
 
                                             bool iswfh = attendancelists
                                                 .getwfh()

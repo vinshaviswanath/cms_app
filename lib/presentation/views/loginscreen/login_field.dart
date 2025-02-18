@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../domain/request/login_request.dart';
 import '../../../utils/login_validations.dart';
@@ -10,7 +11,6 @@ import '../../logic/login_provider.dart';
 
 class LoginFields extends StatefulWidget {
   const LoginFields({super.key});
-
   @override
   State<LoginFields> createState() => _LoginFieldsState();
 }
@@ -20,7 +20,6 @@ class _LoginFieldsState extends State<LoginFields> {
   TextEditingController _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool visibility = false;
-
   void _showErrorDialog(String message, String imagepath) {
     showDialog(
       context: context,
@@ -161,7 +160,15 @@ class _LoginFieldsState extends State<LoginFields> {
                     _showErrorDialog("Error:Invalid Username or Password",
                         "assets/images/Daco_4438595.png");
                   } else {
-                    context.goNamed('home');
+                    // final tokenValue = loginprovider.token ?? '';
+                    SharedPreferences preferences =
+                        await SharedPreferences.getInstance();
+
+                    final tokenValue = preferences.getString('access_token');
+                    context.goNamed(
+                      'home',
+                      queryParameters: {'token': tokenValue},
+                    );
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(loginprovider.serverMessage ?? ""),
@@ -186,7 +193,7 @@ class _LoginFieldsState extends State<LoginFields> {
                 "Forgot Password",
                 style: GoogleFonts.raleway(
                     fontSize: 12, color: Color.fromARGB(255, 94, 105, 122)),
-              ))
+              )),
         ],
       ),
     );
