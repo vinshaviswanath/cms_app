@@ -107,6 +107,7 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
 
     _changeMonth(0);
     _leavescontainer();
+    _generateDaysOfMonth();
   }
 
   void _leavescontainer() {
@@ -201,6 +202,59 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
           DateTime(_selectedMonth.year, _selectedMonth.month + monthsToAdd, 1);
       _fetchAttendance();
     });
+  }
+
+  List<Map<String, String?>> _generateDaysOfMonth() {
+    final daysInMonth =
+        DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0).day;
+    final List<Map<String, String?>> daysOfMonth = [];
+    final publicHolidays = _publicholidaysDtos?.data ?? [];
+
+    for (int i = 1; i <= daysInMonth; i++) {
+      final date = DateTime(_selectedMonth.year, _selectedMonth.month, i);
+      final isSunday = date.weekday == DateTime.sunday;
+
+      final isHoliday = publicHolidays.any(
+        (holiday) => DateFormat('dd-MMM-yyyy').format(date) == holiday.date,
+      );
+
+      String? dayStatus;
+      if (isSunday) {
+        dayStatus = 'Sunday';
+      } else if (isHoliday) {
+        dayStatus = 'Holiday';
+      }
+
+      daysOfMonth.add({
+        'date': DateFormat('dd-MMM-yyyy').format(date),
+        'intime': null,
+        'outtime': null,
+        'isHoliday': dayStatus,
+      });
+    }
+
+    _mergeAttendanceData(daysOfMonth);
+    return daysOfMonth;
+  }
+
+  List<Map<String, String?>> _mergeAttendanceData(
+      List<Map<String, String?>> daysOfMonth) {
+    final attendanceprovider =
+        Provider.of<GetAttendanceProvider>(context, listen: false);
+
+    if (attendanceprovider.getAttendance != null &&
+        attendanceprovider.getAttendance!.data != null) {
+      for (var attendance in attendanceprovider.getAttendance!.data!) {
+        for (var day in daysOfMonth) {
+          if (day['date'] == attendance.date) {
+            day['intime'] = attendance.intime;
+            day['outtime'] = attendance.outtime;
+            break;
+          }
+        }
+      }
+    }
+    return daysOfMonth;
   }
 
   @override

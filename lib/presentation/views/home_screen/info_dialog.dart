@@ -141,7 +141,7 @@ class _InfoDialogState extends State<InfoDialog> {
                   width: 5,
                 ),
                 Text(
-                  'Change MPIN',
+                  'Set MPIN',
                   style: GoogleFonts.raleway(
                       fontSize: 14, color: Color(0XFFF707070)),
                 ),

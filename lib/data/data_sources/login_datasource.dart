@@ -23,6 +23,7 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
 
   Future<LoginDtos?> login(LoginRequest loginRequest) async {
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
+    //  final dbHelper = DatabaseHelper();
 
     try {
       final headers = {'Content-Type': 'application/json'};
@@ -53,6 +54,8 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
           await prefs.setString('userName', userName);
           await prefs.setInt('showtask', showtask);
           await prefs.setInt('taskcount', taskcount);
+          // await dbHelper.insertLoginData(
+          //     userId, acces_token, userName, tokenExpiry);
 
           return loginDtos;
         }
@@ -70,7 +73,13 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
 
   Future<LoginBioPinDtos?> loginWithBio() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
+    //   final dbHelper = DatabaseHelper();
+    // final loginData = await dbHelper.getLoginData();
 
+    // if (loginData == null) {
+    //   print("No saved login data found.");
+    //   return null;
+    // }
     final access_token = await prefs.getString('access_token');
     final userId = await prefs.getInt('userId');
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');

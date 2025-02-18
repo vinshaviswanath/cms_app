@@ -11,7 +11,6 @@ import '../../logic/login_provider.dart';
 
 class LoginFields extends StatefulWidget {
   const LoginFields({super.key});
-
   @override
   State<LoginFields> createState() => _LoginFieldsState();
 }
@@ -21,7 +20,6 @@ class _LoginFieldsState extends State<LoginFields> {
   TextEditingController _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool visibility = false;
-
   void _showErrorDialog(String message, String imagepath) {
     showDialog(
       context: context,
@@ -195,7 +193,7 @@ class _LoginFieldsState extends State<LoginFields> {
                 "Forgot Password",
                 style: GoogleFonts.raleway(
                     fontSize: 12, color: Color.fromARGB(255, 94, 105, 122)),
-              ))
+              )),
         ],
       ),
     );
