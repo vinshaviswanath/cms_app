@@ -237,7 +237,15 @@ class GetAttendanceProvider with ChangeNotifier {
 
       if (checkInTimeString != null && checkInTimeString.isNotEmpty) {
         final format = DateFormat("h:mma");
-        _todayCheckInTime = format.parse(checkInTimeString);
+        final parsedTime = format.parse(checkInTimeString); // Only time
+
+        _todayCheckInTime = DateTime(
+          today.year,
+          today.month,
+          today.day,
+          parsedTime.hour,
+          parsedTime.minute,
+        );
 
         print("Parsed check-in time: $_todayCheckInTime");
       } else {

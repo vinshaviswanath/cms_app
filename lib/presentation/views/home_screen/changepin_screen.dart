@@ -300,14 +300,14 @@ class _ChangePinPageState extends State<ChangePinPage> {
                             ),
                           ),
                         ),
-                        SizedBox(height: 30),
-                        Text(
-                          "Please ensure your MPIN to be as per below policies",
-                          style: GoogleFonts.raleway(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xfff3D3E8A)),
-                        ),
+                        // SizedBox(height: 30),
+                        // Text(
+                        //   "Please ensure your MPIN to be as per below policies",
+                        //   style: GoogleFonts.raleway(
+                        //       fontSize: 12,
+                        //       fontWeight: FontWeight.w600,
+                        //       color: Color(0xfff3D3E8A)),
+                        // ),
                       ])),
             ],
           ),
