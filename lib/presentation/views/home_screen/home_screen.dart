@@ -273,11 +273,20 @@ class _HomescreenState extends State<Homescreen> {
     }
   }
 
+  String _formatCheckInTime(DateTime checkInTime) {
+    String formattedDate =
+        DateFormat('hh:mm a, d- EEEE').format(checkInTime).toLowerCase();
+    return formattedDate.replaceFirst(
+        formattedDate[formattedDate.indexOf('-') + 2],
+        formattedDate[formattedDate.indexOf('-') + 2].toUpperCase());
+  }
+
   Widget build(BuildContext context) {
     Provider.of<ScoreProvider>(context, listen: false).myscore();
     Provider.of<ScoreProvider>(context, listen: false).teamscore();
     final showtask = Provider.of<LoginProvider>(context).showtask;
     final taskcount = Provider.of<LoginProvider>(context).taskcount;
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(children: [
@@ -336,6 +345,9 @@ class _HomescreenState extends State<Homescreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    SizedBox(
+                      height: 15,
+                    ),
                     Row(
                       children: [
                         Text(
@@ -346,8 +358,8 @@ class _HomescreenState extends State<Homescreen> {
                           ),
                         ),
                         Spacer(),
-                        IconButton(
-                          onPressed: () {
+                        GestureDetector(
+                          onTap: () {
                             showModal(
                               context: context,
                               builder: (context) => FluidDialog(
@@ -365,19 +377,13 @@ class _HomescreenState extends State<Homescreen> {
                               ),
                             );
                           },
-                          icon: Icon(
-                            Icons.person_outline_rounded,
-                            size: Theme.of(context)
-                                .iconTheme
-                                .copyWith(size: 20)
-                                .size,
-                            color: Theme.of(context)
-                                .iconTheme
-                                .copyWith(color: Colors.white)
-                                .color,
-                          ),
+                          child: Image.asset("assets/images/Person Icon.png",
+                              height: 22, width: 22),
                         ),
                       ],
+                    ),
+                    SizedBox(
+                      height: 10,
                     ),
                     Consumer<LoginProvider>(
                       builder: (context, provider, child) {
@@ -397,6 +403,8 @@ class _HomescreenState extends State<Homescreen> {
                     Consumer<GetAttendanceProvider>(
                       builder: (context, provider, child) {
                         final checkInTime = provider.todayCheckInTime;
+                        print("Check-in Time....: $checkInTime");
+
                         return Row(
                           children: [
                             Text(
@@ -413,10 +421,8 @@ class _HomescreenState extends State<Homescreen> {
                               children: [
                                 checkInTime != null
                                     ? Text(
-                                        DateFormat('h:mm a')
-                                            .format(checkInTime),
-                                        style: TextStyle(
-                                          fontFamily: 'courier',
+                                        _formatCheckInTime(checkInTime),
+                                        style: GoogleFonts.raleway(
                                           fontSize: 13,
                                           color: Colors.white,
                                         ),

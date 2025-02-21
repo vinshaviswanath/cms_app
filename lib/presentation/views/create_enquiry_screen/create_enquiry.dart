@@ -384,14 +384,16 @@ class _CreateEnquiryState extends State<CreateEnquiry> {
                           height: 37,
                           width: 37,
                           decoration: BoxDecoration(
-                              border: Border.all(color: Color(0xFFF98A6BE)),
+                              border: Border.all(
+                                color: Color(0xFFF00AFEF),
+                              ),
                               borderRadius: BorderRadius.circular(8)),
                           child: Center(
                             child: GestureDetector(
                               onTap: _pickFile,
                               child: Icon(
                                 Icons.attach_file,
-                                color: Color(0xFFF98A6BE),
+                                color: Color(0xFFF00AFEF),
                               ),
                             ),
                           ),

@@ -713,23 +713,6 @@ class _CheckInPageState extends State<CheckInPage> {
                             ),
                           ),
                         ),
-                        // SizedBox(
-                        //   width: 8,
-                        // ),
-                        // GestureDetector(
-                        //   onTap: () {
-                        //     _launchLocationInMaps(widget.onsite.place ?? "");
-                        //   },
-                        //   child: CircleAvatar(
-                        //     radius: 13,
-                        //     backgroundColor: Color(0XFFF2F52A2),
-                        //     child: Icon(
-                        //       Icons.location_on_outlined,
-                        //       color: Colors.white,
-                        //       size: 13,
-                        //     ),
-                        //   ),
-                        // )
                       ],
                     ),
                     SizedBox(
@@ -904,10 +887,10 @@ class _CheckInPageState extends State<CheckInPage> {
                                 Align(
                                   widthFactor: 0.5,
                                   child: CircleAvatar(
-                                    radius: 10,
-                                    backgroundColor: Colors.white,
+                                    radius: 12,
+                                    backgroundColor: Color(0xfff2F52A2),
                                     child: CircleAvatar(
-                                      radius: 50,
+                                      radius: 11.5,
                                       backgroundImage: NetworkImage(
                                           "http://manvish.mnets.in/GetImage.aspx?EmpID=${employees[i].empID}"),
                                     ),
@@ -915,7 +898,20 @@ class _CheckInPageState extends State<CheckInPage> {
                                 )
                             ],
                           ),
-                        )
+                        ),
+                        SizedBox(
+                          width: 5,
+                        ),
+                        GestureDetector(
+                          onTap: () {
+                            _showEmployeeDialog(context, employees);
+                          },
+                          child: Icon(
+                            Icons.arrow_drop_down,
+                            size: 20,
+                            color: Color(0xfff919191),
+                          ),
+                        ),
                       ],
                     ),
                     SizedBox(
@@ -1277,5 +1273,39 @@ class _CheckInPageState extends State<CheckInPage> {
       double mb = kb / 1024;
       return '${mb.toStringAsFixed(2)} MB';
     }
+  }
+
+  void _showEmployeeDialog(BuildContext context, List<Employee> employees) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          child: Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: employees.isNotEmpty
+                  ? employees.map((employee) {
+                      return ListTile(
+                        leading: CircleAvatar(
+                          radius: 14,
+                          backgroundImage: NetworkImage(
+                              "http://manvish.mnets.in/GetImage.aspx?EmpID=${employee.empID}"),
+                        ),
+                        title: Text(
+                          employee.empName,
+                          style: GoogleFonts.raleway(
+                              fontSize: 14, color: Color(0xfff707070)),
+                        ),
+                      );
+                    }).toList()
+                  : [Text("No Co-Visitors Available")],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
