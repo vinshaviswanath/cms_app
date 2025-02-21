@@ -902,16 +902,18 @@ class _CheckInPageState extends State<CheckInPage> {
                         SizedBox(
                           width: 5,
                         ),
-                        GestureDetector(
-                          onTap: () {
-                            _showEmployeeDialog(context, employees);
-                          },
-                          child: Icon(
-                            Icons.arrow_drop_down,
-                            size: 20,
-                            color: Color(0xfff919191),
+                        if (widget.onsite.status == "Complete") ...[
+                          GestureDetector(
+                            onTap: () {
+                              _showEmployeeDialog(context, employees);
+                            },
+                            child: Icon(
+                              Icons.arrow_drop_down,
+                              size: 20,
+                              color: Color(0xfff919191),
+                            ),
                           ),
-                        ),
+                        ]
                       ],
                     ),
                     SizedBox(
