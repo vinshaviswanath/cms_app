@@ -1,4 +1,5 @@
 import 'package:cms/core/injection_container.dart';
+import 'package:cms/firebase_options.dart';
 import 'package:cms/l10n/generated/app_localizations.dart';
 import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/logic/apply_leave_provider.dart';
@@ -25,6 +26,7 @@ import 'package:cms/presentation/logic/score_provider.dart';
 import 'package:cms/presentation/logic/supportproduct_provider.dart';
 import 'package:cms/presentation/logic/tokenrefresh_provider.dart';
 import 'package:cms/presentation/router/router.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -33,9 +35,12 @@ import 'package:provider/provider.dart';
 import 'core/injection_container.dart' as injection;
 import 'presentation/logic/fetch_support_provider.dart';
 
-void main() {
+void main() async {
   injection.prepareSL();
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
