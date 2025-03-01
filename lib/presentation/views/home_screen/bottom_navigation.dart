@@ -28,11 +28,6 @@ class CustomBottomBar extends StatefulWidget {
 class _CustomBottomBarState extends State<CustomBottomBar> {
   int _selectedIndex = 0;
 
-  // void _goTobranch(int index) {
-  //   widget.navigationShell.goBranch(index,
-  //       initialLocation: index == widget.navigationShell.currentIndex);
-  // }
-
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -200,8 +195,8 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
     setState(() {
       _selectedMonth =
           DateTime(_selectedMonth.year, _selectedMonth.month + monthsToAdd, 1);
-      _fetchAttendance();
     });
+    _fetchAttendance();
   }
 
   List<Map<String, String?>> _generateDaysOfMonth() {

@@ -59,9 +59,9 @@ class GetAttendanceData {
   });
   factory GetAttendanceData.fromJson(Map<String, dynamic> json) =>
       GetAttendanceData(
-          id: json["ID"],
-          empId: json["EmpID"],
-          date: json["Date"],
+          id: json["ID"] ?? 0,
+          empId: json["EmpID"] ?? 0,
+          date: json["Date"] ?? "",
           intime: json["Intime"],
           outtime: json["Outtime"],
           attType:
