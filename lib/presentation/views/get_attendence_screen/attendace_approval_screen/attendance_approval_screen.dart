@@ -383,7 +383,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                                                 BorderRadius.circular(15),
                                           ),
                                         ),
-                                        dialogTheme: DialogTheme(
+                                        dialogTheme: DialogThemeData(
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadius.circular(20),
@@ -471,7 +471,7 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
                                                 BorderRadius.circular(15),
                                           ),
                                         ),
-                                        dialogTheme: DialogTheme(
+                                        dialogTheme: DialogThemeData(
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadius.circular(20),

@@ -40,8 +40,8 @@ class FetchEnquiryDatasourceimpl implements FetchEnquiryDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("Enquiry response........${jsonResponse}");
-        print("Enquiry req............${body}");
+        // print("Enquiry response........${jsonResponse}");
+        //  print("Enquiry req............${body}");
 
         final FetchEnquiryDtos fetchEnquiryDtos =
             FetchEnquiryDtos.fromJson(jsonResponse['d']);

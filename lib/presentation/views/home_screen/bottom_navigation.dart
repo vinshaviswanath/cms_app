@@ -19,14 +19,56 @@ import '../../logic/holidayslist_provider.dart';
 import '../../logic/login_provider.dart';
 
 class CustomBottomBar extends StatefulWidget {
-  const CustomBottomBar({super.key, required this.navigationShell});
-  final StatefulNavigationShell navigationShell;
+  final Widget child;
+  const CustomBottomBar({super.key, required this.child});
   @override
   _CustomBottomBarState createState() => _CustomBottomBarState();
 }
 
 class _CustomBottomBarState extends State<CustomBottomBar> {
   int _selectedIndex = 0;
+
+  final List<String> _routes = [
+    '/homepage',
+    '/fetchleadenq',
+    '/fetchsupport',
+    '/fetchonsite',
+    '/attendance',
+  ];
+
+  Future<bool> _onWillPop() async {
+    final currentLocation =
+        GoRouter.of(context).routerDelegate.currentConfiguration.uri.toString();
+
+    if (_routes.contains(currentLocation) && currentLocation != '/homepage') {
+      context.go('/homepage');
+      setState(() => _selectedIndex = 0);
+      return false;
+    }
+
+    if (currentLocation == '/homepage') {
+      return await showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Exit App'),
+              content: const Text('Do you want to exit the app?'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('No'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('Yes'),
+                ),
+              ],
+            ),
+          ) ??
+          false;
+    }
+
+    return true;
+  }
 
   void _onItemTapped(int index) {
     setState(() {
@@ -254,33 +296,36 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: widget.navigationShell,
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Lead/Enq',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.headset_mic_rounded),
-            label: 'Support',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.edit_note_sharp),
-            label: 'Onsite',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calendar_month_sharp),
-            label: 'Attendance',
-          ),
-        ],
+    return WillPopScope(
+      onWillPop: _onWillPop,
+      child: Scaffold(
+        body: widget.child,
+        bottomNavigationBar: BottomNavigationBar(
+          currentIndex: _selectedIndex,
+          onTap: _onItemTapped,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person),
+              label: 'Lead/Enq',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.headset_mic_rounded),
+              label: 'Support',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.edit_note_sharp),
+              label: 'Onsite',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.calendar_month_sharp),
+              label: 'Attendance',
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -33,7 +33,7 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
       final response = await client.post(url, headers: headers, body: body);
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("login response.................${jsonResponse}");
+        //  print("login response.................${jsonResponse}");
 
         LoginDtos loginDtos = LoginDtos.fromJson(jsonResponse['d']);
         if (loginDtos.data != null &&
@@ -45,8 +45,8 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
           String userName = loginDtos.data![0].username ?? "!";
           int showtask = loginDtos.data![0].showTask ?? 0;
           int taskcount = loginDtos.data![0].taskCount ?? 0;
-          print("showtask in datasource......................... $showtask");
-          print("taskcount in datasource...................... $taskcount");
+          //  print("showtask in datasource......................... $showtask");
+          //  print("taskcount in datasource...................... $taskcount");
           SharedPreferences prefs = await SharedPreferences.getInstance();
           await prefs.setString('access_token', acces_token);
           await prefs.setInt('userId', userId);
@@ -60,7 +60,7 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
           return loginDtos;
         }
       } else {
-        print("req failed with satuscode :${response.statusCode}");
+        // print("req failed with satuscode :${response.statusCode}");
       }
     } on SocketException catch (_) {
       throw NoInternetException();
@@ -83,8 +83,8 @@ class Logindatasourceimpl with NetworkAccessMixin implements Logindatasource {
     final access_token = await prefs.getString('access_token');
     final userId = await prefs.getInt('userId');
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
-    print("Access Token: $access_token");
-    print("User ID: $userId");
+    // print("Access Token: $access_token");
+    //  print("User ID: $userId");
 
     final headers = {
       'Content-Type': 'application/json',

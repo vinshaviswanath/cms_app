@@ -22,7 +22,7 @@ class OnsiteDatasourceImpl implements OnsiteDatasource {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('access_token');
     final userId = prefs.getInt('userId') ?? 0;
-    print("userid........${userId}");
+    // print("userid........${userId}");
 
     final url = Uri.parse('${Urls.baseUrl}/ReceiveRequest');
 
@@ -35,14 +35,14 @@ class OnsiteDatasourceImpl implements OnsiteDatasource {
 
     try {
       final response = await http.post(url, headers: headers, body: body);
-      print("checkin response status code: ${response.statusCode}");
+      // print("checkin response status code: ${response.statusCode}");
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
-        print("checkin response data: ${responseData}");
+        //  print("checkin response data: ${responseData}");
 
         CheckinDtos checkinDtos = CheckinDtos.fromJson(responseData['d']);
-        print('checkin  jsonresponse:${responseData}');
+        //   print('checkin  jsonresponse:${responseData}');
 
         return checkinDtos;
       } else {

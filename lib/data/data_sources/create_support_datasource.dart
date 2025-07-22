@@ -32,7 +32,7 @@ class CreateSupportDatasourceImpl implements CreateSupportDatasource {
 
       final body = jsonEncode(createSupportRequest.toJson(userId));
 
-      print('support request body:$body');
+      //  print('support request body:$body');
       try {
         final response = await client.post(url, headers: headers, body: body);
         print('create support response :${response.statusCode}');
@@ -42,7 +42,7 @@ class CreateSupportDatasourceImpl implements CreateSupportDatasource {
           final jsonResponse = json.decode(response.body);
           CreateSupportDtos createSupportDtos =
               CreateSupportDtos.fromJson(jsonResponse['d']);
-          print('jsonresponse:${jsonResponse}');
+          //   print('jsonresponse:${jsonResponse}');
           return createSupportDtos;
         } else {}
       } catch (e) {

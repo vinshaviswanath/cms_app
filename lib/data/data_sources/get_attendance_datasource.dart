@@ -34,18 +34,18 @@ class GetAttendanceDatasourceImpl implements GetAttendanceDatasource {
         {"Key": "ToDate", "Value": toDate},
       ]
     });
-    print("get att.......................${body}");
+    // print("get att.......................${body}");
     try {
       final response = await client.post(url, headers: headers, body: body);
- print("from.........$fromDate");
-      print("todate......$toDate");
- print("get att............................$body");
-  if (response.statusCode == 200) {
+      //print("from.........$fromDate");
+      //   print("todate......$toDate");
+      //print("get att............................$body");
+      if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("atte response.${jsonResponse}");
+        //  print("atte response.${jsonResponse}");
         final GetAttendanceDtos getAttendanceDtos =
             GetAttendanceDtos.fromJson(jsonResponse['d']);
-        print(".......<<<<<<<<<<<<<<<<<<${getAttendanceDtos}");
+        //   print(".......<<<<<<<<<<<<<<<<<<${getAttendanceDtos}");
         return getAttendanceDtos;
       } else {
         return null;

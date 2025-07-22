@@ -37,8 +37,8 @@ class TeamScoreDatasourceImpl implements TeamScoreDatasource {
       final response = await client.post(url, headers: headers, body: body);
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("teamscore................${jsonResponse}");
-        print("teamcore body${body}");
+        //  print("teamscore................${jsonResponse}");
+        // print("teamcore body${body}");
         final TeamScoreDtos teamscoreDtos =
             TeamScoreDtos.fromJson(jsonResponse['d']);
 

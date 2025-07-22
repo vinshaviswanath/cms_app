@@ -22,6 +22,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:upgrader/upgrader.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
@@ -287,259 +288,223 @@ class _HomescreenState extends State<Homescreen> {
     final showtask = Provider.of<LoginProvider>(context).showtask;
     final taskcount = Provider.of<LoginProvider>(context).taskcount;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Column(children: [
-        Stack(
-          children: [
-            Container(
-              height: 280,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Color.fromARGB(255, 29, 30, 91),
-                      Color.fromARGB(255, 134, 134, 181),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius:
-                      BorderRadius.only(bottomLeft: Radius.circular(100))),
-            ),
-            Positioned(
-              top: -180,
-              bottom: 200,
-              left: 60,
-              child: ClipRect(
-                clipBehavior: Clip.antiAlias,
-                child: Align(
-                  alignment: Alignment.topRight,
-                  heightFactor: 0.5,
-                  child: CircleAvatar(
-                    radius: 180,
-                    backgroundColor: Color.fromARGB(255, 72, 72, 124),
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: -220,
-              bottom: 80,
-              left: 250,
-              child: ClipRect(
-                clipBehavior: Clip.antiAlias,
-                child: Align(
-                  alignment: Alignment.topRight,
-                  heightFactor: 0.5,
-                  child: CircleAvatar(
-                    radius: 240,
-                    backgroundColor: Color.fromARGB(255, 88, 88, 140),
-                  ),
-                ),
-              ),
-            ),
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 40, left: 15, right: 15),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      height: 15,
+    return UpgradeAlert(
+      upgrader: Upgrader(debugDisplayAlways: true, debugLogging: true),
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Column(children: [
+          Stack(
+            children: [
+              Container(
+                height: 280,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color.fromARGB(255, 29, 30, 91),
+                        Color.fromARGB(255, 134, 134, 181),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                    Row(
-                      children: [
-                        Text(
-                          'Hello! ${getGreeting()}',
-                          style: GoogleFonts.raleway(
-                            fontSize: 16,
-                            color: Colors.white,
+                    borderRadius:
+                        BorderRadius.only(bottomLeft: Radius.circular(100))),
+              ),
+              Positioned(
+                top: -180,
+                bottom: 200,
+                left: 60,
+                child: ClipRect(
+                  clipBehavior: Clip.antiAlias,
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    heightFactor: 0.5,
+                    child: CircleAvatar(
+                      radius: 180,
+                      backgroundColor: Color.fromARGB(255, 72, 72, 124),
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: -220,
+                bottom: 80,
+                left: 250,
+                child: ClipRect(
+                  clipBehavior: Clip.antiAlias,
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    heightFactor: 0.5,
+                    child: CircleAvatar(
+                      radius: 240,
+                      backgroundColor: Color.fromARGB(255, 88, 88, 140),
+                    ),
+                  ),
+                ),
+              ),
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 40, left: 15, right: 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        height: 15,
+                      ),
+                      Row(
+                        children: [
+                          Text(
+                            'Hello! ${getGreeting()}',
+                            style: GoogleFonts.raleway(
+                              fontSize: 16,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                        Spacer(),
-                        GestureDetector(
-                          onTap: () {
-                            showModal(
-                              context: context,
-                              builder: (context) => FluidDialog(
-                                defaultDecoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(8.0),
+                          Spacer(),
+                          GestureDetector(
+                            onTap: () {
+                              showModal(
+                                context: context,
+                                builder: (context) => FluidDialog(
+                                  defaultDecoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(8.0),
+                                  ),
+                                  rootPage: FluidDialogPage(
+                                    alignment: Alignment.topRight,
+                                    builder: (context) => SizedBox(
+                                        height: 80,
+                                        width: 160,
+                                        child: InfoDialog()),
+                                  ),
                                 ),
-                                rootPage: FluidDialogPage(
-                                  alignment: Alignment.topRight,
-                                  builder: (context) => SizedBox(
-                                      height: 80,
-                                      width: 160,
-                                      child: InfoDialog()),
-                                ),
+                              );
+                            },
+                            child: Image.asset("assets/images/Person Icon.png",
+                                height: 22, width: 22),
+                          ),
+                        ],
+                      ),
+                      SizedBox(
+                        height: 10,
+                      ),
+                      Consumer<LoginProvider>(
+                        builder: (context, provider, child) {
+                          if (provider.username != null) {
+                            return Text(
+                              provider.username ?? "",
+                              style: GoogleFonts.raleway(
+                                fontSize: 25,
+                                color: Color(0xFFF53D1FF),
+                                fontWeight: FontWeight.bold,
                               ),
                             );
-                          },
-                          child: Image.asset("assets/images/Person Icon.png",
-                              height: 22, width: 22),
-                        ),
-                      ],
-                    ),
-                    SizedBox(
-                      height: 10,
-                    ),
-                    Consumer<LoginProvider>(
-                      builder: (context, provider, child) {
-                        if (provider.username != null) {
-                          return Text(
-                            provider.username ?? "",
-                            style: GoogleFonts.raleway(
-                              fontSize: 25,
-                              color: Color(0xFFF53D1FF),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          );
-                        }
-                        return Text("!");
-                      },
-                    ),
-                    Consumer<GetAttendanceProvider>(
-                      builder: (context, provider, child) {
-                        final checkInTime = provider.todayCheckInTime;
-                        print("Check-in Time....: $checkInTime");
+                          }
+                          return Text("!");
+                        },
+                      ),
+                      Consumer<GetAttendanceProvider>(
+                        builder: (context, provider, child) {
+                          final checkInTime = provider.todayCheckInTime;
+                          final isLoading = provider
+                              .isLoading; // You need this flag in your provider
 
-                        return Row(
-                          children: [
-                            Text(
-                              'Check-in :',
-                              style: GoogleFonts.raleway(
-                                fontSize: 12,
-                                color: Colors.white,
-                              ),
-                            ),
-                            SizedBox(
-                              width: 5,
-                            ),
-                            Row(
-                              children: [
-                                checkInTime != null
-                                    ? Text(
-                                        _formatCheckInTime(checkInTime),
-                                        style: GoogleFonts.raleway(
-                                          fontSize: 13,
-                                          color: Colors.white,
-                                        ),
-                                      )
-                                    : Icon(
-                                        Icons.error,
-                                        color: Colors.red,
-                                      ),
-                              ],
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 160, left: 15, right: 15),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    LeadEnqwidget(),
-                    SizedBox(width: 10),
-                    Supportwidget(),
-                    SizedBox(width: 10),
-                    Onsitewidget(),
-                    SizedBox(
-                      width: 10,
-                    ),
-                    Attendancewidget(),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 5,
-                ),
-                Consumer<FetchaAllOnsiteProvider>(
-                    builder: (context, allonsiteprovider, child) {
-                  final allonsitedata = allonsiteprovider.allonsites;
-
-                  if (allonsitedata != null && allonsitedata.data!.isNotEmpty) {
-                    return CarouselActiveWidget();
-                  }
-                  return SizedBox();
-                }),
-                Consumer<FetchPendingOnsiteProvider>(
-                    builder: (context, pendingonsiteprovider, child) {
-                  final pendingonsitedata = pendingonsiteprovider.onsites?.data;
-                  if (pendingonsitedata != null &&
-                      pendingonsitedata.isNotEmpty) {
-                    final data = pendingonsitedata[0];
-
-                    if (data != null && data.status == "Pending") {
-                      return Column(children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            Text(
-                              "Upcoming Onsite Visits",
-                              style: GoogleFonts.raleway(
-                                  fontSize: 18,
-                                  color: Color(0xFFF3D3E8A),
-                                  fontWeight: FontWeight.bold),
-                            ),
-                            TextButton(
-                              onPressed: () {
-                                context.pushNamed('fetchonsite');
-                              },
-                              child: Text(
-                                "See All",
-                                style: GoogleFonts.raleway(
-                                    color: Color(0XFFF2F52A2),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12),
-                              ),
-                            ),
-                          ],
-                        ),
-                        CarouselPendingWidget()
-                      ]);
-                    }
-                  }
-                  return SizedBox();
-                }),
-                Consumer<ScoreProvider>(
-                    builder: (context, myscoreprovider, child) {
-                  final myscoredata = myscoreprovider.myscores?.data;
-                  if (myscoredata != null && myscoredata.isNotEmpty) {
-                    final data = myscoredata[0];
-                    return Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(left: 15, right: 5),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          return Row(
                             children: [
                               Text(
-                                "My Score Card",
+                                'Check-in :',
                                 style: GoogleFonts.raleway(
-                                    fontSize: 16,
+                                  fontSize: 12,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(width: 5),
+                              if (isLoading)
+                                SizedBox(
+                                    width: 14, height: 14, child: SizedBox())
+                              else if (checkInTime != null)
+                                Text(
+                                  _formatCheckInTime(checkInTime),
+                                  style: GoogleFonts.raleway(
+                                    fontSize: 13,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              else
+                                Icon(
+                                  Icons.error,
+                                  color: Colors.red,
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 160, left: 15, right: 15),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      LeadEnqwidget(),
+                      SizedBox(width: 10),
+                      Supportwidget(),
+                      SizedBox(width: 10),
+                      Onsitewidget(),
+                      SizedBox(
+                        width: 10,
+                      ),
+                      Attendancewidget(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: 5,
+                  ),
+                  Consumer<FetchaAllOnsiteProvider>(
+                      builder: (context, allonsiteprovider, child) {
+                    final allonsitedata = allonsiteprovider.allonsites;
+
+                    if (allonsitedata != null &&
+                        allonsitedata.data!.isNotEmpty) {
+                      return CarouselActiveWidget();
+                    }
+                    return SizedBox();
+                  }),
+                  Consumer<FetchPendingOnsiteProvider>(
+                      builder: (context, pendingonsiteprovider, child) {
+                    final pendingonsitedata =
+                        pendingonsiteprovider.onsites?.data;
+                    if (pendingonsitedata != null &&
+                        pendingonsitedata.isNotEmpty) {
+                      final data = pendingonsitedata[0];
+
+                      if (data != null && data.status == "Pending") {
+                        return Column(children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              Text(
+                                "Upcoming Onsite Visits",
+                                style: GoogleFonts.raleway(
+                                    fontSize: 18,
                                     color: Color(0xFFF3D3E8A),
                                     fontWeight: FontWeight.bold),
                               ),
                               TextButton(
                                 onPressed: () {
-                                  context.pushNamed('myscoredetail');
+                                  context.pushNamed('fetchonsite');
                                 },
                                 child: Text(
                                   "See All",
@@ -551,88 +516,128 @@ class _HomescreenState extends State<Homescreen> {
                               ),
                             ],
                           ),
-                        ),
-                        MyscoreWidget(),
-                      ],
-                    );
-                  } else {
+                          CarouselPendingWidget()
+                        ]);
+                      }
+                    }
                     return SizedBox();
-                  }
-                }),
-                ProductGalleryWidget(),
-              ],
+                  }),
+                  Consumer<ScoreProvider>(
+                      builder: (context, myscoreprovider, child) {
+                    final myscoredata = myscoreprovider.myscores?.data;
+                    if (myscoredata != null && myscoredata.isNotEmpty) {
+                      final data = myscoredata[0];
+                      return Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(left: 15, right: 5),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  "My Score Card",
+                                  style: GoogleFonts.raleway(
+                                      fontSize: 16,
+                                      color: Color(0xFFF3D3E8A),
+                                      fontWeight: FontWeight.bold),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    context.pushNamed('myscoredetail');
+                                  },
+                                  child: Text(
+                                    "See All",
+                                    style: GoogleFonts.raleway(
+                                        color: Color(0XFFF2F52A2),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          MyscoreWidget(),
+                        ],
+                      );
+                    } else {
+                      return SizedBox();
+                    }
+                  }),
+                  ProductGalleryWidget(),
+                ],
+              ),
             ),
           ),
-        ),
-        if (showtask == 1)
-          GestureDetector(
-            onTap: () async {
-              final token = widget.token;
-              final url = Uri.parse(
-                  'http://manvish.mnets.in/MyTaskForApp.aspx?Token=$token');
+          if (showtask == 1)
+            GestureDetector(
+              onTap: () async {
+                final token = widget.token;
+                final url = Uri.parse(
+                    'http://manvish.mnets.in/MyTaskForApp.aspx?Token=$token');
 
-              if (await canLaunchUrl(url)) {
-                try {
-                  await launchUrl(
-                    url,
-                    mode: LaunchMode.inAppWebView, // Use in-app WebView
-                    webViewConfiguration: const WebViewConfiguration(
-                      enableJavaScript: true, // Enable JavaScript
-                    ),
-                  );
-                } catch (e) {
-                  print('Error launching URL: $e');
+                if (await canLaunchUrl(url)) {
+                  try {
+                    await launchUrl(
+                      url,
+                      mode: LaunchMode.inAppWebView, // Use in-app WebView
+                      webViewConfiguration: const WebViewConfiguration(
+                        enableJavaScript: true, // Enable JavaScript
+                      ),
+                    );
+                  } catch (e) {
+                    print('Error launching URL: $e');
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Failed to open the URL.')),
+                    );
+                  }
+                } else {
+                  print('Could not launch $url');
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text('Failed to open the URL.')),
                   );
                 }
-              } else {
-                print('Could not launch $url');
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Failed to open the URL.')),
-                );
-              }
-            },
-            child: Container(
-              height: 35,
-              width: 120,
-              decoration: BoxDecoration(
-                color: Color(0XFFF2F52A2),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Center(
-                    child: Text(
-                      "My Tasks",
-                      style:
-                          GoogleFonts.roboto(fontSize: 15, color: Colors.white),
+              },
+              child: Container(
+                height: 35,
+                width: 120,
+                decoration: BoxDecoration(
+                  color: Color(0XFFF2F52A2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Center(
+                      child: Text(
+                        "My Tasks",
+                        style: GoogleFonts.roboto(
+                            fontSize: 15, color: Colors.white),
+                      ),
                     ),
-                  ),
-                  Positioned(
-                    top: -10,
-                    right: -10,
-                    child: CircleAvatar(
-                      backgroundColor: Colors.red,
-                      child: Center(
-                        child: Text(
-                          taskcount.toString(),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
+                    Positioned(
+                      top: -10,
+                      right: -10,
+                      child: CircleAvatar(
+                        backgroundColor: Colors.red,
+                        child: Center(
+                          child: Text(
+                            taskcount.toString(),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
                         ),
+                        radius: 10,
                       ),
-                      radius: 10,
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          )
-      ]),
+            )
+        ]),
+      ),
     );
   }
 }

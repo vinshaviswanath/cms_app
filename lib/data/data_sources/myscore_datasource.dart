@@ -37,8 +37,8 @@ class MyScoreDatasourceImpl implements MyScoreDatasource {
       final response = await client.post(url, headers: headers, body: body);
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("myscore................${jsonResponse}");
-        print("my score body${body}");
+        //  print("myscore................${jsonResponse}");
+        //   print("my score body${body}");
         final MyscorDtos myscoreDtos = MyscorDtos.fromJson(jsonResponse['d']);
 
         return myscoreDtos;

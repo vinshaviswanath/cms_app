@@ -30,7 +30,7 @@ class FileUploadDatsourceimpl implements FileUploadDatsource {
     required fileids,
   }) async {
     try {
-      print("Preparing to upload file: ${file.path}");
+      // print("Preparing to upload file: ${file.path}");
       FormData formData = FormData.fromMap({
         'AppName': appName,
         'FileType': fileType,
@@ -39,28 +39,28 @@ class FileUploadDatsourceimpl implements FileUploadDatsource {
             filename: file.path.split('/').last),
         'FileLists': fileids
       });
-      print("FormData prepared: $formData");
+      //  print("FormData prepared: $formData");
 
       Response response = await _dio.post(
         '${Urls.fileuploadUrl}',
         data: formData,
       );
-      print(
-          "Response received: ${response.statusCode} ${response.statusMessage}");
+      //  print(
+      //   "Response received: ${response.statusCode} ${response.statusMessage}");
 
       if (response.statusCode == 200) {
         final Map<String, dynamic> jsonResponse = json.decode(response.data);
         final FileuploadDtos fileuploadDtos =
             FileuploadDtos.fromJson(jsonResponse);
-        print("File upload successful: ${fileuploadDtos.toJson()}");
+        //  print("File upload successful: ${fileuploadDtos.toJson()}");
 
         return fileuploadDtos;
       } else {
-        print("Failed to upload file: ${response.statusMessage}");
+        //  print("Failed to upload file: ${response.statusMessage}");
         return null;
       }
     } catch (e) {
-      print("Error uploading file: $e");
+      // print("Error uploading file: $e");
       return null;
     }
   }

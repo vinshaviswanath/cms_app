@@ -19,11 +19,11 @@ class TokenRefreshDatasourceImpl extends TokenRefreshDatasource {
     final Userid = prefs.getInt('userId') ?? 0;
     final token1 = prefs.getString('access_token');
     final tokenExpiry = prefs.getString('tokenExpiry');
-    print("Current token: $token1");
-    print("Token expiry: $tokenExpiry");
+    //   print("Current token: $token1");
+    // print("Token expiry: $tokenExpiry");
 
     if (token1 != null && !isTokenExpired(tokenExpiry)) {
-      print("Token exists and not expired. No need to refresh.");
+      //  print("Token exists and not expired. No need to refresh.");
       return null;
     }
 
@@ -43,12 +43,12 @@ class TokenRefreshDatasourceImpl extends TokenRefreshDatasource {
 
     try {
       final response = await client.post(url, headers: headers, body: body);
-      print("Response status: ${response.statusCode}");
+      // print("Response status: ${response.statusCode}");
       // print("Response body: ${response.body}");
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("Response body:$jsonResponse");
+        //  print("Response body:$jsonResponse");
         if (jsonResponse.containsKey('d')) {
           TokenRefreshDtos refreshTokenDtos =
               TokenRefreshDtos.fromJson(jsonResponse['d']);
@@ -63,8 +63,8 @@ class TokenRefreshDatasourceImpl extends TokenRefreshDatasource {
             if (newToken != null && tokenExpiryDate != null) {
               await prefs.setString('access_token', newToken);
               await prefs.setString('tokenExpiry', tokenExpiryDate);
-              print("Token date.................: $tokenExpiryDate");
-              print("Token Refreshed Successfully: $newToken");
+              //  print("Token date.................: $tokenExpiryDate");
+              //   print("Token Refreshed Successfully: $newToken");
               return refreshTokenDtos;
             }
           } else {

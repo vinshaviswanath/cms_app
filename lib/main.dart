@@ -38,14 +38,12 @@ import 'presentation/logic/fetch_support_provider.dart';
 void main() async {
   injection.prepareSL();
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  SystemChrome.setEnabledSystemUIMode(
+    SystemUiMode.manual,
+    overlays: SystemUiOverlay.values,
   );
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-  ]);
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual,
-      overlays: SystemUiOverlay.values);
   runApp(MyApp());
 }
 
@@ -66,35 +64,44 @@ class _MyAppState extends State<MyApp> {
         ),
         ChangeNotifierProvider(create: (context) => sl<TokenRefreshProvider>()),
         ChangeNotifierProvider(
-            create: (context) => sl<CreateEnquiryProvider>()),
+          create: (context) => sl<CreateEnquiryProvider>(),
+        ),
         ChangeNotifierProvider(create: (context) => sl<FetchSupportProvider>()),
         ChangeNotifierProvider(
-            create: (context) => sl<FetchaAllOnsiteProvider>()),
+          create: (context) => sl<FetchaAllOnsiteProvider>(),
+        ),
         ChangeNotifierProvider(create: (context) => sl<LeaveBalanceProvider>()),
         ChangeNotifierProvider(create: (context) => sl<ApplyLeaveProvider>()),
         ChangeNotifierProvider(create: (context) => sl<AppliedLeaveProvider>()),
         ChangeNotifierProvider(create: (context) => sl<HolidaysListProvider>()),
         ChangeNotifierProvider(create: (context) => sl<ProductProvider>()),
         ChangeNotifierProvider(
-            create: (context) => sl<ProductGalleryProvider>()),
+          create: (context) => sl<ProductGalleryProvider>(),
+        ),
         ChangeNotifierProvider(
-            create: (context) => sl<GetAttendanceProvider>()),
+          create: (context) => sl<GetAttendanceProvider>(),
+        ),
         ChangeNotifierProvider(
-            create: (context) => sl<SupportProductProvider>()),
+          create: (context) => sl<SupportProductProvider>(),
+        ),
         ChangeNotifierProvider(
-            create: (context) => sl<AttendanceApprovalProvider>()),
+          create: (context) => sl<AttendanceApprovalProvider>(),
+        ),
         ChangeNotifierProvider(
-            create: (context) => sl<AttendanceListProvider>()),
+          create: (context) => sl<AttendanceListProvider>(),
+        ),
         ChangeNotifierProvider(create: (context) => sl<OnsiteProvider>()),
         ChangeNotifierProvider(
-            create: (context) => sl<FetchPendingOnsiteProvider>()),
+          create: (context) => sl<FetchPendingOnsiteProvider>(),
+        ),
         ChangeNotifierProvider(create: (context) => sl<FileUploadProvider>()),
         ChangeNotifierProvider(create: (context) => MpinAuthSetProvider()),
         ChangeNotifierProvider(create: (contex) => sl<ScoreProvider>()),
         ChangeNotifierProvider(create: (context) => sl<FetchLeadProvider>()),
         ChangeNotifierProvider(create: (context) => sl<CreateLeadProvider>()),
         ChangeNotifierProvider(
-            create: (context) => sl<ResetPasswordProvider>()),
+          create: (context) => sl<ResetPasswordProvider>(),
+        ),
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,
@@ -108,17 +115,20 @@ class _MyAppState extends State<MyApp> {
             contentTextStyle: GoogleFonts.raleway(color: Color(0xFFF3D3E8A)),
           ),
           elevatedButtonTheme: ElevatedButtonThemeData(
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFFF00AFEF),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  minimumSize: Size(344, 55),
-                  textStyle: GoogleFonts.raleway(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 18))),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Color(0xFFF00AFEF),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+              ),
+              minimumSize: Size(344, 55),
+              textStyle: GoogleFonts.raleway(
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                fontSize: 18,
+              ),
+            ),
+          ),
           appBarTheme: AppBarTheme(
             backgroundColor: Color(0xFFF2F5FC),
             titleTextStyle: GoogleFonts.raleway(
@@ -128,15 +138,10 @@ class _MyAppState extends State<MyApp> {
             ),
           ),
           scaffoldBackgroundColor: Color(0xFFF2F5FC),
-          iconTheme: IconThemeData(
-            size: 12,
-            color: Colors.white,
-          ),
+          iconTheme: IconThemeData(size: 12, color: Colors.white),
           iconButtonTheme: IconButtonThemeData(
             style: ButtonStyle(
-              iconColor: WidgetStatePropertyAll(
-                Color(0XFFFF707070),
-              ),
+              iconColor: WidgetStatePropertyAll(Color(0XFFFF707070)),
             ),
           ),
           inputDecorationTheme: InputDecorationTheme(
@@ -151,9 +156,10 @@ class _MyAppState extends State<MyApp> {
               fontSize: 11,
             ),
             bodyMedium: GoogleFonts.raleway(
-                color: Color(0xFFF2F52A2),
-                fontSize: 14,
-                fontWeight: FontWeight.bold),
+              color: Color(0xFFF2F52A2),
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           bottomNavigationBarTheme: BottomNavigationBarThemeData(
             backgroundColor: Colors.white,
@@ -164,18 +170,12 @@ class _MyAppState extends State<MyApp> {
               size: 21,
               color: Color(0xFFF00AFEF),
             ),
-            unselectedIconTheme: IconThemeData(
-              size: 21,
-              color: Colors.grey,
-            ),
+            unselectedIconTheme: IconThemeData(size: 21, color: Colors.grey),
             selectedLabelStyle: TextStyle(
               fontSize: 11,
               color: Color(0xFFF00AFEF),
             ),
-            unselectedLabelStyle: TextStyle(
-              fontSize: 11,
-              color: Colors.grey,
-            ),
+            unselectedLabelStyle: TextStyle(fontSize: 11, color: Colors.grey),
           ),
         ),
       ),

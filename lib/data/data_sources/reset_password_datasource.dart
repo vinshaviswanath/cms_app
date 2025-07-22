@@ -36,7 +36,7 @@ class ResetPasswordDatasourceImpl implements ResetPasswordDatasource {
       final response = await client.post(url, headers: headers, body: body);
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("Resetpassword response..............${jsonResponse}");
+        // print("Resetpassword response..............${jsonResponse}");
 
         ResetPasswordDtos resetPasswordDtos =
             ResetPasswordDtos.fromJson(jsonResponse['d']);

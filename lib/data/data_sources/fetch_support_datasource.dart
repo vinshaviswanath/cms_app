@@ -42,8 +42,8 @@ class FetchSupportDatasourceimpl implements FetchSupportDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        print("support response........${jsonResponse}");
-        print("support req............${body}");
+        //   print("support response........${jsonResponse}");
+        //  print("support req............${body}");
 
         final FetchSupportDtos fetchSupportDtos =
             FetchSupportDtos.fromJson(jsonResponse['d']);

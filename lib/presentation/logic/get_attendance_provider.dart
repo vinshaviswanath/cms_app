@@ -222,22 +222,24 @@ class GetAttendanceProvider with ChangeNotifier {
     return workFromHomeCount;
   }
 
+  bool _isLoading = true;
+  bool get isLoading => _isLoading;
   Future<GetAttendanceDtos?> fetchTodayCheckInTime() async {
     final today = DateTime.now();
     final todayString =
         '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
-    print("today ... ${todayString}");
+    _isLoading = true;
+    notifyListeners();
     try {
       final fetchattendance =
           await repository.fetchAttendance(todayString, todayString);
       _getAttendance = fetchattendance;
-      print("Fetched attendance: $fetchattendance");
+
       final checkInTimeString = fetchattendance?.data?.first.intime;
-      print("Check-in time string: $checkInTimeString");
 
       if (checkInTimeString != null && checkInTimeString.isNotEmpty) {
         final format = DateFormat("h:mma");
-        final parsedTime = format.parse(checkInTimeString); // Only time
+        final parsedTime = format.parse(checkInTimeString);
 
         _todayCheckInTime = DateTime(
           today.year,
@@ -246,17 +248,15 @@ class GetAttendanceProvider with ChangeNotifier {
           parsedTime.hour,
           parsedTime.minute,
         );
-
-        print("Parsed check-in time: $_todayCheckInTime");
       } else {
         _todayCheckInTime = null;
       }
       notifyListeners();
     } catch (e) {
-      print("Error fetching check-in time: $e");
       _todayCheckInTime = null;
       notifyListeners();
     }
-    return null;
+    _isLoading = false;
+    notifyListeners();
   }
 }
