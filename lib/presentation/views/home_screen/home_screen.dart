@@ -45,7 +45,7 @@ class _HomescreenState extends State<Homescreen> {
   @override
   void initState() {
     super.initState();
-    print("current token...............${widget.token}");
+    print("${widget.token}");
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkMpinAndAuthStatus();
       Provider.of<ScoreProvider>(context, listen: false).myscore();
@@ -289,7 +289,7 @@ class _HomescreenState extends State<Homescreen> {
     final taskcount = Provider.of<LoginProvider>(context).taskcount;
 
     return UpgradeAlert(
-      upgrader: Upgrader(debugDisplayAlways: true, debugLogging: true),
+    
       child: Scaffold(
         backgroundColor: Colors.white,
         body: Column(children: [
@@ -526,7 +526,6 @@ class _HomescreenState extends State<Homescreen> {
                       builder: (context, myscoreprovider, child) {
                     final myscoredata = myscoreprovider.myscores?.data;
                     if (myscoredata != null && myscoredata.isNotEmpty) {
-                      final data = myscoredata[0];
                       return Column(
                         children: [
                           Padding(

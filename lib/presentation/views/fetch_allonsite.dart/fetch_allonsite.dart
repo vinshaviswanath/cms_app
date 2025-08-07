@@ -510,6 +510,7 @@ class _FetchAllOnsiteState extends State<FetchAllOnsite> {
                                       ),
                                       Divider(
                                         color: Color(0xFFFD1D1D1),
+                                        
                                       ),
                                     ],
                                   ),

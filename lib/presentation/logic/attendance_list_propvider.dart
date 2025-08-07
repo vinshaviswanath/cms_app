@@ -21,7 +21,7 @@ class AttendanceListProvider with ChangeNotifier {
     try {
       final listOfAttendance = await repository.attendancelist();
 
-      print("list provider/${listOfAttendance!.data!.length}");
+      //print("list provider/${listOfAttendance!.data!.length}");
       if (listOfAttendance != null) {
         _attendancelist = listOfAttendance.data ?? [];
         // listOfAttendance.data?.sort((a, b) => DateFormat('dd-MMM-yyyy')

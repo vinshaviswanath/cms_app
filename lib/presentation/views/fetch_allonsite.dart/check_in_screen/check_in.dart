@@ -355,6 +355,19 @@ class _CheckInPageState extends State<CheckInPage> {
                     width: 86,
                     child: ElevatedButton(
                       onPressed: () {
+                        if (_checkedEmployeeIds.isEmpty) {
+                          // Show a warning inside the dialog
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                  "Please select at least one employee to check in."),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                          return; // Do not close the dialog
+                        }
+
+                        // Close the dialog and continue
                         Navigator.of(context).pop();
                         print('Checked Employee IDs: $_checkedEmployeeIds');
                         _startTimer();
@@ -387,13 +400,13 @@ class _CheckInPageState extends State<CheckInPage> {
   }
 
   Future<void> _checkedIn() async {
-    if (_checkedEmployeeIds.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text("Please select at least one employee to check in.")),
-      );
-      return;
-    }
+    // if (_checkedEmployeeIds.isEmpty) {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(
+    //         content: Text("Please select at least one employee to check in.")),
+    //   );
+    //   return;
+    // }
     final List<String> checkedEmployeeIds =
         _checkedEmployeeIds.map((id) => id.toString()).toList();
 

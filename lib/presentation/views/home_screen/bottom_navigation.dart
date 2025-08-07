@@ -50,16 +50,34 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
       return await showDialog(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('Exit App'),
-              content: const Text('Do you want to exit the app?'),
+              title: Text(
+                'Exit App',
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    color: Color.fromARGB(255, 30, 53, 107),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 20),
+              ),
+              content: Text(
+                'Do you want to exit the app?',
+                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                    color: Color(0XFFF2F52A2), fontWeight: FontWeight.bold),
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(false),
-                  child: const Text('No'),
+                  child: Text(
+                    'No',
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        color: Color(0XFFF2F52A2), fontWeight: FontWeight.bold),
+                  ),
                 ),
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text('Yes'),
+                  child: Text(
+                    'Yes',
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                        color: Color(0XFFF2F52A2), fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),
@@ -76,28 +94,28 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
 
       switch (index) {
         case 0:
-          context.go('/homepage');
+          GoRouter.of(context).go('/homepage');
           _fetchHomeData();
           break;
         case 1:
-          context.go('/fetchleadenq');
+          GoRouter.of(context).go('/fetchleadenq');
           _fetchLeadData();
           break;
         case 2:
-          context.go('/fetchsupport');
+          GoRouter.of(context).go('/fetchsupport');
           _fetchSupportData();
           break;
         case 3:
-          context.go('/fetchonsite');
+          GoRouter.of(context).go('/fetchonsite');
           _fetchAllOnsiteData();
           break;
         case 4:
-          context.go('/attendance');
+          GoRouter.of(context).go('/attendance');
           _fetchAttendanceData();
           break;
       }
     });
-    // _goTobranch(_selectedIndex);
+    setState(() {});
   }
 
   void _fetchHomeData() {
@@ -296,6 +314,16 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
 
   @override
   Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).uri.toString();
+
+    _selectedIndex = () {
+      if (location.startsWith('/homepage')) return 0;
+      if (location.startsWith('/fetchleadenq')) return 1;
+      if (location.startsWith('/fetchsupport')) return 2;
+      if (location.startsWith('/fetchonsite')) return 3;
+      if (location.startsWith('/attendance')) return 4;
+      return 0;
+    }();
     return WillPopScope(
       onWillPop: _onWillPop,
       child: Scaffold(

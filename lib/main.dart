@@ -156,9 +156,8 @@ class _MyAppState extends State<MyApp> {
               fontSize: 11,
             ),
             bodyMedium: GoogleFonts.raleway(
-              color: Color(0xFFF2F52A2),
+              color: Color(0xFF3D3E8A),
               fontSize: 14,
-              fontWeight: FontWeight.bold,
             ),
           ),
           bottomNavigationBarTheme: BottomNavigationBarThemeData(
