@@ -1,5 +1,4 @@
 import 'package:cms/core/injection_container.dart';
-import 'package:cms/firebase_options.dart';
 import 'package:cms/l10n/generated/app_localizations.dart';
 import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/logic/apply_leave_provider.dart';
@@ -12,6 +11,7 @@ import 'package:cms/presentation/logic/fetch_Enquiry_provider.dart';
 import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_lead_provider.dart';
 import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
+import 'package:cms/presentation/logic/firebase_notification_provider.dart';
 import 'package:cms/presentation/logic/flile_upload_provider.dart';
 import 'package:cms/presentation/logic/get_attendance_provider.dart';
 import 'package:cms/presentation/logic/holidayslist_provider.dart';
@@ -38,7 +38,7 @@ import 'presentation/logic/fetch_support_provider.dart';
 void main() async {
   injection.prepareSL();
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setEnabledSystemUIMode(
     SystemUiMode.manual,
@@ -102,6 +102,8 @@ class _MyAppState extends State<MyApp> {
         ChangeNotifierProvider(
           create: (context) => sl<ResetPasswordProvider>(),
         ),
+        ChangeNotifierProvider(
+            create: (context) => sl<FirebaseNotificationProvider>()),
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,

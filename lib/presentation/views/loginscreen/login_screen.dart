@@ -171,45 +171,41 @@ class _LoginPageState extends State<LoginPage> {
     final provider = Provider.of<MpinAuthSetProvider>(context, listen: true);
     return Scaffold(
         backgroundColor: Color(0xFFF2F5FC),
-        body: SingleChildScrollView(
-          child: Stack(
+        resizeToAvoidBottomInset: true,
+        body: SafeArea(
+          child: Column(
             children: [
-              Align(
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 70),
-                  child: Text("Login",
-                      style: GoogleFonts.raleway(
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF3D3E8A))),
+              const SizedBox(height: 70),
+              Text("Login",
+                  style: GoogleFonts.raleway(
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF3D3E8A))),
+              const SizedBox(height: 25),
+              Center(
+                child: SizedBox(
+                  width: 180,
+                  height: 140,
+                  child: Image.asset(
+                    "assets/images/Manvish Logo-HQ .png",
+                  ),
                 ),
               ),
-              Column(
-                children: [
-                  SizedBox(
-                    height: 140,
-                  ),
-                  Center(
-                    child: Container(
-                      width: 180,
-                      height: 140,
-                      child: Image.asset(
-                        "assets/images/Manvish Logo-HQ .png",
-                      ),
+              // SizedBox(height: _calculateSizedboxHeight(context)),
+              Expanded(
+                child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(28),
+                          topRight: Radius.circular(28)),
                     ),
-                  ),
-                  SizedBox(height: _calculateSizedboxHeight(context)),
-                  Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(28),
-                            topRight: Radius.circular(28)),
-                      ),
-                      height: _calculateContainerHeight(context),
-                      child: Padding(
-                          padding: const EdgeInsets.all(30),
+                    height: double.infinity,
+                    child: Padding(
+                        padding: const EdgeInsets.all(30),
+                        child: SingleChildScrollView(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
                           child: provider.showUsernamePassword
                               ? LoginFields()
                               : isPinSet || isAuthComplete
@@ -437,8 +433,8 @@ class _LoginPageState extends State<LoginPage> {
                                               ])
                                           ]),
                                     )
-                                  : LoginFields())),
-                ],
+                                  : LoginFields(),
+                        ))),
               ),
             ],
           ),

@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:animations/animations.dart';
+import 'package:cms/domain/request/firebase_notification_request.dart';
 import 'package:cms/presentation/logic/fetch_allonsite_provider.dart';
 import 'package:cms/presentation/logic/fetch_pendingonsite_provider.dart';
+import 'package:cms/presentation/logic/firebase_notification_provider.dart';
 import 'package:cms/presentation/logic/get_attendance_provider.dart';
 import 'package:cms/presentation/logic/login_provider.dart';
 import 'package:cms/presentation/logic/score_provider.dart';
@@ -15,6 +17,7 @@ import 'package:cms/presentation/views/home_screen/myscore_widget.dart';
 import 'package:cms/presentation/views/home_screen/onsite_widget.dart';
 import 'package:cms/presentation/views/home_screen/support_widget.dart';
 import 'package:cms/presentation/views/product_gallery/product_galleryhome_widget.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -46,7 +49,7 @@ class _HomescreenState extends State<Homescreen> {
   void initState() {
     super.initState();
     print("${widget.token}");
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       _checkMpinAndAuthStatus();
       Provider.of<ScoreProvider>(context, listen: false).myscore();
       Provider.of<FetchPendingOnsiteProvider>(context, listen: false)
@@ -58,6 +61,17 @@ class _HomescreenState extends State<Homescreen> {
           .fetchTodayCheckInTime();
       Provider.of<FetchaAllOnsiteProvider>(context, listen: false)
           .fetchallonsite();
+ 
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getInt('userId')?.toString() ?? '';
+
+      
+      final firebaseToken = await FirebaseMessaging.instance.getToken();
+      print("UserID: $userId");
+      print("Firebase Token: $firebaseToken");
+      Provider.of<FirebaseNotificationProvider>(context, listen: false)
+          .sendNotification(FirebaseNotificationRequest(
+              userId: userId, firebaseToken: firebaseToken ?? ""));
     });
   }
 
@@ -289,7 +303,6 @@ class _HomescreenState extends State<Homescreen> {
     final taskcount = Provider.of<LoginProvider>(context).taskcount;
 
     return UpgradeAlert(
-    
       child: Scaffold(
         backgroundColor: Colors.white,
         body: Column(children: [

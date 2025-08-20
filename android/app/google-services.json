@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "873565934610",
-    "project_id": "cmsapp-6a7b5",
-    "storage_bucket": "cmsapp-6a7b5.firebasestorage.app"
+    "project_number": "1015705633310",
+    "project_id": "cms-app-15b23",
+    "storage_bucket": "cms-app-15b23.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:873565934610:android:611b399af7080e194df4cb",
+        "mobilesdk_app_id": "1:1015705633310:android:2f04986c47d3955d2f240f",
         "android_client_info": {
           "package_name": "com.teamaddons.cms"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDIO3suw0Q4eLMC3zoOqqUsWI9Prduyg-o"
+          "current_key": "AIzaSyAr_eXRNtjuwK9BMP9m01RUrcyYORNf5U8"
         }
       ],
       "services": {
