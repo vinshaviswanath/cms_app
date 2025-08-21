@@ -42,7 +42,7 @@ class FetchAllOnsiteDatasourceimpl implements FetchAllOnsiteDatasource {
 
       if (response.statusCode == 200) {
         final jsonResponse = json.decode(response.body);
-        //  print("onsite response........${jsonResponse}");
+        print("onsite response........${jsonResponse}");
         //  print("onsite req............${body}");
 
         final FetchALLOnsiteDtos fetchALLOnsiteDtos =

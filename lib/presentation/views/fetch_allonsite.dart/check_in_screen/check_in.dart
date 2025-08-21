@@ -153,7 +153,7 @@ class _CheckInPageState extends State<CheckInPage> {
       isTimerRunning = true;
       if (widget.onsite.status == "Check In") {
         checkInTime = widget.onsite.inTime;
-        print("..............intime.......${checkInTime}");
+        //  print("..............intime.......${checkInTime}");
 
         DateFormat dateFormat = DateFormat('hh:mm:ss a');
         DateTime startDateTime = dateFormat.parse(checkInTime!);
@@ -163,7 +163,7 @@ class _CheckInPageState extends State<CheckInPage> {
         DateTime endDateTime = dateFormat.parse(currentTime);
 
         Duration difference = endDateTime.difference(startDateTime);
-        print("..............difference${difference}");
+        //    print("..............difference${difference}");
 
         _seconds = difference.inSeconds;
       } else {
@@ -308,7 +308,8 @@ class _CheckInPageState extends State<CheckInPage> {
                                           .add(employee.empID.toString());
                                     }
                                   } else {
-                                    _checkedEmployeeIds.remove(employee.empID);
+                                    _checkedEmployeeIds
+                                        .remove(employee.empID.toString());
                                   }
 
                                   print(

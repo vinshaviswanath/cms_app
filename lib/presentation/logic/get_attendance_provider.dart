@@ -199,7 +199,7 @@ class GetAttendanceProvider with ChangeNotifier {
     for (var attendance in _getAttendance!.data!) {
       if (attendance.attType == TType.SATURDAY_OFF) {
         saturdayOffCount++;
-        print("sat off ....${saturdayOffCount}");
+        //   print("sat off ....${saturdayOffCount}");
       }
     }
 

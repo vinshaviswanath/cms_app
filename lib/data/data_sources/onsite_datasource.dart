@@ -39,7 +39,7 @@ class OnsiteDatasourceImpl implements OnsiteDatasource {
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
-        //  print("checkin response data: ${responseData}");
+       print("checkin response data: ${responseData}");
 
         CheckinDtos checkinDtos = CheckinDtos.fromJson(responseData['d']);
         //   print('checkin  jsonresponse:${responseData}');
