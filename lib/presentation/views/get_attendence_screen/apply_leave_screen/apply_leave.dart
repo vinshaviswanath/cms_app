@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:animations/animations.dart';
 import 'package:cms/data/models/apply_leaves_model.dart';
+import 'package:cms/presentation/logic/applied_leaves_provider.dart';
 import 'package:cms/presentation/logic/flile_upload_provider.dart';
 import 'package:cms/presentation/views/get_attendence_screen/apply_leave_screen/info_dialogbox.dart';
 import 'package:dotted_border/dotted_border.dart';
@@ -698,6 +699,9 @@ class _ApplyLeaveState extends State<ApplyLeave> {
 
                                   if (response != null &&
                                       response.status == 1) {
+                                    Provider.of<AppliedLeaveProvider>(context,
+                                            listen: false)
+                                        .appliedleaves();
                                     context.pop();
 
                                     ScaffoldMessenger.of(context).showSnackBar(

@@ -23,6 +23,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:popover/popover.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upgrader/upgrader.dart';
@@ -61,11 +62,10 @@ class _HomescreenState extends State<Homescreen> {
           .fetchTodayCheckInTime();
       Provider.of<FetchaAllOnsiteProvider>(context, listen: false)
           .fetchallonsite();
- 
+
       final prefs = await SharedPreferences.getInstance();
       final userId = prefs.getInt('userId')?.toString() ?? '';
 
-      
       final firebaseToken = await FirebaseMessaging.instance.getToken();
       print("UserID: $userId");
       print("Firebase Token: $firebaseToken");
@@ -374,28 +374,26 @@ class _HomescreenState extends State<Homescreen> {
                             ),
                           ),
                           Spacer(),
-                          GestureDetector(
-                            onTap: () {
-                              showModal(
-                                context: context,
-                                builder: (context) => FluidDialog(
-                                  defaultDecoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8.0),
-                                  ),
-                                  rootPage: FluidDialogPage(
-                                    alignment: Alignment.topRight,
-                                    builder: (context) => SizedBox(
-                                        height: 80,
-                                        width: 160,
-                                        child: InfoDialog()),
-                                  ),
-                                ),
-                              );
-                            },
-                            child: Image.asset("assets/images/Person Icon.png",
-                                height: 22, width: 22),
-                          ),
+                          Builder(builder: (context) {
+                            return GestureDetector(
+                              onTap: () {
+                                showPopover(
+                                    context: context,
+                                    bodyBuilder: (context) => InfoDialog(),
+                                    direction: PopoverDirection
+                                        .bottom, // show below the icon
+                                    backgroundColor: Colors.white,
+                                    width: 180,
+                                    height: 80,
+                                    radius: 0);
+                              },
+                              child: Image.asset(
+                                "assets/images/Person Icon.png",
+                                height: 22,
+                                width: 22,
+                              ),
+                            );
+                          })
                         ],
                       ),
                       SizedBox(

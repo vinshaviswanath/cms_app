@@ -2,6 +2,7 @@ import 'package:animations/animations.dart';
 import 'package:cms/data/models/attendence_approval_model.dart';
 import 'package:cms/domain/request/attendance_approval_request.dart';
 import 'package:cms/presentation/logic/attendance_approval_provider.dart';
+import 'package:cms/presentation/logic/attendance_list_propvider.dart';
 import 'package:cms/presentation/views/get_attendence_screen/attendace_approval_screen/info_dialogBox.dart';
 import 'package:fluid_dialog/fluid_dialog.dart';
 import 'package:flutter/material.dart';
@@ -643,6 +644,10 @@ class _AttendanceApprovalState extends State<AttendanceApproval> {
 
                                         if (response != null &&
                                             response.status == 1) {
+                                          Provider.of<AttendanceListProvider>(
+                                                  context,
+                                                  listen: false)
+                                              .attendancelist();
                                           context.pop();
                                           ScaffoldMessenger.of(context)
                                               .showSnackBar(

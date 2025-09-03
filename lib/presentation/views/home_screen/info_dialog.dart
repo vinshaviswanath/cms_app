@@ -120,92 +120,70 @@ class _InfoDialogState extends State<InfoDialog> {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(10.0),
-      child: Column(
-        children: [
-          GestureDetector(
-            onTap: () {
-              context.pushNamed("changepin");
-              context.pop();
-            },
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
-                ),
-                Icon(
-                  Icons.edit,
-                  color: Color(0xFFF3D3E8A),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'Set MPIN',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
+      child: Container(
+        
+
+        child: Column(
+        
+          children: [
+            GestureDetector(
+              onTap: () {
+                context.pushNamed("changepin");
+                context.pop();
+              },
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 10,
+                  ),
+                  Icon(
+                    Icons.edit,
+                    color: Color(0xFFF3D3E8A),
+                    size: 14,
+                  ),
+                  SizedBox(
+                    width: 5,
+                  ),
+                  Text(
+                    'Set MPIN',
+                    style: GoogleFonts.raleway(
+                        fontSize: 14, color: Color(0XFFF707070)),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Divider(
-            endIndent: 10,
-            indent: 10,
-          ),
-          // GestureDetector(
-          //   onTap: () {},
-          //   child: Row(
-          //     children: [
-          //       SizedBox(
-          //         width: 10,
-          //       ),
-          //       Icon(
-          //         Icons.light_mode,
-          //         color: Color(0xFFF3D3E8A),
-          //         size: 14,
-          //       ),
-          //       SizedBox(
-          //         width: 5,
-          //       ),
-          //       Text(
-          //         'Change Mode',
-          //         style: GoogleFonts.raleway(
-          //             fontSize: 14, color: Color(0XFFF707070)),
-          //       ),
-          //     ],
-          //   ),
-          // ),
-          // Divider(
-          //   endIndent: 10,
-          //   indent: 10,
-          // ),
-          GestureDetector(
-            onTap: () {
-              context.pop();
-              _showLogoutConfirmationDialog(context);
-            },
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 10,
-                ),
-                Icon(
-                  Icons.logout_rounded,
-                  color: Color(0XFFFEC3333),
-                  size: 14,
-                ),
-                SizedBox(
-                  width: 5,
-                ),
-                Text(
-                  'Logout',
-                  style: GoogleFonts.raleway(
-                      fontSize: 14, color: Color(0XFFF707070)),
-                ),
-              ],
+            Divider(
+              endIndent: 10,
+              indent: 10,
             ),
-          ),
-        ],
+            GestureDetector(
+              onTap: () {
+                context.pop();
+                _showLogoutConfirmationDialog(context);
+              },
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 10,
+                  ),
+                  Icon(
+                    Icons.logout_rounded,
+                    color: Color(0XFFFEC3333),
+                    size: 14,
+                  ),
+                  SizedBox(
+                    width: 5,
+                  ),
+                  Text(
+                    'Logout',
+                    style: GoogleFonts.raleway(
+                        fontSize: 14, color: Color(0XFFF707070)),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

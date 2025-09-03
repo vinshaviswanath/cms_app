@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:popover/popover.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart' as launcher;
 
@@ -917,16 +918,27 @@ class _CheckInPageState extends State<CheckInPage> {
                           width: 5,
                         ),
                         if (widget.onsite.status == "Complete") ...[
-                          GestureDetector(
-                            onTap: () {
-                              _showEmployeeDialog(context, employees);
+                          Builder(
+                            builder: (context) {
+                              return GestureDetector(
+                                onTap: () {
+                                  showPopover(
+                                    context: context,
+                                    bodyBuilder: (context) =>
+                                        _employeePopover(employees),
+                                    direction: PopoverDirection.bottom,
+                                    backgroundColor: Colors.white,
+                                    width: 250,
+                                  );
+                                },
+                                child: const Icon(
+                                  Icons.arrow_drop_down,
+                                  size: 20,
+                                  color: Color(0xfff919191),
+                                ),
+                              );
                             },
-                            child: Icon(
-                              Icons.arrow_drop_down,
-                              size: 20,
-                              color: Color(0xfff919191),
-                            ),
-                          ),
+                          )
                         ]
                       ],
                     ),
@@ -1291,37 +1303,68 @@ class _CheckInPageState extends State<CheckInPage> {
     }
   }
 
-  void _showEmployeeDialog(BuildContext context, List<Employee> employees) {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return Dialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          child: Padding(
-            padding: const EdgeInsets.all(10.0),
-            child: Column(
+  Widget _employeePopover(List<Employee> employees) {
+    double calculateHeight(int count) {
+      if (count <= 0) return 0;
+
+      const double firstItemHeight = 60;
+      const double extraItemHeight = 60;
+      const double maxHeight = 300;
+
+      final totalHeight = firstItemHeight + (count - 1) * extraItemHeight;
+
+      return totalHeight > maxHeight ? maxHeight : totalHeight.toDouble();
+    }
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: calculateHeight(employees.length),
+        minWidth: 250,
+        maxWidth: 250,
+      ),
+      child: employees.length > 5
+          ? ListView.builder(
+              shrinkWrap: true,
+              itemCount: employees.length,
+              itemBuilder: (context, index) {
+                final employee = employees[index];
+                return ListTile(
+                  leading: CircleAvatar(
+                    radius: 14,
+                    backgroundImage: NetworkImage(
+                      "http://manvish.mnets.in/GetImage.aspx?EmpID=${employee.empID}",
+                    ),
+                  ),
+                  title: Text(
+                    employee.empName,
+                    style: GoogleFonts.raleway(
+                      fontSize: 14,
+                      color: const Color(0xfff707070),
+                    ),
+                  ),
+                );
+              },
+            )
+          : Column(
               mainAxisSize: MainAxisSize.min,
-              children: employees.isNotEmpty
-                  ? employees.map((employee) {
-                      return ListTile(
-                        leading: CircleAvatar(
-                          radius: 14,
-                          backgroundImage: NetworkImage(
-                              "http://manvish.mnets.in/GetImage.aspx?EmpID=${employee.empID}"),
-                        ),
-                        title: Text(
-                          employee.empName,
-                          style: GoogleFonts.raleway(
-                              fontSize: 14, color: Color(0xfff707070)),
-                        ),
-                      );
-                    }).toList()
-                  : [Text("No Co-Visitors Available")],
+              children: employees.map((employee) {
+                return ListTile(
+                  leading: CircleAvatar(
+                    radius: 14,
+                    backgroundImage: NetworkImage(
+                      "http://manvish.mnets.in/GetImage.aspx?EmpID=${employee.empID}",
+                    ),
+                  ),
+                  title: Text(
+                    employee.empName,
+                    style: GoogleFonts.raleway(
+                      fontSize: 14,
+                      color: const Color(0xfff707070),
+                    ),
+                  ),
+                );
+              }).toList(),
             ),
-          ),
-        );
-      },
     );
   }
 }

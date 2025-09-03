@@ -176,18 +176,18 @@ class _LoginPageState extends State<LoginPage> {
           child: Column(
             children: [
               const SizedBox(height: 70),
-              Text("Login",
-                  style: GoogleFonts.raleway(
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF3D3E8A))),
+              // Text("Login",
+              //     style: GoogleFonts.raleway(
+              //         fontSize: 25,
+              //         fontWeight: FontWeight.bold,
+              //         color: Color(0xFF3D3E8A))),
               const SizedBox(height: 25),
               Center(
                 child: SizedBox(
-                  width: 180,
-                  height: 140,
+                  width: 200,
+                  height: 160,
                   child: Image.asset(
-                    "assets/images/Manvish Logo-HQ .png",
+                    "assets/images/CMS-Manvish Logo new.png",
                   ),
                 ),
               ),

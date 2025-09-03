@@ -67,12 +67,12 @@ class _SplashscreenState extends State<Splashscreen> {
       body: Center(
         child: AnimatedOpacity(
           opacity: _opacity,
-          duration: Duration(seconds: 2),
+          duration: Duration(seconds: 3),
           child: Container(
             height: MediaQuery.of(context).size.height * 0.3,
             width: MediaQuery.of(context).size.width * 0.3,
             child: Image.asset(
-              "assets/images/Manvish Logo-HQ .png",
+              "assets/images/CMS-Manvish Logo new.png",
               fit: BoxFit.contain,
             ),
           ),
