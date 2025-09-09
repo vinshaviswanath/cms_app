@@ -175,6 +175,58 @@ class AppliedLeaveProvider with ChangeNotifier {
         .toList();
   }
 
+  List<AppliedLeavesData> getMorningHalfOther() {
+    const knownTypes = [
+      "Casual Leave",
+      "Sick Leave",
+      "Privilege Leave",
+      "Medical Leave",
+      "Marriage Leave",
+    ];
+
+    return _appliedLeaves
+        .where((leave) =>
+            !knownTypes.contains(leave.leavetype) &&
+            leave.morningHalf == "Yes" &&
+            leave.status != "Rejected")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getNoonHalfOther() {
+    const knownTypes = [
+      "Casual Leave",
+      "Sick Leave",
+      "Privilege Leave",
+      "Medical Leave",
+      "Marriage Leave",
+    ];
+
+    return _appliedLeaves
+        .where((leave) =>
+            !knownTypes.contains(leave.leavetype) &&
+            leave.noonHalf == "Yes" &&
+            leave.status != "Rejected")
+        .toList();
+  }
+
+  List<AppliedLeavesData> getFullDayOther() {
+    const knownTypes = [
+      "Casual Leave",
+      "Sick Leave",
+      "Privilege Leave",
+      "Medical Leave",
+      "Marriage Leave",
+    ];
+
+    return _appliedLeaves
+        .where((leave) =>
+            !knownTypes.contains(leave.leavetype) &&
+            leave.morningHalf == "No" &&
+            leave.noonHalf == "No" &&
+            leave.status != "Rejected")
+        .toList();
+  }
+
   void setSelectedStatus(String? status) {
     _selectedStatus = status;
     _applyFilter();

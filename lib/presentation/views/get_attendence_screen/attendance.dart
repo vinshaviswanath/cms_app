@@ -141,8 +141,8 @@ class _AttendancePageState extends State<AttendancePage> {
           DateTime(_selectedMonth.year, _selectedMonth.month, 1);
       final lastDayOfMonth =
           DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0);
-      print(
-          "Fetching attendance for: ${DateFormat('yyyy-MM-dd').format(firstDayOfMonth)} to ${DateFormat('yyyy-MM-dd').format(lastDayOfMonth)}");
+      // print(
+      //     "Fetching attendance for: ${DateFormat('yyyy-MM-dd').format(firstDayOfMonth)} to ${DateFormat('yyyy-MM-dd').format(lastDayOfMonth)}");
 
       final response = await attendanceprovider.fetchAttendance(
         DateFormat('yyyy-MM-dd').format(firstDayOfMonth),
@@ -987,6 +987,474 @@ class _AttendancePageState extends State<AttendancePage> {
                                                     child: Text(
                                                       " ${_formatDay(date)} Privilege Leave",
                                                       style: TextStyle(
+                                                        fontFamily: 'roboto',
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                            bool ismnghalfOtherLeave =
+                                                appliedleaves
+                                                    .getMorningHalfOther()
+                                                    .any((leave) {
+                                              DateTime leaveDate = DateFormat(
+                                                      'dd-MMM-yyyy')
+                                                  .parse(leave.leaveStartDate!);
+                                              return leaveDate == currentDate;
+                                            });
+
+                                            if (ismnghalfOtherLeave) {
+                                              final leave = appliedleaves
+                                                  .getMorningHalfOther()
+                                                  .firstWhere((leave) {
+                                                DateTime leaveDate = DateFormat(
+                                                        'dd-MMM-yyyy')
+                                                    .parse(
+                                                        leave.leaveStartDate!);
+                                                return leaveDate == currentDate;
+                                              });
+
+                                              return Padding(
+                                                padding:
+                                                    const EdgeInsets.all(5.0),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Container(
+                                                      width:
+                                                          MediaQuery.of(context)
+                                                                  .size
+                                                                  .width /
+                                                              2,
+                                                      height: 44,
+                                                      decoration: BoxDecoration(
+                                                        color: const Color
+                                                            .fromARGB(
+                                                            255, 197, 241, 186),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(11),
+                                                      ),
+                                                      child: Center(
+                                                        child: Text(
+                                                          " ${_formatDay(date)} ${leave.leavetype}",
+                                                          style: TextStyle(
+                                                            fontFamily:
+                                                                'roboto',
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Column(
+                                                      children: [
+                                                        Row(
+                                                          children: [
+                                                            Icon(
+                                                              _attendanceDtos?.data?[index].LateIn !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .LateIn!
+                                                                          .isNotEmpty
+                                                                  ? Icons.error
+                                                                  : Icons
+                                                                      .subdirectory_arrow_right_rounded,
+                                                              color: _attendanceDtos
+                                                                              ?.data?[
+                                                                                  index]
+                                                                              .LateIn !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .LateIn!
+                                                                          .isNotEmpty
+                                                                  ? const Color(
+                                                                      0XFFFFFB760)
+                                                                  : const Color(
+                                                                      0XFFF00AFEF),
+                                                            ),
+                                                            Text(
+                                                              '${_formatTime(checkIn)}  ',
+                                                              style: TextStyle(
+                                                                fontFamily:
+                                                                    'roboto',
+                                                                color: _attendanceDtos?.data?[index].LateIn !=
+                                                                            null &&
+                                                                        _attendanceDtos!
+                                                                            .data![
+                                                                                index]
+                                                                            .LateIn!
+                                                                            .isNotEmpty
+                                                                    ? const Color(
+                                                                        0xfffFF4949)
+                                                                    : const Color(
+                                                                        0xfff73CC73),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        Row(
+                                                          children: [
+                                                            Icon(
+                                                              _attendanceDtos?.data?[index].EarlyOut !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .EarlyOut!
+                                                                          .isNotEmpty
+                                                                  ? Icons.error
+                                                                  : Icons
+                                                                      .arrow_outward,
+                                                              color: _attendanceDtos
+                                                                              ?.data?[
+                                                                                  index]
+                                                                              .EarlyOut !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .EarlyOut!
+                                                                          .isNotEmpty
+                                                                  ? const Color(
+                                                                      0XFFFFFB760)
+                                                                  : const Color(
+                                                                      0XFFF00AFEF),
+                                                            ),
+                                                            Text(
+                                                              '${_formatTime(checkOut)}  ',
+                                                              style: TextStyle(
+                                                                fontFamily:
+                                                                    'roboto',
+                                                                color: _attendanceDtos?.data?[index].EarlyOut !=
+                                                                            null &&
+                                                                        _attendanceDtos!
+                                                                            .data![
+                                                                                index]
+                                                                            .EarlyOut!
+                                                                            .isNotEmpty
+                                                                    ? const Color(
+                                                                        0xfffFF4949)
+                                                                    : const Color(
+                                                                        0xfff73CC73),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        context.pushNamed(
+                                                            "attendancedetail",
+                                                            extra: {
+                                                              'date': date,
+                                                              'checkin':
+                                                                  checkIn,
+                                                              'checkout':
+                                                                  checkOut,
+                                                              'wrknghrs':
+                                                                  workingHours,
+                                                              'LateIn':
+                                                                  _attendanceDtos!
+                                                                      .data![
+                                                                          index]
+                                                                      .LateIn!
+                                                                      .isNotEmpty,
+                                                              'earlyout':
+                                                                  _attendanceDtos!
+                                                                      .data![
+                                                                          index]
+                                                                      .EarlyOut!
+                                                                      .isNotEmpty
+                                                            });
+                                                      },
+                                                      child: Row(
+                                                        children: [
+                                                          Text(
+                                                            '${_calculateWorkingHours(day['intime'] ?? '----------', day['outtime'] ?? '----------')}',
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                                  'roboto',
+                                                            ),
+                                                          ),
+                                                          SizedBox(
+                                                            width: 8,
+                                                          ),
+                                                          Icon(
+                                                            Icons
+                                                                .arrow_forward_ios,
+                                                            color: Color(
+                                                                0xfff919191),
+                                                          )
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }
+
+                                            bool isnoonhalfOtherLeave =
+                                                appliedleaves
+                                                    .getNoonHalfOther()
+                                                    .any((leave) {
+                                              DateTime leaveDate = DateFormat(
+                                                      'dd-MMM-yyyy')
+                                                  .parse(leave.leaveStartDate!);
+                                              return leaveDate == currentDate;
+                                            });
+
+                                            if (isnoonhalfOtherLeave) {
+                                              final leave = appliedleaves
+                                                  .getNoonHalfOther()
+                                                  .firstWhere((leave) {
+                                                DateTime leaveDate = DateFormat(
+                                                        'dd-MMM-yyyy')
+                                                    .parse(
+                                                        leave.leaveStartDate!);
+                                                return leaveDate == currentDate;
+                                              });
+
+                                              return Padding(
+                                                padding:
+                                                    const EdgeInsets.all(5.0),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Container(
+                                                      width: 35,
+                                                      height: 35,
+                                                      decoration: BoxDecoration(
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(11),
+                                                        color:
+                                                            Color(0xfffDFDFDF),
+                                                      ),
+                                                      child: Center(
+                                                        child: Text(
+                                                          _formatDate(date),
+                                                          style: TextStyle(
+                                                            fontFamily:
+                                                                'roboto',
+                                                            fontSize: 12,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Column(
+                                                      children: [
+                                                        Row(
+                                                          children: [
+                                                            Icon(
+                                                              _attendanceDtos?.data?[index].LateIn !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .LateIn!
+                                                                          .isNotEmpty
+                                                                  ? Icons.error
+                                                                  : Icons
+                                                                      .subdirectory_arrow_right_rounded,
+                                                              color: _attendanceDtos
+                                                                              ?.data?[
+                                                                                  index]
+                                                                              .LateIn !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .LateIn!
+                                                                          .isNotEmpty
+                                                                  ? const Color(
+                                                                      0XFFFFFB760)
+                                                                  : const Color(
+                                                                      0XFFF00AFEF),
+                                                            ),
+                                                            Text(
+                                                              '${_formatTime(checkIn)}  ',
+                                                              style: TextStyle(
+                                                                fontFamily:
+                                                                    'roboto',
+                                                                color: _attendanceDtos?.data?[index].LateIn !=
+                                                                            null &&
+                                                                        _attendanceDtos!
+                                                                            .data![
+                                                                                index]
+                                                                            .LateIn!
+                                                                            .isNotEmpty
+                                                                    ? const Color(
+                                                                        0xfffFF4949)
+                                                                    : const Color(
+                                                                        0xfff73CC73),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        Row(
+                                                          children: [
+                                                            Icon(
+                                                              _attendanceDtos?.data?[index].EarlyOut !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .EarlyOut!
+                                                                          .isNotEmpty
+                                                                  ? Icons.error
+                                                                  : Icons
+                                                                      .arrow_outward,
+                                                              color: _attendanceDtos
+                                                                              ?.data?[
+                                                                                  index]
+                                                                              .EarlyOut !=
+                                                                          null &&
+                                                                      _attendanceDtos!
+                                                                          .data![
+                                                                              index]
+                                                                          .EarlyOut!
+                                                                          .isNotEmpty
+                                                                  ? const Color(
+                                                                      0XFFFFFB760)
+                                                                  : const Color(
+                                                                      0XFFF00AFEF),
+                                                            ),
+                                                            Text(
+                                                              '${_formatTime(checkOut)}  ',
+                                                              style: TextStyle(
+                                                                fontFamily:
+                                                                    'roboto',
+                                                                color: _attendanceDtos?.data?[index].EarlyOut !=
+                                                                            null &&
+                                                                        _attendanceDtos!
+                                                                            .data![
+                                                                                index]
+                                                                            .EarlyOut!
+                                                                            .isNotEmpty
+                                                                    ? const Color(
+                                                                        0xfffFF4949)
+                                                                    : const Color(
+                                                                        0xfff73CC73),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        context.pushNamed(
+                                                            "attendancedetail",
+                                                            extra: {
+                                                              'date': date,
+                                                              'checkin':
+                                                                  checkIn,
+                                                              'checkout':
+                                                                  checkOut,
+                                                              'wrknghrs':
+                                                                  workingHours,
+                                                              'LateIn':
+                                                                  _attendanceDtos!
+                                                                      .data![
+                                                                          index]
+                                                                      .LateIn!
+                                                                      .isNotEmpty,
+                                                              'earlyout':
+                                                                  _attendanceDtos!
+                                                                      .data![
+                                                                          index]
+                                                                      .EarlyOut!
+                                                                      .isNotEmpty
+                                                            });
+                                                      },
+                                                      child: Container(
+                                                        width: MediaQuery.of(
+                                                                    context)
+                                                                .size
+                                                                .width /
+                                                            2,
+                                                        height: 44,
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: const Color
+                                                              .fromARGB(255,
+                                                              197, 241, 186),
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(11),
+                                                        ),
+                                                        child: Center(
+                                                          child: Text(
+                                                            "${leave.leavetype}",
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                                  'roboto',
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            }
+
+                                            bool isOtherLeave = appliedleaves
+                                                .getFullDayOther()
+                                                .any((leave) {
+                                              DateTime leaveDate = DateFormat(
+                                                      'dd-MMM-yyyy')
+                                                  .parse(leave.leaveStartDate!);
+                                              return leaveDate == currentDate;
+                                            });
+
+                                            if (isOtherLeave) {
+                                              // get the actual leave object for the current date
+                                              final leave = appliedleaves
+                                                  .getFullDayOther()
+                                                  .firstWhere((leave) {
+                                                DateTime leaveDate = DateFormat(
+                                                        'dd-MMM-yyyy')
+                                                    .parse(
+                                                        leave.leaveStartDate!);
+                                                return leaveDate == currentDate;
+                                              });
+
+                                              return Padding(
+                                                padding:
+                                                    const EdgeInsets.all(5.0),
+                                                child: Container(
+                                                  width: double.infinity,
+                                                  height: 44,
+                                                  decoration: BoxDecoration(
+                                                    color: const Color.fromARGB(
+                                                        255, 197, 241, 186),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            11),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text(
+                                                      " ${_formatDay(date)} ${leave.leavetype}", 
+                                                      style: const TextStyle(
                                                         fontFamily: 'roboto',
                                                         fontWeight:
                                                             FontWeight.bold,
@@ -2756,6 +3224,9 @@ class _AttendancePageState extends State<AttendancePage> {
                                                 ),
                                               );
                                             }
+                                            /////////////////////////////
+                                            ///
+                                            ///
 
                                             bool ispunchinMissed =
                                                 attendancelists
