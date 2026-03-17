@@ -63,6 +63,7 @@ class _LoginFieldsState extends State<LoginFields> {
       child: Column(
         children: [
           TextFormField(
+                //  key: const ValueKey('login_username_field'),
               controller: _usernameController,
               decoration: InputDecoration(
                 fillColor: Color(0xFFF4F5F7),
@@ -99,6 +100,7 @@ class _LoginFieldsState extends State<LoginFields> {
             height: MediaQuery.of(context).size.height * 0.02,
           ),
           TextFormField(
+    //   key: const ValueKey('login_password_field'),
               obscureText: !visibility,
               controller: _passwordController,
               decoration: InputDecoration(
@@ -145,6 +147,7 @@ class _LoginFieldsState extends State<LoginFields> {
             height: MediaQuery.of(context).size.height * 0.02,
           ),
           ElevatedButton(
+        //     key: const ValueKey('login_button'),
             onPressed: () async {
               if (_formKey.currentState!.validate()) {
                 final username = _usernameController.text;
@@ -186,6 +189,7 @@ class _LoginFieldsState extends State<LoginFields> {
             ),
           ),
           TextButton(
+          //   key: const ValueKey('forgot_password_button'),
               onPressed: () {
                 context.pushNamed("resetpwd");
               },

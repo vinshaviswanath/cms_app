@@ -103,7 +103,8 @@ class _MyAppState extends State<MyApp> {
           create: (context) => sl<ResetPasswordProvider>(),
         ),
         ChangeNotifierProvider(
-            create: (context) => sl<FirebaseNotificationProvider>()),
+          create: (context) => sl<FirebaseNotificationProvider>(),
+        ),
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,

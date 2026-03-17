@@ -358,7 +358,6 @@ class _AttendancePageState extends State<AttendancePage> {
                                 ),
                                 onPressed: () {
                                   _changeMonth(-1);
-
                                   weekend.countSundaysInMonth(_selectedMonth);
                                   absent.calculateAbsentDays(_selectedMonth);
                                 }),
@@ -945,6 +944,20 @@ class _AttendancePageState extends State<AttendancePage> {
                                                 ),
                                               );
                                             }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
                                             bool isPrivilegeLeave =
                                                 appliedleaves

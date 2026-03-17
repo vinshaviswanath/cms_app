@@ -153,13 +153,14 @@ class _ResetPasswordState extends State<ResetPassword> {
                               showDialog(
                                 context: context,
                                 builder: (context) => AlertDialog(
-                                  content: dialogContent(context, maskedEmail),
+                                  content: dialogContent(context, email ?? ""),
                                 ),
                               );
                             } else {
                               ScaffoldMessenger.of(context)
                                   .showSnackBar(SnackBar(
-                                content: Text("Your EmailID is not attached"),
+                                content: Text(
+                                    resetPasswordProvider.serverMessage ?? ""),
                               ));
                             }
                           }
